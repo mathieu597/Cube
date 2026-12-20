@@ -1862,6 +1862,16 @@ function sb(path,opt){
 async function errText(r){let t="";try{t=(await r.text()).slice(0,140)}catch(e){}return "HTTP "+r.status+(t?" — "+t:"")}
 async function fetchBoard(m){
   const day=dayKey();
+  if(m==="ranked"){ // Elo actuel : la dernière valeur envoyée par chaque joueur (pas la meilleure)
+    const r0=await sb("ranked_current?select=pid,name,score,streak&order=score.desc,created_at.asc&limit=50");
+    if(r0.ok)return r0.json();
+    if(r0.status===401||r0.status===403)throw new Error(await errText(r0));
+    const r1=await sb("scores?select=pid,name,score,streak,created_at&mode=eq.ranked&order=created_at.desc,id.desc&limit=1000"); // repli : vue absente
+    if(!r1.ok)throw new Error(await errText(r1));
+    const seen=new Set(),out=[];
+    for(const x of await r1.json()){if(seen.has(x.pid))continue;seen.add(x.pid);out.push(x)}
+    return out.sort((a,b)=>b.score-a.score).slice(0,50);
+  }
   let q=`best_scores?select=pid,name,score,streak&mode=eq.${encodeURIComponent(m)}&order=score.desc,created_at.asc&limit=50`;
   if(m==="daily")q+=`&day=eq.${day}`;
   const r=await sb(q);
@@ -1915,6 +1925,7 @@ function renderTabs(){
   });
 }
 function localRows(m){
+  if(m==="ranked")return save.elo.n?[{pid:save.pid,name:save.name||"Moi",score:save.elo.r,streak:0}]:[];
   const a=m==="daily"?[]:(save.local[m]||[]);
   return a.map(x=>({pid:save.pid,name:save.name||"Moi",score:x.s,streak:x.t}));
 }
@@ -1949,11 +1960,12 @@ async function loadBoard(){
   note.textContent="Chargement…";
   try{
     let rows=await fetchBoard(m);if(seq!==boardSeq)return;
-    if(m==="ranked"&&save.name&&save.elo.n>0&&!rows.some(r=>r.pid===save.pid)){ // ton Elo n’est jamais arrivé en ligne : on l’envoie
-      try{await postScore({mode:"ranked",elo:{nr:save.elo.peak},streak:0});rows=await fetchBoard(m);if(seq!==boardSeq)return}
+    const mine=rows.find(r=>r.pid===save.pid);
+    if(m==="ranked"&&save.name&&save.elo.n>0&&(!mine||mine.score!==save.elo.r)){ // ton Elo en ligne n’est pas à jour : on envoie l’actuel
+      try{await postScore({mode:"ranked",elo:{nr:save.elo.r},streak:0});rows=await fetchBoard(m);if(seq!==boardSeq)return}
       catch(e){if(seq!==boardSeq)return;note.textContent="Classé indisponible : "+dbHint(e);renderRows(localRows(m),true);return}
     }
-    note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":m==="ranked"?"Top 50 · meilleur Elo de chaque joueur":"Top 50 · un score par joueur";
+    note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":m==="ranked"?"Top 50 · Elo actuel de chaque joueur":"Top 50 · un score par joueur";
     renderRows(rows,false);showRival(rivalText(rows,m));crownCheck(m,rows);
   }catch(e){
     if(seq!==boardSeq)return;

@@ -81,6 +81,15 @@ alter table public.scores drop constraint if exists scores_mode_check;
 alter table public.scores add constraint scores_mode_check
   check (mode in ('chrono','survie','subite','daily','ranked'));
 
+-- Classement Classé : l'Elo ACTUEL de chaque joueur (sa dernière valeur), pas son meilleur.
+create or replace view public.ranked_current as
+select distinct on (pid) pid, name, score, streak, created_at
+from public.scores
+where mode = 'ranked'
+order by pid, created_at desc, id desc;
+
+grant select on public.ranked_current to anon, authenticated;
+
 -- ============ Classé : matchmaking et duels 1 contre 1 (à coller aussi dans « SQL Editor ») ============
 -- Les tables ne sont pas lisibles directement : tout passe par les 3 fonctions ci-dessous.
 create table if not exists public.mm_queue (
