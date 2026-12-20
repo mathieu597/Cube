@@ -526,14 +526,27 @@ const haloTex=(()=>{const c=document.createElement("canvas");c.width=c.height=12
   return new THREE.CanvasTexture(c)})();
 const halos=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:haloTex,transparent:true,depthTest:false,depthWrite:false}));
   m.renderOrder=9;m.visible=false;holder.add(m);return m});
+/* --- faces colorées (en partie) : cube « terminé » au passage de niveau, remélangé pendant la rotation --- */
+const FCOL=[0xef4444,0xf97316,0xffffff,0xfacc15,0x22c55e,0x3b82f6]; // +x, -x, +y, -y, +z, -z
+const FCM=FCOL.map(c=>new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.12)}));
+let fcOn=false;
+const MIXN=22; // nombre de quarts de tour du remélange
+function colorize(){fcOn=true;AM=[];AN=null;cubies.forEach(c=>c.children.forEach(s=>{s.material=FCM[s.userData.hn]}))}
+function solveCube(){cubies.forEach(c=>{c.position.copy(c.userData.home);c.quaternion.identity()})}
+function mixMove(){ // un quart de tour instantané d’une rangée au hasard
+  const a=["x","y","z"][Math.floor(Math.random()*3)],l=Math.floor(Math.random()*N),k=Math.random()<.5?1:-1;
+  const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(a==="x"?1:0,a==="y"?1:0,a==="z"?1:0),k*HALF);
+  cubies.forEach(c=>{if(Math.round(c.position[a]+OFF)===l){c.position.applyQuaternion(q);c.quaternion.premultiply(q);snap(c)}});
+}
+function scrambleCube(){solveCube();for(let i=0;i<MIXN;i++)mixMove()}
 function buildCube(){
-  cubies.forEach(c=>{c.children.forEach(s=>{if(s.material!==stM)s.material.dispose()});cube.remove(c)});
+  cubies.forEach(c=>{c.children.forEach(s=>{if(s.material!==stM&&!FCM.includes(s.material))s.material.dispose()});cube.remove(c)});
   cubies.length=0;
   for(let ix=0;ix<N;ix++)for(let iy=0;iy<N;iy++)for(let iz=0;iz<N;iz++){
-    const m=new THREE.Mesh(bodyG,bodyM);m.position.set(ix-OFF,iy-OFF,iz-OFF);
+    const m=new THREE.Mesh(bodyG,bodyM);m.position.set(ix-OFF,iy-OFF,iz-OFF);m.userData.home=m.position.clone();
     const p=[ix,iy,iz];
-    DIRS.forEach(d=>{const i=d.findIndex(v=>v!==0);if(p[i]!==(d[i]>0?N-1:0))return;
-      const s=new THREE.Mesh(stG,stM),n=new THREE.Vector3(...d);
+    DIRS.forEach((d,di)=>{const i=d.findIndex(v=>v!==0);if(p[i]!==(d[i]>0?N-1:0))return;
+      const s=new THREE.Mesh(stG,stM),n=new THREE.Vector3(...d);s.userData.hn=di;
       s.position.copy(n).multiplyScalar(.485);s.lookAt(n.clone().multiplyScalar(2));m.add(s)});
     cube.add(m);cubies.push(m);
   }
@@ -1154,13 +1167,14 @@ function applySkin(id){
   if(k.c!==undefined){stM.color.set(k.c);stM.emissive.set(k.e)}
   AM=[];AN=k.anim||null;
   cubies.forEach(c=>c.children.forEach(s=>{
-    if(s.material!==stM)s.material.dispose();
+    if(s.material!==stM&&!FCM.includes(s.material))s.material.dispose();
     if(k.rainbow||k.anim){
       const h=(n*37%360)/360,m=new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(h,.75,.55),emissive:new THREE.Color().setHSL(h,.8,.15)});
       s.material=m;AM.push({m,s,i:n});
     }else s.material=stM;
     n++;
   }));
+  if(fcOn)colorize();
 }
 
 /* ============ Animations spéciales : niveau, record, série ============ */
@@ -1187,7 +1201,8 @@ function confetti(n){
   fxDirty=true;
 }
 function boom(a){ // l’instant « bang » de chaque animation
-  if(a.type==="grow"&&builtN!==N)buildCube(); // changement de grille, caché par l’animation
+  if(a.type==="grow"&&builtN!==N){buildCube();if(fcOn)scrambleCube()} // changement de grille, caché par l’animation
+  if(a.type==="level"&&fcOn){if(!a.sv){a.sv=true;a.mn=0;solveCube()}while(a.mn<MIXN){mixMove();a.mn++}} // (mouvement réduit : mélange direct)
   if(a.type==="level"||a.type==="grow"){sfx.up();sfx.boom()}
   else if(a.type==="record")sfx.rec();
   else if(a.type==="streak"){sfx.up();sfx.pop()}
@@ -1204,7 +1219,8 @@ function boom(a){ // l’instant « bang » de chaque animation
 function play(type,o){
   const D={level:1650,grow:1800,record:1100,streak:800,intro:760},B={level:.97,grow:.97,record:.8,streak:.8,intro:.7};
   const now=performance.now();
-  if(anim&&anim.type==="grow"&&!anim.fired&&builtN!==N)buildCube();
+  if(anim&&anim.type==="grow"&&!anim.fired&&builtN!==N){buildCube();if(fcOn)scrambleCube()}
+  if(anim&&anim.type==="level"&&fcOn&&anim.sv)while(anim.mn<MIXN){mixMove();anim.mn++} // animation interrompue : le remélange est terminé
   anim=Object.assign({type,t0:now,dur:D[type],fired:false},o||{});
   if(RM){boom(anim);anim=null;return true}
   animBlock=now+D[type]*B[type];
@@ -1216,6 +1232,11 @@ function animFrame(now){ // renvoie {s,yaw,rx} ou null
   const p=(now-a.t0)/a.dur;
   if(p>=1){if(!a.fired)boom(a);anim=null;return null}
   let s=1,yaw=0,rx=0;
+  if(a.type==="level"&&fcOn){ // cube terminé dès le début, puis il se remélange pendant qu’il tourne
+    if(!a.sv){a.sv=true;a.mn=0;solveCube()}
+    const want=Math.round(Math.max(0,Math.min(1,(p-.14)/.36))*MIXN);
+    while(a.mn<want){mixMove();a.mn++}
+  }
   if(a.type==="level"||a.type==="grow"){ // rapetisse + tourne, puis explose et revient d’un coup
     const k=.56;
     if(p<k){const q=p/k;s=1-.68*easeIO3(q);yaw=TAU*2*Math.pow(q,4);rx=.55*Math.sin(q*Math.PI)}
@@ -1428,6 +1449,7 @@ function start(){
   runDay=dayKey();lastTick=performance.now();noteBuf=[];ensureMissions();
   $("go").textContent="Terminer";anim=null;animBlock=0;recFired=false;runBest=getBest(mode);
   if(N!==3||builtN!==3){setSize(3);buildCube()}
+  colorize();scrambleCube();
   newTarget(false);play("intro");$("msg").textContent="C’est parti ! Tourne la rangée de la pièce marquée.";hud();
   clearInterval(timer);timer=setInterval(tick,100);
 }
@@ -1439,7 +1461,7 @@ function stop(){
   const prev=getBest(mode),rec=score>prev&&score>0;
   if(rec){if(M.daily)save.dailyBest={day:runDay,score};else save.bests[mode]=score}
   persist();best=getBest(mode);
-  anim=null;animBlock=0;if(builtN!==N)buildCube();
+  anim=null;animBlock=0;fcOn=false;solveCube();if(builtN!==N)buildCube();else applySkin(save.skin);
   if(rec&&!MODES[mode].zen){play("record",{color:"#fbbf24",title:"Record battu !",sub:score+" points"})}else sfx.end();
   const pr=endRun(M);
   lastRun={mode,score,streak:maxStreak,moves:nMoves,coins:runCoins,rec,day:runDay,timeUp:!!timeUp,xp:pr.xp,notes:pr.notes};

@@ -19,6 +19,7 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - **Amis** : ajoute un joueur par son pseudo ou avec l'étoile ☆ du classement, et vois ses meilleurs scores (classement en ligne requis)
 - **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, packs, skins et progression sur un autre appareil (pas de mot de passe ni d’e-mail : il n’y a pas de serveur de comptes)
 - Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus ; il revient en 3×3 dès que la série est perdue
+- **Faces colorées en partie** : le cube démarre mélangé ; à chaque passage de niveau il apparaît terminé (faces pleines) puis se remélange pendant qu’il tourne
 - Animations de passage de niveau, de record et de série
 - Records et boutique sauvegardés dans le navigateur (`localStorage`)
 
