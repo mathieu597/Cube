@@ -605,7 +605,9 @@ function sb(path,opt){
   opt=opt||{};
   return fetch(String(CFG.supabaseUrl).replace(/\/$/,"")+"/rest/v1/"+path,{
     method:opt.method||"GET",body:opt.body,
-    headers:Object.assign({apikey:CFG.supabaseKey,Authorization:"Bearer "+CFG.supabaseKey,"Content-Type":"application/json"},opt.headers||{})
+    headers:Object.assign({apikey:CFG.supabaseKey,"Content-Type":"application/json"},
+      /^eyJ/.test(CFG.supabaseKey)?{Authorization:"Bearer "+CFG.supabaseKey}:{}, // clé JWT (anon) : en-tête Bearer ; clé « publishable » : apikey seul
+      opt.headers||{})
   });
 }
 async function fetchBoard(m){
