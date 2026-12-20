@@ -113,9 +113,6 @@ noscript{display:block;margin:20px;text-align:center}
 /* --- menu tiroir, amis, compte --- */
 .topl{display:flex;align-items:center;gap:8px;min-width:0}
 .modebar{display:none;margin-top:6px;width:var(--w);box-sizing:border-box;min-height:40px;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:0 14px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
-#menu{justify-content:flex-start;align-items:stretch;padding:0}
-#menu .panel{width:min(88vw,380px);height:100%;max-height:none;box-sizing:border-box;border-radius:0 22px 22px 0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));animation:drawer .24s ease-out}
-@keyframes drawer{from{transform:translateX(-36px);opacity:.3}}
 .msec{margin:0 0 20px}
 .msec h3{margin:0 0 8px;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .mopt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font:inherit}
@@ -181,6 +178,21 @@ body.playing .tabbar{opacity:.45}
 }
 @keyframes sheet{from{transform:translateY(32px);opacity:.4}}
 
+/* --- pages du menu (remplacent l'écran principal) --- */
+#pages{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding-top:env(safe-area-inset-top,0px)}
+#pages[hidden]{display:none}
+.pgbar{width:min(100%,520px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px 8px}
+.pgbar h2{margin:0;font-size:1.25rem}
+.pgbody{width:min(100%,520px);box-sizing:border-box;flex:1;overflow-y:auto;padding:6px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+.mitem{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:14px;padding:14px;margin-bottom:8px;cursor:pointer;font:inherit}
+.mitem .mt{flex:1;min-width:0}
+.mitem b{display:block;font-size:1rem}
+.mitem .mt span{display:block;margin-top:2px;font-size:.74rem;color:var(--muted)}
+.mitem i{font-style:normal;color:var(--muted);font-size:1.4rem;line-height:1}
+.nb{font-style:normal;background:#ef4444;color:#fff;border-radius:10px;font-size:.68rem;font-weight:800;padding:2px 8px}
+.tab.on{color:var(--ac2)}
+#acCode,#acIn{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:.8rem;user-select:text;-webkit-user-select:text}
+
 /* --- fidélité : niveau, cadeau, missions, succès, rivalité --- */
 .ret{width:var(--w);display:flex;gap:8px;margin-bottom:8px}
 .lvb{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;row-gap:5px;align-items:center;padding:7px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
@@ -238,7 +250,6 @@ body.playing .tabbar{opacity:.45}
 <body>
 <div class="top">
   <div class="topl">
-    <button id="menuBtn" class="ibtn" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <h1>Cube Flèche</h1>
   </div>
   <div class="topr">
@@ -282,7 +293,7 @@ body.playing .tabbar{opacity:.45}
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Parfois une pièce apparaît à la place d’une flèche : tourne sa rangée (dans le sens que tu veux) pour la récupérer. Sa couleur indique sa valeur et change avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau grossit avec les jours d’affilée, 3 missions te rapportent pièces et XP, et ton niveau de joueur monte avec l’XP. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; les suivantes sont plus petites et plus pâles. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Parfois une pièce apparaît à la place d’une flèche : tourne sa rangée (dans le sens que tu veux) pour la récupérer. Sa couleur indique sa valeur et change avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau grossit avec les jours d’affilée, 3 missions te rapportent pièces et XP, et ton niveau de joueur monte avec l’XP. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
 
@@ -290,38 +301,61 @@ body.playing .tabbar{opacity:.45}
   <button id="boardbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-9h4v9M10 20V5h4v15M16 20v-6h4v6M3 20h18"/></svg><span>Classement</span></button>
   <button id="shopbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Boutique</span></button>
   <button id="misbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg><span>Missions</span><b class="badge" id="misCount">0/3</b></button>
-  <button id="giftbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8C9.5 8 8 6.8 8.6 5.6 9.6 3.8 12 6 12 8zM12 8c2.5 0 4-1.2 3.4-2.4C14.4 3.8 12 6 12 8z"/></svg><span>Cadeau</span><span class="dot" id="giftDot" hidden></span></button>
-  <button id="achbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profil</span></button>
+  <button id="menutab" class="tab" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><span class="dot" id="menuDot" hidden></span></button>
 </nav>
 
-<!-- Menu (tiroir) -->
-<div class="ov" id="menu" role="dialog" aria-modal="true" aria-label="Menu"><div class="panel">
-  <div class="sh"><h2>Menu</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+<!-- Pages du menu : chacune remplace l'écran principal -->
+<div id="pages" role="region" aria-label="Menu" hidden>
+  <div class="pgbar"><button id="pgBack" class="ibtn" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pgTitle">Menu</h2></div>
+  <div class="pgbody" id="pgBody">
 
-  <section class="msec"><h3>Mode de jeu</h3><div id="mList"></div></section>
+    <section class="pg" id="pg-menu" hidden>
+      <div id="menuList">
+        <button class="mitem" data-page="modes"><div class="mt"><b>Mode de jeu</b><span id="miMode"></span></div><i>›</i></button>
+        <button class="mitem" data-page="prof"><div class="mt"><b>Profil</b><span id="miProf"></span></div><i>›</i></button>
+        <button class="mitem" data-page="gift" id="giftbtn"><div class="mt"><b>Cadeau</b><span id="miGift"></span></div><em class="nb" id="giftDot" hidden>1</em><i>›</i></button>
+        <button class="mitem" data-page="friends"><div class="mt"><b>Amis</b><span>Ajouter un joueur et voir ses scores</span></div><i>›</i></button>
+        <button class="mitem" data-page="account"><div class="mt"><b>Compte et sauvegarde</b><span>Code pour retrouver ta progression</span></div><i>›</i></button>
+      </div>
+    </section>
 
-  <section class="msec"><h3>Profil</h3>
-    <div class="mprof"><div class="big" id="mLv">1</div><div class="inf"><b id="mName">Invité</b><small id="mSub"></small></div></div>
-    <div class="btns" style="justify-content:flex-start;margin-top:8px"><button class="ghost" id="mPseudo">Changer de pseudo</button><button class="ghost" id="mProf">Profil et succès</button></div>
-  </section>
+    <section class="pg" id="pg-modes" hidden>
+      <div id="mList"></div>
+    </section>
 
-  <section class="msec"><h3>Amis</h3>
-    <div class="mrow"><input id="frIn" maxlength="16" autocomplete="off" placeholder="Pseudo de ton ami"><button class="main" id="frAdd">Ajouter</button></div>
-    <div class="note" id="frNote"></div>
-    <div id="frCand"></div>
-    <div id="frList"></div>
-  </section>
+    <section class="pg" id="pg-prof" hidden>
+      <div class="plv"><div class="big" id="pLvl">1</div><div class="inf"><b id="pTitle">Novice</b><div class="xpb"><i id="pFill"></i></div><small id="pXp"></small></div></div>
+      <div class="mprof" style="margin-bottom:12px"><div class="inf"><b id="mName">Invité</b><small id="mSub"></small></div><button class="ghost" id="mPseudo" style="margin-left:auto">Changer de pseudo</button></div>
+      <div class="note" id="pCount"></div>
+      <div id="achList"></div>
+    </section>
 
-  <section class="msec"><h3>Compte et sauvegarde</h3>
-    <p class="mp">Ton compte est lié à cet appareil. Ton code de sauvegarde te permet de retrouver pseudo, pièces, skins, progression et place au classement sur un autre téléphone. Ne le partage avec personne.</p>
-    <textarea id="acCode" readonly rows="3" aria-label="Mon code de sauvegarde"></textarea>
-    <div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="acCopy">Copier mon code</button></div>
-    <p class="mp" style="margin-top:12px">Importer un code (remplace les données de cet appareil) :</p>
-    <textarea id="acIn" rows="2" placeholder="Colle ici un code CF1:…"></textarea>
-    <div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="acImp">Importer</button><button class="main" id="acOk" hidden>Oui, remplacer</button></div>
-    <div class="note" id="acNote"></div>
-  </section>
-</div></div>
+    <section class="pg" id="pg-gift" hidden>
+      <div class="note" id="giftMsg"></div>
+      <div id="giftDays"></div>
+      <div class="btns"><button class="main" id="giftGo">Récupérer</button></div>
+      <div class="note" id="giftCdLine">Prochain cadeau dans <b id="giftCd"></b></div>
+    </section>
+
+    <section class="pg msec" id="pg-friends" hidden>
+      <div class="mrow"><input id="frIn" maxlength="16" autocomplete="off" placeholder="Pseudo de ton ami"><button class="main" id="frAdd">Ajouter</button></div>
+      <div class="note" id="frNote"></div>
+      <div id="frCand"></div>
+      <div id="frList"></div>
+    </section>
+
+    <section class="pg msec" id="pg-account" hidden>
+      <p class="mp">Ton compte est lié à cet appareil. Ton code de sauvegarde te permet de retrouver pseudo, pièces, skins, progression et place au classement sur un autre téléphone. Ne le partage avec personne.</p>
+      <textarea id="acCode" readonly rows="3" aria-label="Mon code de sauvegarde"></textarea>
+      <div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="acCopy">Copier mon code</button></div>
+      <p class="mp" style="margin-top:12px">Importer un code (remplace les données de cet appareil) :</p>
+      <textarea id="acIn" rows="2" placeholder="Colle ici un code CF1:…"></textarea>
+      <div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="acImp">Importer</button><button class="main" id="acOk" hidden>Oui, remplacer</button></div>
+      <div class="note" id="acNote"></div>
+    </section>
+
+  </div>
+</div>
 
 <!-- Boutique -->
 <div class="ov" id="shop" role="dialog" aria-modal="true" aria-label="Boutique de skins"><div class="panel">
@@ -339,29 +373,12 @@ body.playing .tabbar{opacity:.45}
   <div class="btns"><button class="ghost" id="bref">Actualiser</button><button class="ghost" id="bname">Mon pseudo</button></div>
 </div></div>
 
-<!-- Cadeau du jour -->
-<div class="ov" id="gift" role="dialog" aria-modal="true" aria-label="Cadeau du jour"><div class="panel">
-  <div class="sh"><h2>Cadeau du jour</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
-  <div class="note" id="giftMsg"></div>
-  <div id="giftDays"></div>
-  <div class="btns"><button class="main" id="giftGo">Récupérer</button></div>
-  <div class="note" id="giftCdLine">Prochain cadeau dans <b id="giftCd"></b></div>
-</div></div>
-
 <!-- Missions -->
 <div class="ov" id="mis" role="dialog" aria-modal="true" aria-label="Missions du jour"><div class="panel">
   <div class="sh"><h2>Missions du jour</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
   <div id="misList"></div>
   <div class="note" id="misBonus"></div>
   <div class="note">Nouvelles missions dans <b id="misCd"></b></div>
-</div></div>
-
-<!-- Profil et succès -->
-<div class="ov" id="prof" role="dialog" aria-modal="true" aria-label="Profil et succès"><div class="panel">
-  <div class="sh"><h2>Profil</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
-  <div class="plv"><div class="big" id="pLvl">1</div><div class="inf"><b id="pTitle">Novice</b><div class="xpb"><i id="pFill"></i></div><small id="pXp"></small></div></div>
-  <div class="note" id="pCount"></div>
-  <div id="achList"></div>
 </div></div>
 
 <div id="toasts" aria-live="polite"></div>
@@ -437,6 +454,15 @@ const DIRS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 const cubies=[];
 let N=3,SC=1,OFF=1,builtN=0,builtOnce=false; // N = cubes par arête ; SC = échelle (le cube garde la même taille) ; OFF = décalage du centre
 function setSize(n){N=n;SC=3/n;OFF=(n-1)/2}
+// cercles blancs derrière la 1re flèche (grand, qui pulse) et la 2e (plus petit, plus discret)
+const haloTex=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  const g=x.createRadialGradient(64,64,0,64,64,60);g.addColorStop(0,"rgba(255,255,255,.28)");g.addColorStop(1,"rgba(255,255,255,.05)");
+  x.fillStyle=g;x.beginPath();x.arc(64,64,52,0,7);x.fill();
+  x.lineWidth=13;x.strokeStyle="rgba(0,0,0,.55)";x.beginPath();x.arc(64,64,52,0,7);x.stroke();
+  x.lineWidth=7;x.strokeStyle="#fff";x.beginPath();x.arc(64,64,52,0,7);x.stroke();
+  return new THREE.CanvasTexture(c)})();
+const halos=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:haloTex,transparent:true,depthTest:false,depthWrite:false}));
+  m.renderOrder=9;m.visible=false;holder.add(m);return m});
 function buildCube(){
   cubies.forEach(c=>{c.children.forEach(s=>{if(s.material!==stM)s.material.dispose()});cube.remove(c)});
   cubies.length=0;
@@ -764,6 +790,7 @@ function renderProfile(){
   $("pXp").textContent=`${li.rem} / ${li.need} XP · ${save.xp} XP au total`;
   const done=ACH.filter(a=>save.ach[a.id]).length;
   $("pCount").textContent=`${done} / ${ACH.length} succès débloqués`;
+  $("mName").textContent=save.name||"Invité";$("mSub").textContent=save.coins+" pièces";
   list.textContent="";
   [...ACH].sort((a,b)=>!!save.ach[b.id]-!!save.ach[a.id]).forEach(a=>{
     const u=!!save.ach[a.id],v=a.v(),d=document.createElement("div");
@@ -780,7 +807,7 @@ function updRet(){
   $("lvNum").textContent="Niv. "+li.l;$("lvTitle").textContent=titleOf(li.l);
   $("xpFill").style.width=Math.round(li.rem/li.need*100)+"%";$("xpTxt").textContent=li.rem+" / "+li.need+" XP";
   $("fireN").textContent=g.streak;
-  $("giftDot").hidden=!g.avail;$("giftbtn").classList.toggle("glow",g.avail);
+  $("giftDot").hidden=!g.avail;$("menuDot").hidden=!g.avail;$("giftbtn").classList.toggle("glow",g.avail);
   $("misCount").textContent=save.mis.list.filter(m=>m.d).length+"/3";
 }
 
@@ -856,7 +883,7 @@ function makeMk(s,num){
   m.renderOrder=10;return m;
 }
 function clearMk(){mk.forEach(m=>{holder.remove(m.mesh);m.mesh.material.map.dispose();m.mesh.material.dispose();m.mesh.geometry.dispose()});mk=[]}
-function setMarks(){mk.forEach((m,j)=>{m.mesh.visible=j>=tg.i;m.mesh.material.opacity=j===tg.i?1:(m.s.coin?.7:m.s.inv?.72:.4)})}
+function setMarks(){mk.forEach((m,j)=>{m.mesh.visible=j>=tg.i;const d=j-tg.i;m.mesh.material.opacity=d<=0?1:d===1?(m.s.inv?.8:.62):(m.s.inv?.45:.3)})}
 
 function burst(color,n){
   if(RM||!mk.length||!tg)return;
@@ -886,7 +913,7 @@ function applySkin(id){
 
 /* ============ Animations spéciales : niveau, record, série ============ */
 let anim=null,animBlock=0,shake=0,recFired=false,runBest=0;
-const sizeFor=m=>m>=90?5:m>=60?4:3; // 4×4 à 60 de série, 5×5 à 90 (record de série de la partie)
+const sizeFor=m=>m>=90?5:m>=60?4:3; // 4×4 à 60 de série, 5×5 à 90 ; retour en 3×3 dès que la série est perdue
 const TAU=Math.PI*2,easeIn=x=>x*x*x,easeOut=x=>1-Math.pow(1-x,3),easeIO=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,easeIO3=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,easeBack=x=>1+3.2*Math.pow(x-1,3)+2.2*Math.pow(x-1,2);
 function cls(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function showBanner(t,sub){
@@ -969,7 +996,13 @@ function loop(t){
   const nowP=performance.now();
   mk.forEach((m,j)=>{
     m.mesh.visible=!!tg&&j>=tg.i&&!(anim&&anim.type==="grow"&&!anim.fired);
-    m.mesh.scale.setScalar(SC*(tg&&j===tg.i?1+.02*Math.sin(t/260):1));
+    const d=tg?j-tg.i:0; // 0 = flèche à jouer (grande, pulse), 1 = la suivante, 2 = la dernière (plus petites)
+    m.mesh.scale.setScalar(SC*(d<=0?1.5+.05*Math.sin(t/260):d===1?1.05:.85));
+  });
+  halos.forEach((h,k)=>{
+    const m=tg&&mk[tg.i+k];h.visible=!!m&&m.mesh.visible;
+    if(h.visible){h.position.set(m.mesh.position.x,m.mesh.position.y,1.6);
+      h.scale.setScalar(SC*(k===0?1+.05*Math.sin(t/200):.78));h.material.opacity=k===0?1:.4}
   });
   if(AN){const T=t/1000;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)})}
   renderer.render(scene,camera);
@@ -1036,7 +1069,7 @@ function makeStep(L,coin,used,R){ // une cible sur une case libre de la grille
 }
 function addMarks(steps){
   const n=steps.length;
-  steps.forEach((s,i)=>{const mesh=makeMk(s,n>1?i+1:0);mesh.position.set((s.cx-OFF)*SC,(s.cy-OFF)*SC,1.62);holder.add(mesh);mk.push({mesh,s})});
+  steps.forEach((s,i)=>{const mesh=makeMk(s,0);mesh.position.set((s.cx-OFF)*SC,(s.cy-OFF)*SC,1.62);holder.add(mesh);mk.push({mesh,s})});
 }
 function limitFor(L,coin){
   const M=MODES[mode];if(!M.lim)return 0;
@@ -1058,8 +1091,8 @@ function newTarget(coin){
   const idx=lvIdx(),L=LV[idx],M=MODES[mode];
   if(idx>cur){if(!M.zen)mEvt("level",idx+1);$("msg").textContent="Niveau supérieur : "+L.n+" !";bgFlash=1;const pt=L.n.split(" · ");play("level",{color:L.c,title:pt[0],sub:pt[1]||""})}
   cur=idx;
-  const ns=sizeFor(maxStreak);
-  if(ns!==N){setSize(ns);play("grow",{color:L.c,title:"Cube "+ns+"×"+ns,sub:"Nouvelle grille !"})}
+  const ns=sizeFor(streak);
+  if(ns!==N){const up=ns>N;setSize(ns);play("grow",{color:L.c,title:"Cube "+ns+"×"+ns,sub:up?"Nouvelle grille !":(nMoves>0?"Combo perdu":"Nouvelle partie")})}
   const R=M.daily?mulberry32(hashStr(runDay+":t:"+targetNo)):Math.random;
   targetNo++;
   const n=L.steps,used=new Set(),steps=[],ci=coin?Math.floor(R()*n):-1; // la pièce remplace une seule des flèches
@@ -1091,7 +1124,7 @@ function judge(ax,layer,dir){
       nMoves++;if(!M.zen)mEvt("moves",1);
       const Lr=LV[cur];
       if(M.bonus&&Lr.tb){left=Math.min(75,left+Lr.tb);txt+=` · +${String(Lr.tb).replace(".",",")} s`}
-      if(lvIdx()!==cur||sizeFor(maxStreak)!==N)newTarget(rollCoin()); // changement de niveau ou de grille : nouvelle file
+      if(lvIdx()!==cur||sizeFor(streak)!==N)newTarget(rollCoin()); // changement de niveau ou de grille : nouvelle file
       else rollNext();
     }
     else if(++tg.i<tg.steps.length){tg.st0=performance.now();setMarks()}
@@ -1138,7 +1171,7 @@ function tick(){
 
 function start(){
   const M=MODES[mode];
-  closeAll();
+  closeAll();closePages();
   playing=true;score=0;streak=0;maxStreak=0;cur=0;nMoves=0;targetNo=0;runCoins=0;left=M.time;lives=M.lives;
   runDay=dayKey();lastTick=performance.now();noteBuf=[];ensureMissions();
   $("go").textContent="Terminer";anim=null;animBlock=0;recFired=false;runBest=getBest(mode);
@@ -1187,7 +1220,7 @@ document.querySelectorAll(".ov").forEach(o=>{
   o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("open")});
   o.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>o.classList.remove("open"));
 });
-addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".ov.open"))closeAll();else if(curPage)pageBack()}});
 const blocked=()=>{if(playing){$("msg").textContent="Termine la manche avant d’ouvrir ce menu.";return true}return false};
 
 /* ============ Boutique ============ */
@@ -1217,7 +1250,7 @@ function askName(){
 function validName(){
   const n=cleanName($("nameIn").value);
   if(n.length<2){$("nameErr").textContent="Au moins 2 caractères.";return}
-  save.name=n;persist();hud();closeOv("nameM");
+  save.name=n;persist();hud();closeOv("nameM");if(curPage==="prof")renderProfile();
   if(pending){const p=pending;pending=null;sendRun(p)}
   if($("board").classList.contains("open"))loadBoard();
 }
@@ -1306,7 +1339,7 @@ function renderRows(rows,local){
     const fv=document.createElement("button");fv.className="fv";
     if(r.pid&&r.pid!==save.pid&&!local){
       const sync=()=>{const f=isFriend(r.pid);d.classList.toggle("fri",f);fv.textContent=f?"★":"☆";fv.setAttribute("aria-label",(f?"Retirer ":"Ajouter ")+r.name+(f?" de mes amis":" à mes amis"))};
-      fv.onclick=()=>{if(isFriend(r.pid))removeFriend(r.pid);else{const res=addFriend(r.pid,r.name);if(res==="full")toast("Liste d’amis pleine (30 maximum)")}sync();if($("menu").classList.contains("open"))renderFriends()};
+      fv.onclick=()=>{if(isFriend(r.pid))removeFriend(r.pid);else{const res=addFriend(r.pid,r.name);if(res==="full")toast("Liste d’amis pleine (30 maximum)")}sync();if(pageOpen("friends"))renderFriends()};
       sync();
     }else fv.style.visibility="hidden";
     d.append(rk,nm,sc,fv);list.appendChild(d);
@@ -1347,12 +1380,13 @@ function refreshMenu(){
   Object.keys(MODES).forEach(k=>{
     const b=document.createElement("button");b.className="mopt"+(k===mode?" on":"");b.setAttribute("aria-pressed",k===mode);
     const t=document.createElement("b"),d=document.createElement("span");t.textContent=MODES[k].n;d.textContent=MODES[k].d;b.append(t,d);
-    b.onclick=()=>{if(playing)return;setMode(k);$("msg").textContent="Mode "+MODES[k].n+" : appuie sur Jouer.";hud();closeOv("menu")};
+    b.onclick=()=>{if(playing)return;setMode(k);$("msg").textContent="Mode "+MODES[k].n+" : appuie sur Jouer.";hud();closePages()};
     list.appendChild(b);
   });
-  $("mName").textContent=save.name||"Invité";
-  $("mLv").textContent=String(lvlInfo(save.xp).l);
-  $("mSub").textContent=$("lvTitle").textContent+" · "+save.coins+" pièces";
+  $("miMode").textContent=MODES[mode].n;
+  const li=lvlInfo(save.xp),g=giftInfo();
+  $("miProf").textContent="Niv. "+li.l+" · "+titleOf(li.l)+(save.name?" · "+save.name:"");
+  $("miGift").textContent=g.avail?"À récupérer !":"Série : "+g.streak+" jour"+(g.streak>1?"s":"");
 }
 function menuAccount(){$("acCode").value=makeCode();$("acNote").textContent="";$("acOk").hidden=true;pendingImport=null}
 
@@ -1453,10 +1487,30 @@ $("acOk").onclick=()=>{
 };
 
 /* --- ouverture / boutons du menu --- */
-const openMenu=()=>{if(blocked())return;refreshMenu();menuAccount();renderFriends();openOv("menu")};
-$("menuBtn").onclick=openMenu;$("modeBar").onclick=openMenu;
-$("mPseudo").onclick=()=>{closeOv("menu");askName()};
-$("mProf").onclick=()=>{closeOv("menu");openProf()};
+/* ============ Pages du menu : elles remplacent l'écran principal ============ */
+const PAGES={menu:{t:"Menu"},modes:{t:"Mode de jeu",up:"menu"},prof:{t:"Profil",up:"menu"},gift:{t:"Cadeau du jour",up:"menu"},friends:{t:"Amis",up:"menu"},account:{t:"Compte et sauvegarde",up:"menu"}};
+let curPage=null,pageFrom=null;
+const pageOpen=id=>curPage===id;
+function showPage(id,from){ // from : page où revient le bouton retour (null = retour au jeu)
+  if(blocked())return;
+  closeAll();
+  if(id==="menu"||id==="modes")refreshMenu();
+  if(id==="prof")renderProfile();
+  if(id==="gift")renderGift();
+  if(id==="friends")renderFriends();
+  if(id==="account")menuAccount();
+  document.querySelectorAll("#pages .pg").forEach(x=>x.hidden=x.id!=="pg-"+id);
+  $("pgTitle").textContent=PAGES[id].t;
+  curPage=id;pageFrom=from===undefined?(PAGES[id].up||null):from;
+  $("pages").hidden=false;$("pgBody").scrollTop=0;$("menutab").classList.add("on");
+}
+function closePages(){curPage=null;pageFrom=null;$("pages").hidden=true;$("menutab").classList.remove("on")}
+function pageBack(){if(curPage&&pageFrom)showPage(pageFrom);else closePages()}
+document.querySelectorAll("#menuList [data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$("pgBack").onclick=pageBack;
+$("menutab").onclick=()=>{if(curPage==="menu")closePages();else showPage("menu")};
+$("modeBar").onclick=()=>showPage("modes",null);
+$("mPseudo").onclick=askName;
 
 /* ============ Résultat ============ */
 function showResult(run){
@@ -1546,21 +1600,21 @@ showSound();
 best=getBest(mode);
 hud();
 ensureMissions();updRet();
-const openGift=()=>{if(blocked())return;renderGift();openOv("gift")};
-$("giftbtn").onclick=openGift;$("fireBtn").onclick=openGift;$("giftGo").onclick=claimGift;
+const openGift=()=>showPage("gift",null);
+$("fireBtn").onclick=openGift;$("giftGo").onclick=claimGift;
 $("misbtn").onclick=()=>{if(blocked())return;renderMis();openOv("mis")};
-const openProf=()=>{if(blocked())return;renderProfile();openOv("prof")};
-$("achbtn").onclick=openProf;$("lvBtn").onclick=openProf;
+const openProf=()=>showPage("prof",null);
+$("lvBtn").onclick=openProf;
 let rolled=dayKey();
 setInterval(()=>{ // compte à rebours et changement de jour (minuit UTC)
   const l=fmtCd(untilReset());$("giftCd").textContent=l;$("misCd").textContent=l;
   if(rolled!==dayKey()){
     rolled=dayKey();updRet();
-    if($("gift").classList.contains("open"))renderGift();
+    if(pageOpen("gift"))renderGift();
     if($("mis").classList.contains("open"))renderMis();
   }
 },1000);
-if(giftInfo().avail)setTimeout(()=>{if(!playing&&!document.querySelector(".ov.open")){renderGift();openOv("gift")}},700);
+if(giftInfo().avail)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
 requestAnimationFrame(loop);
 </script>
 </body>

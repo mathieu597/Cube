@@ -2,7 +2,7 @@
 
 Jeu de réflexes en 3D qui tourne directement dans le navigateur, avec classement en ligne.
 
-Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce : fais glisser la rangée ou la colonne de cette pièce, dans le bon sens, avant la fin du temps imparti.
+Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce (la flèche à jouer est agrandie et entourée d'un cercle blanc) : fais glisser la rangée ou la colonne de cette pièce, dans le bon sens, avant la fin du temps imparti.
 
 ## Fonctionnalités
 
@@ -15,10 +15,10 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - Pièces à gagner ; les pièces bonus apparaissent **à la place d'une flèche** et changent de couleur (donc de valeur) avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 ; boutique de 15 skins dont des skins animés
 - Écran de résultat avec partage du score
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
-- **Menu ☰** (surtout pensé pour le téléphone) : choix du mode de jeu, profil et pseudo, **amis**, compte et sauvegarde
+- **Menu** (bouton dans la barre du bas) : une liste de pages (mode de jeu, profil, cadeau, amis, compte et sauvegarde) ; chaque page remplace l'écran principal, avec un bouton retour
 - **Amis** : ajoute un joueur par son pseudo ou avec l'étoile ☆ du classement, et vois ses meilleurs scores (classement en ligne requis)
 - **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, pièces, skins et progression sur un autre appareil (pas de mot de passe ni d'e-mail : il n'y a pas de serveur de comptes)
-- Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus
+- Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus ; il revient en 3×3 dès que la série est perdue
 - Animations de passage de niveau, de record et de série
 - Records et boutique sauvegardés dans le navigateur (`localStorage`)
 
