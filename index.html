@@ -8,26 +8,27 @@
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='8' width='84' height='84' rx='18' fill='%230b1020'/%3E%3Crect x='24' y='24' width='52' height='52' rx='10' fill='%2322d3ee'/%3E%3C/svg%3E">
 <style>
-:root{--w:min(94vw,440px);--bg:#eef2ff;--fg:#1b1f3b;--card:rgba(255,255,255,.72);--line:rgba(27,31,59,.12);--muted:#5b6285;--ac:#7c3aed;--ac2:#06b6d4;--warn:#ffb703;--glow:rgba(124,58,237,.35);--lv:rgba(34,211,238,.45);--lvc:#06b6d4}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--fg:#eaf0ff;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--muted:#8f9bc4;--glow:rgba(6,182,212,.35)}}
-:root[data-theme="dark"]{--bg:#0b1020;--fg:#eaf0ff;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--muted:#8f9bc4;--glow:rgba(6,182,212,.35)}
-html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;min-height:100vh;background:radial-gradient(1000px 520px at 50% -8%,var(--glow),transparent 62%),radial-gradient(700px 500px at 0% 100%,rgba(124,58,237,.16),transparent 70%),radial-gradient(700px 500px at 100% 100%,rgba(6,182,212,.16),transparent 70%),var(--bg);color:var(--fg);font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px 14px 28px;user-select:none;-webkit-user-select:none}
+:root{--w:min(94vw,440px);--cube:max(210px,min(var(--w),calc(100vh - 475px)));--bg:#f1f3f9;--fg:#1b1f3b;--card:#ffffff;--line:rgba(27,31,59,.14);--muted:#566083;--ac:#0e7490;--ac2:#0891b2;--warn:#ffb703;--glow:rgba(14,116,144,.25);--lv:rgba(34,211,238,.45);--lvc:#06b6d4}
+@supports(height:100dvh){:root{--cube:max(210px,min(var(--w),calc(100dvh - 475px)))}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--fg:#eaf0ff;--card:#151b30;--line:rgba(255,255,255,.14);--muted:#8f9bc4;--glow:rgba(6,182,212,.35);--ac2:#22d3ee}}
+:root[data-theme="dark"]{--bg:#0b1020;--fg:#eaf0ff;--card:#151b30;--line:rgba(255,255,255,.14);--muted:#8f9bc4;--glow:rgba(6,182,212,.35);--ac2:#22d3ee}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);overscroll-behavior:none;-webkit-tap-highlight-color:transparent;color:var(--fg);font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:10px 14px calc(84px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none}
 button{font-family:inherit;color:inherit}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
 
 .top{width:var(--w);display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{margin:2px 0;font-size:1.9rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
-#who{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:700;cursor:pointer;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1{margin:2px 0;font-size:1.35rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+#who{border:1px solid var(--line);background:var(--card);border-radius:10px;height:40px;padding:0 12px;font-size:.8rem;font-weight:700;cursor:pointer;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{margin:0 0 10px;color:var(--muted);font-size:.85rem;text-align:center;max-width:400px}
 
 .stats{display:flex;gap:8px;margin-bottom:8px;width:var(--w)}
 .stat{position:relative;overflow:hidden;flex:1;min-width:0;padding:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.12)}
-.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--ac)}
 .stat b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
 .stat span{font-size:.62rem;color:var(--muted);text-transform:uppercase}
 
-#wrap{position:relative;width:var(--w);aspect-ratio:1;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.28),transparent 70%),var(--card);border:1px solid var(--line);box-shadow:0 12px 44px -6px var(--lv);transition:box-shadow .4s}
+#wrap{position:relative;width:var(--cube);aspect-ratio:1;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.28),transparent 70%),var(--card);border:1px solid var(--line);box-shadow:0 12px 44px -6px var(--lv);transition:box-shadow .4s}
 #wrap.ok{box-shadow:0 0 0 2px #22c55e,0 0 24px #22c55e66}
 #wrap.ko{box-shadow:0 0 0 2px #ef4444,0 0 24px #ef444466;animation:shake .28s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
@@ -35,28 +36,31 @@ h1{margin:2px 0;font-size:1.9rem;font-weight:900;letter-spacing:.05em;text-trans
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-touch-callout:none}
 #fxcv,#bgcv{position:absolute;inset:0;pointer-events:none;cursor:default}
 #bgcv{z-index:0}#cv{position:relative;z-index:1}#fxcv{z-index:2}#combo,.pop{z-index:3}
-#combo{position:absolute;left:12px;top:10px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:800;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;pointer-events:none}
+#combo{position:absolute;left:12px;top:10px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:800;background:var(--ac);color:#fff;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;pointer-events:none}
 #combo.on{opacity:1;transform:scale(1)}
 .pop{position:absolute;left:50%;top:14%;font-weight:900;font-size:1.5rem;text-shadow:0 2px 14px rgba(0,0,0,.65);pointer-events:none;animation:up .7s ease-out forwards}
 @keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-34px)}}
 
-#barw{width:var(--w);height:8px;background:var(--card);border-radius:4px;margin-top:10px;overflow:hidden}
+#barw{width:var(--cube);height:8px;background:var(--card);border-radius:4px;margin-top:10px;overflow:hidden}
 #bar{height:100%;width:0;background:linear-gradient(90deg,var(--warn),#ff6b6b);transition:width .1s linear}
 #lvl{margin-top:8px;min-height:1rem;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--lvc)}
 #msg{min-height:1.5rem;margin:6px 0;font-size:1rem;font-weight:600;text-align:center;max-width:var(--w)}
 
-#modes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px;width:var(--w);transition:opacity .2s}
+#modes{display:flex;flex-wrap:nowrap;gap:6px;margin-top:4px;width:var(--w);overflow-x:auto;scrollbar-width:none;transition:opacity .2s}
+#modes::-webkit-scrollbar{display:none}
 #modes.lock{opacity:.45;pointer-events:none}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer}
-.chip.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
-#mdesc{font-size:.78rem;color:var(--muted);text-align:center;margin:6px 0 10px;max-width:var(--w);min-height:2.2em}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:0 14px;min-height:40px;flex:none;white-space:nowrap;font-size:.85rem;font-weight:700;cursor:pointer}
+.chip.on{background:var(--ac);color:#fff;border-color:transparent}
+#mdesc{font-size:.74rem;line-height:1.3;color:var(--muted);text-align:center;margin:4px 0 6px;max-width:var(--w);min-height:2.6em}
 
 .row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
-#go{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0;border-radius:999px;font-size:1rem;font-weight:800;letter-spacing:.04em;padding:12px 30px;box-shadow:0 6px 22px var(--glow);cursor:pointer}
-#go.idle{animation:pulse 2.2s ease-in-out infinite}
+#go{background:var(--ac);color:#fff;border:0;border-radius:14px;font-size:1.1rem;font-weight:800;letter-spacing:.03em;width:var(--w);min-height:54px;cursor:pointer}
+#go:active{transform:scale(.98)}
 @keyframes pulse{50%{box-shadow:0 6px 34px var(--ac2)}}
 .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 18px;font-size:.95rem;font-weight:700;cursor:pointer}
-#snd{padding:12px 15px}
+.ibtn{width:40px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ibtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topr{display:flex;gap:8px;align-items:center}
 
 details.hint{margin-top:12px;background:var(--card);border-radius:14px;padding:10px 14px;width:var(--w);box-sizing:border-box;text-align:left;color:var(--muted);font-size:.75rem}
 details.hint summary{cursor:pointer;font-weight:800;font-size:.85rem;color:var(--fg)}
@@ -67,9 +71,9 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 .panel{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:22px;width:min(100%,420px);max-height:100%;overflow-y:auto;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .sh h2{margin:0;font-size:1.2rem}
-.x{border:0;background:var(--card);border-radius:999px;width:34px;height:34px;font-size:1.1rem;cursor:pointer}
-.ghost{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:.8rem;font-weight:700;cursor:pointer}
-.main{border:0;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border-radius:999px;padding:11px 20px;font-weight:800;cursor:pointer}
+.x{border:0;background:var(--card);border-radius:999px;width:40px;height:40px;font-size:1.1rem;cursor:pointer}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 16px;min-height:42px;font-size:.8rem;font-weight:700;cursor:pointer}
+.main{border:0;background:var(--ac);color:#fff;border-radius:12px;padding:0 22px;min-height:46px;font-weight:800;cursor:pointer}
 .note{color:var(--muted);font-size:.78rem;margin:8px 0;text-align:center;min-height:1.2em}
 
 #skins{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -78,7 +82,7 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 .sk i{width:44px;height:44px;border-radius:12px;display:block;box-shadow:inset 0 -4px 8px rgba(0,0,0,.25)}
 .sk span{font-size:.75rem;color:var(--muted)}
 .sk em{font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac2)}
-.sk button{margin-top:4px;border:0;border-radius:999px;padding:7px 14px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font-weight:700;cursor:pointer}
+.sk button{margin-top:4px;border:0;border-radius:999px;padding:7px 14px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer}
 .sk button:disabled{opacity:.45;cursor:default}
 .sk i.hue{animation:hue 6s linear infinite}
 .sk i.glow{animation:glow 2.4s ease-in-out infinite alternate}
@@ -96,7 +100,7 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 
 #result .panel{text-align:center}
-#rScore{font-size:3rem;font-weight:900;line-height:1.1;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#rScore{font-size:3rem;font-weight:900;line-height:1.1;background:var(--ac);-webkit-background-clip:text;background-clip:text;color:transparent}
 #rRec{min-height:1.4em;font-weight:800;color:#f59e0b}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .grid3 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px}
@@ -106,6 +110,23 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 #nameErr{color:#ef4444;font-size:.8rem;min-height:1.2em;margin:6px 0}
 noscript{display:block;margin:20px;text-align:center}
 
+/* --- mobile : barre du bas et fenêtres en feuille --- */
+button{touch-action:manipulation}
+.cta{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:9;width:100%;padding:8px 0 6px;background:linear-gradient(rgba(0,0,0,0),var(--bg) 35%)}
+.tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);z-index:10;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-sizing:border-box;transition:opacity .2s}
+.tab{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:6px 0;min-height:48px;color:var(--muted);font-size:.66rem;font-weight:700;cursor:pointer}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab:active{color:var(--fg)}
+.tab .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--ac);color:#fff;border-radius:8px;font-size:.58rem;padding:1px 5px}
+#giftbtn.glow{color:var(--ac2)}
+body.playing .tabbar{opacity:.45}
+@media (min-width:601px){.tabbar{border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+@media (max-width:600px){
+  .ov{align-items:flex-end;padding:calc(12px + env(safe-area-inset-top,0px)) 0 0}
+  .panel{width:100%;border-radius:20px 20px 0 0;max-height:88vh;max-height:88dvh;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:sheet .22s ease-out}
+}
+@keyframes sheet{from{transform:translateY(32px);opacity:.4}}
+
 /* --- fidélité : niveau, cadeau, missions, succès, rivalité --- */
 .ret{width:var(--w);display:flex;gap:8px;margin-bottom:8px}
 .lvb{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;row-gap:5px;align-items:center;padding:7px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
@@ -113,13 +134,13 @@ noscript{display:block;margin:20px;text-align:center}
 .lvb span{font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lvb small{font-size:.66rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .xpb{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
-.xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s}
-.fire{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;font-weight:800;font-size:1rem;cursor:pointer;white-space:nowrap}
-.pill.sm{padding:9px 14px;font-size:.85rem;position:relative}
-.dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid var(--bg)}
-#giftbtn.glow{animation:pulse 2.2s ease-in-out infinite;border-color:var(--ac2)}
+.xpb i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+.fire{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:56px;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer}
+.fire small{font-size:.55rem;color:var(--muted);text-transform:uppercase;font-weight:700}
+.fire b{font-size:1.05rem}
+.dot{position:absolute;top:4px;left:calc(50% + 6px);width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid var(--card)}
 #toasts{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:40;pointer-events:none;width:min(92vw,380px)}
-.toast{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border-radius:14px;padding:9px 14px;font-weight:700;font-size:.85rem;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:toast 3.2s ease forwards}
+.toast{background:var(--ac);color:#fff;border-radius:14px;padding:9px 14px;font-weight:700;font-size:.85rem;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:toast 3.2s ease forwards}
 @keyframes toast{0%{opacity:0;transform:translateY(-12px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
 #giftDays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
 .gd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
@@ -134,19 +155,19 @@ noscript{display:block;margin:20px;text-align:center}
 .mt{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
 .mt span{font-size:.72rem;color:var(--muted);white-space:nowrap}
 .mbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 4px}
-.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.mbar i{display:block;height:100%;background:var(--ac)}
 .mi.done .mbar i{background:#22c55e}
 .mi small{font-size:.7rem;color:var(--muted)}
 .plv{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-.plv .big{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));flex:none}
+.plv .big{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:#fff;background:var(--ac);flex:none}
 .plv .inf{flex:1;min-width:0}
 .plv .inf b{display:block}
 .plv .inf small{color:var(--muted);font-size:.72rem}
 #achList{display:flex;flex-direction:column;gap:6px}
 .ac{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .ac.on{border-color:var(--ac2)}
-.ac>i{font-style:normal;font-size:1.4rem;width:34px;text-align:center}
-.ac:not(.on)>i{filter:grayscale(1);opacity:.6}
+.ac>i{font-style:normal;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none;font-size:.9rem;font-weight:800}
+.ac.on>i{background:#22c55e;border-color:#22c55e;color:#fff}
 .ac b{display:block;font-size:.85rem}
 .ac span{display:block;font-size:.72rem;color:var(--muted)}
 .ac small{font-size:.68rem;color:var(--muted)}
@@ -163,16 +184,18 @@ noscript{display:block;margin:20px;text-align:center}
 <body>
 <div class="top">
   <h1>Cube Flèche</h1>
-  <button id="who" aria-label="Changer de pseudo">👤 <span id="whoName">Invité</span></button>
+  <div class="topr">
+    <button id="who" aria-label="Changer de pseudo"><span id="whoName">Invité</span></button>
+    <button id="snd" class="ibtn" aria-label="Activer ou couper le son"></button>
+  </div>
 </div>
-<p class="sub">Fais glisser la rangée désignée par le repère ou la flèche.</p>
 
 <div class="ret">
   <button id="lvBtn" class="lvb" aria-label="Voir mon profil et mes succès">
     <b id="lvNum">Niv. 1</b><span id="lvTitle">Novice</span><small id="xpTxt">0 / 100 XP</small>
     <div class="xpb"><i id="xpFill"></i></div>
   </button>
-  <button id="fireBtn" class="fire" aria-label="Cadeau du jour et série de jours">🔥 <b id="fireN">0</b></button>
+  <button id="fireBtn" class="fire" aria-label="Série de jours et cadeau du jour"><small>Série</small><b id="fireN">0</b></button>
 </div>
 
 <div class="stats">
@@ -196,22 +219,21 @@ noscript{display:block;margin:20px;text-align:center}
 <div id="modes" role="group" aria-label="Mode de jeu"></div>
 <div id="mdesc"></div>
 
-<div class="row">
-  <button id="go" class="idle">Jouer</button>
-  <button id="boardbtn" class="pill">🏆 Classement</button>
-  <button id="shopbtn" class="pill">Boutique</button>
-  <button id="snd" class="pill" aria-label="Activer ou couper le son">🔊</button>
-</div>
-<div class="row" style="margin-top:10px">
-  <button id="giftbtn" class="pill sm">🎁 Cadeau<span class="dot" id="giftDot" hidden></span></button>
-  <button id="misbtn" class="pill sm">🎯 Missions <b id="misCount">0/3</b></button>
-  <button id="achbtn" class="pill sm">🏅 Succès</button>
-</div>
+<div class="row cta"><button id="go" class="idle">Jouer</button></div>
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 5) : une flèche, il faut respecter son sens. Niveau 3 (série de 10) : deux flèches à enchaîner. Niveau 4 (série de 15) : trois flèches. Niveau 5 « Piège » (série de 20) : une <b>flèche rouge</b> se joue dans le sens <b>inverse</b>. Niveau 6 « Mémoire » (série de 30) : les repères disparaissent après 1,5 s, retiens la séquence ! Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 à 6 en rendent 1 ou 2. Parfois une pièce dorée apparaît : tourne sa rangée pour gagner 5 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le 🎁 cadeau grossit avec les jours d’affilée, 3 missions te rapportent pièces et XP, et ton niveau de joueur monte avec l’XP. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 5) : une flèche, il faut respecter son sens. Niveau 3 (série de 10) : deux flèches à enchaîner. Niveau 4 (série de 15) : trois flèches. Niveau 5 « Piège » (série de 20) : une <b>flèche rouge</b> se joue dans le sens <b>inverse</b>. Niveau 6 « Mémoire » (série de 30) : les repères disparaissent après 1,5 s, retiens la séquence ! Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 à 6 en rendent 1 ou 2. Parfois une pièce dorée apparaît : tourne sa rangée pour gagner 5 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau grossit avec les jours d’affilée, 3 missions te rapportent pièces et XP, et ton niveau de joueur monte avec l’XP. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
+
+
+<nav class="tabbar" aria-label="Menu">
+  <button id="boardbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-9h4v9M10 20V5h4v15M16 20v-6h4v6M3 20h18"/></svg><span>Classement</span></button>
+  <button id="shopbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Boutique</span></button>
+  <button id="misbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg><span>Missions</span><b class="badge" id="misCount">0/3</b></button>
+  <button id="giftbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 8h18v3H3zM12 8v12M12 8C9.5 8 8 6.8 8.6 5.6 9.6 3.8 12 6 12 8zM12 8c2.5 0 4-1.2 3.4-2.4C14.4 3.8 12 6 12 8z"/></svg><span>Cadeau</span><span class="dot" id="giftDot" hidden></span></button>
+  <button id="achbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profil</span></button>
+</nav>
 
 <!-- Boutique -->
 <div class="ov" id="shop" role="dialog" aria-modal="true" aria-label="Boutique de skins"><div class="panel">
@@ -221,7 +243,7 @@ noscript{display:block;margin:20px;text-align:center}
 
 <!-- Classement -->
 <div class="ov" id="board" role="dialog" aria-modal="true" aria-label="Classement"><div class="panel">
-  <div class="sh"><h2>🏆 Classement</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="sh"><h2>Classement</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
   <div class="tabs" id="btabs"></div>
   <div class="note" id="bnote"></div>
   <div class="rival" id="brival" hidden></div>
@@ -231,7 +253,7 @@ noscript{display:block;margin:20px;text-align:center}
 
 <!-- Cadeau du jour -->
 <div class="ov" id="gift" role="dialog" aria-modal="true" aria-label="Cadeau du jour"><div class="panel">
-  <div class="sh"><h2>🎁 Cadeau du jour</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="sh"><h2>Cadeau du jour</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
   <div class="note" id="giftMsg"></div>
   <div id="giftDays"></div>
   <div class="btns"><button class="main" id="giftGo">Récupérer</button></div>
@@ -240,7 +262,7 @@ noscript{display:block;margin:20px;text-align:center}
 
 <!-- Missions -->
 <div class="ov" id="mis" role="dialog" aria-modal="true" aria-label="Missions du jour"><div class="panel">
-  <div class="sh"><h2>🎯 Missions du jour</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="sh"><h2>Missions du jour</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
   <div id="misList"></div>
   <div class="note" id="misBonus"></div>
   <div class="note">Nouvelles missions dans <b id="misCd"></b></div>
@@ -248,7 +270,7 @@ noscript{display:block;margin:20px;text-align:center}
 
 <!-- Profil et succès -->
 <div class="ov" id="prof" role="dialog" aria-modal="true" aria-label="Profil et succès"><div class="panel">
-  <div class="sh"><h2>🏅 Profil</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="sh"><h2>Profil</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
   <div class="plv"><div class="big" id="pLvl">1</div><div class="inf"><b id="pTitle">Novice</b><div class="xpb"><i id="pFill"></i></div><small id="pXp"></small></div></div>
   <div class="note" id="pCount"></div>
   <div id="achList"></div>
@@ -273,7 +295,7 @@ noscript{display:block;margin:20px;text-align:center}
   <div class="note" id="rNext"></div>
   <div class="btns">
     <button class="main" id="rAgain">Rejouer</button>
-    <button class="ghost" id="rBoard">🏆 Classement</button>
+    <button class="ghost" id="rBoard">Classement</button>
     <button class="ghost" id="rShare">Partager</button>
     <button class="ghost" id="rName" hidden>Choisir un pseudo</button>
   </div>
@@ -456,7 +478,8 @@ const sfx={
   end:()=>{beep(440,.15);beep(330,.15,"sine",.06,.15);beep(262,.3,"sine",.06,.3)}
 };
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-const showSound=()=>{$("snd").textContent=save.sound?"🔊":"🔇"};
+const SND_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',SND_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const showSound=()=>{$("snd").innerHTML=save.sound?SND_ON:SND_OFF};
 
 /* ============ Aléatoire reproductible (défi du jour) ============ */
 function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
@@ -482,7 +505,7 @@ const titleOf=l=>TITLES.filter(t=>t[0]<=l).pop()[1];
 function lvlInfo(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+50*(l-1)}return{l,rem:xp,need}}
 function addXp(n){
   const b=lvlInfo(save.xp).l;save.xp+=n;const a=lvlInfo(save.xp).l;
-  for(let l=b+1;l<=a;l++){const c=20+5*l;save.coins+=c;note(`⬆️ Niveau ${l} · ${titleOf(l)} ! +${c} pièces`);sfx.up()}
+  for(let l=b+1;l<=a;l++){const c=20+5*l;save.coins+=c;note(`Niveau ${l} · ${titleOf(l)} ! +${c} pièces`);sfx.up()}
 }
 
 /* --- cadeau quotidien --- */
@@ -498,14 +521,14 @@ function giftInfo(){
 }
 function giftHint(){
   const g=giftInfo();
-  return g.avail?"🎁 Ton cadeau du jour t’attend !":`🎁 Reviens demain : +${giftReward(g.streak+1)} pièces (jour ${g.streak+1} d’affilée)`;
+  return g.avail?"Ton cadeau du jour t’attend !":`Reviens demain : +${giftReward(g.streak+1)} pièces (jour ${g.streak+1} d’affilée)`;
 }
 function claimGift(){
   const g=giftInfo();if(!g.avail)return;
   const coins=giftReward(g.next);
   save.gift.last=dayKey();save.gift.streak=g.next;save.gift.best=Math.max(save.gift.best,g.next);
   save.coins+=coins;addXp(20+5*Math.min(g.next,10));persist();
-  sfx.coin();toast(`🎁 +${coins} pièces · jour ${g.next} d’affilée`);
+  sfx.coin();toast(`+${coins} pièces · jour ${g.next} d’affilée`);
   checkAch();updRet();hud();renderGift();
 }
 function renderGift(){
@@ -514,7 +537,7 @@ function renderGift(){
   for(let k=0;k<7;k++){
     const n=wk*7+k+1,d=document.createElement("div"),done=k<pos||(k===pos&&!g.avail),today=k===pos&&g.avail;
     d.className="gd"+(done?" done":"")+(today?" today":"")+(k===6?" big":"");
-    d.innerHTML=`<small>J${n}</small><b>${giftReward(n)}</b><i>${done?"✓":k===6?"🎁":"🪙"}</i>`;
+    d.innerHTML=`<small>J${n}</small><b>${giftReward(n)}</b><i>${done?"✓":""}</i>`;
     box.appendChild(d);
   }
   let m;
@@ -556,11 +579,11 @@ function mEvt(k,v){ // k : moves, streak, score, games, daily, level, coins
   save.mis.list.forEach(m=>{
     if(m.k!==k||m.d)return;
     m.p=T.sum?m.p+v:Math.max(m.p,v);
-    if(m.p>=m.t){m.d=true;save.coins+=m.c;save.stats.missions++;addXp(m.x);note(`🎯 Mission accomplie : ${T.txt(m.t)} · +${m.c} pièces`);sfx.coin();changed=true}
+    if(m.p>=m.t){m.d=true;save.coins+=m.c;save.stats.missions++;addXp(m.x);note(`Mission accomplie : ${T.txt(m.t)} · +${m.c} pièces`);sfx.coin();changed=true}
   });
   if(changed&&!save.mis.bonus&&save.mis.list.every(m=>m.d)){
     save.mis.bonus=true;save.coins+=MBONUS.c;addXp(MBONUS.x);save.stats.perfect++;
-    note(`🌟 Journée parfaite ! +${MBONUS.c} pièces`);
+    note(`Journée parfaite ! +${MBONUS.c} pièces`);
   }
   if(changed){persist();updRet();hud()}
 }
@@ -570,36 +593,36 @@ function renderMis(){
   save.mis.list.forEach(m=>{
     const T=MT.find(x=>x.k===m.k),d=document.createElement("div"),pct=Math.min(100,Math.round(m.p/m.t*100));
     d.className="mi"+(m.d?" done":"");
-    d.innerHTML=`<div class="mt"><b>${T.txt(m.t)}</b><span>${m.d?"✓ Terminée":"+"+m.c+" 🪙 · +"+m.x+" XP"}</span></div><div class="mbar"><i style="width:${pct}%"></i></div><small>${Math.min(m.p,m.t)} / ${m.t}</small>`;
+    d.innerHTML=`<div class="mt"><b>${T.txt(m.t)}</b><span>${m.d?"✓ Terminée":"+"+m.c+" pièces · +"+m.x+" XP"}</span></div><div class="mbar"><i style="width:${pct}%"></i></div><small>${Math.min(m.p,m.t)} / ${m.t}</small>`;
     box.appendChild(d);
   });
-  $("misBonus").textContent=save.mis.bonus?"🌟 Journée parfaite : bonus récupéré !":`Termine les 3 missions : +${MBONUS.c} pièces bonus.`;
+  $("misBonus").textContent=save.mis.bonus?"Journée parfaite : bonus récupéré !":`Termine les 3 missions : +${MBONUS.c} pièces bonus.`;
   $("misCd").textContent=fmtCd(untilReset());
 }
 
 /* --- succès --- */
 const X=()=>save.stats;
 const ACH=[
-  {id:"first",i:"🎮",n:"Premiers pas",d:"Termine ta première partie",r:10,v:()=>[X().games,1]},
-  {id:"g10",i:"🔁",n:"Habitué",d:"Joue 10 parties",r:30,v:()=>[X().games,10]},
-  {id:"g50",i:"🏟️",n:"Accro",d:"Joue 50 parties",r:100,v:()=>[X().games,50]},
-  {id:"s10",i:"🔥",n:"En feu",d:"Atteins une série de 10",r:25,v:()=>[X().bestStreak,10]},
-  {id:"s30",i:"⚡",n:"Inarrêtable",d:"Atteins une série de 30",r:100,v:()=>[X().bestStreak,30]},
-  {id:"p1000",i:"💯",n:"Millier",d:"1 000 points en une partie",r:40,v:()=>[X().bestScore,1000]},
-  {id:"p3000",i:"🚀",n:"Stratosphère",d:"3 000 points en une partie",r:120,v:()=>[X().bestScore,3000]},
-  {id:"l4",i:"🧩",n:"Triple menace",d:"Atteins le niveau 4",r:30,v:()=>[X().maxLv,4]},
-  {id:"l6",i:"🧠",n:"Mémoire d’éléphant",d:"Atteins le niveau 6",r:80,v:()=>[X().maxLv,6]},
-  {id:"coin",i:"🪙",n:"Chasseur de pièces",d:"Récupère 25 pièces bonus",r:40,v:()=>[X().bonusCoins,25]},
-  {id:"daily",i:"📅",n:"Défi relevé",d:"Joue le Défi du jour",r:20,v:()=>[X().daily,1]},
-  {id:"gift3",i:"🎁",n:"Fidèle",d:"3 jours de cadeau d’affilée",r:30,v:()=>[save.gift.best,3]},
-  {id:"gift7",i:"🗓️",n:"Semaine parfaite",d:"7 jours de cadeau d’affilée",r:100,v:()=>[save.gift.best,7]},
-  {id:"gift30",i:"👑",n:"Légende fidèle",d:"30 jours de cadeau d’affilée",r:500,v:()=>[save.gift.best,30]},
-  {id:"mis10",i:"🎯",n:"Chasseur de missions",d:"Termine 10 missions",r:50,v:()=>[X().missions,10]},
-  {id:"perfect",i:"✅",n:"Journée parfaite",d:"Termine les 3 missions d’un jour",r:40,v:()=>[X().perfect,1]},
-  {id:"skin5",i:"🎨",n:"Collectionneur",d:"Possède 5 skins",r:50,v:()=>[save.owned.length,5]},
-  {id:"lv10",i:"🏅",n:"Vétéran",d:"Atteins le niveau de joueur 10",r:100,v:()=>[lvlInfo(save.xp).l,10]},
-  {id:"rival",i:"⚔️",n:"Chasseur de rivaux",d:"Dépasse un joueur au classement",r:40,v:()=>[X().beaten,1]},
-  {id:"rival10",i:"🗡️",n:"Briseur de rangs",d:"Gagne 10 places au classement en tout",r:100,v:()=>[X().beaten,10]}
+  {id:"first",i:"",n:"Premiers pas",d:"Termine ta première partie",r:10,v:()=>[X().games,1]},
+  {id:"g10",i:"",n:"Habitué",d:"Joue 10 parties",r:30,v:()=>[X().games,10]},
+  {id:"g50",i:"",n:"Accro",d:"Joue 50 parties",r:100,v:()=>[X().games,50]},
+  {id:"s10",i:"",n:"En feu",d:"Atteins une série de 10",r:25,v:()=>[X().bestStreak,10]},
+  {id:"s30",i:"",n:"Inarrêtable",d:"Atteins une série de 30",r:100,v:()=>[X().bestStreak,30]},
+  {id:"p1000",i:"",n:"Millier",d:"1 000 points en une partie",r:40,v:()=>[X().bestScore,1000]},
+  {id:"p3000",i:"",n:"Stratosphère",d:"3 000 points en une partie",r:120,v:()=>[X().bestScore,3000]},
+  {id:"l4",i:"",n:"Triple menace",d:"Atteins le niveau 4",r:30,v:()=>[X().maxLv,4]},
+  {id:"l6",i:"",n:"Mémoire d’éléphant",d:"Atteins le niveau 6",r:80,v:()=>[X().maxLv,6]},
+  {id:"coin",i:"",n:"Chasseur de pièces",d:"Récupère 25 pièces bonus",r:40,v:()=>[X().bonusCoins,25]},
+  {id:"daily",i:"",n:"Défi relevé",d:"Joue le Défi du jour",r:20,v:()=>[X().daily,1]},
+  {id:"gift3",i:"",n:"Fidèle",d:"3 jours de cadeau d’affilée",r:30,v:()=>[save.gift.best,3]},
+  {id:"gift7",i:"",n:"Semaine parfaite",d:"7 jours de cadeau d’affilée",r:100,v:()=>[save.gift.best,7]},
+  {id:"gift30",i:"",n:"Légende fidèle",d:"30 jours de cadeau d’affilée",r:500,v:()=>[save.gift.best,30]},
+  {id:"mis10",i:"",n:"Chasseur de missions",d:"Termine 10 missions",r:50,v:()=>[X().missions,10]},
+  {id:"perfect",i:"",n:"Journée parfaite",d:"Termine les 3 missions d’un jour",r:40,v:()=>[X().perfect,1]},
+  {id:"skin5",i:"",n:"Collectionneur",d:"Possède 5 skins",r:50,v:()=>[save.owned.length,5]},
+  {id:"lv10",i:"",n:"Vétéran",d:"Atteins le niveau de joueur 10",r:100,v:()=>[lvlInfo(save.xp).l,10]},
+  {id:"rival",i:"",n:"Chasseur de rivaux",d:"Dépasse un joueur au classement",r:40,v:()=>[X().beaten,1]},
+  {id:"rival10",i:"",n:"Briseur de rangs",d:"Gagne 10 places au classement en tout",r:100,v:()=>[X().beaten,10]}
 ];
 function checkAch(){
   let again=true,n=0,any=false;
@@ -608,7 +631,7 @@ function checkAch(){
     ACH.forEach(a=>{
       if(save.ach[a.id])return;
       const v=a.v();
-      if(v[0]>=v[1]){save.ach[a.id]=Date.now();save.coins+=a.r;addXp(20);note(`🏅 Succès : ${a.n} · +${a.r} pièces`);sfx.up();again=true;any=true}
+      if(v[0]>=v[1]){save.ach[a.id]=Date.now();save.coins+=a.r;addXp(20);note(`Succès : ${a.n} · +${a.r} pièces`);sfx.up();again=true;any=true}
     });
   }
   if(any){persist();updRet();hud()}
@@ -624,7 +647,7 @@ function renderProfile(){
   [...ACH].sort((a,b)=>!!save.ach[b.id]-!!save.ach[a.id]).forEach(a=>{
     const u=!!save.ach[a.id],v=a.v(),d=document.createElement("div");
     d.className="ac"+(u?" on":"");
-    d.innerHTML=`<i>${a.i}</i><div><b>${a.n}</b><span>${a.d}</span>${u?"<em>Débloqué</em>":`<small>${Math.min(v[0],v[1])} / ${v[1]} · +${a.r} 🪙</small>`}</div>`;
+    d.innerHTML=`<i>${u?"✓":""}</i><div><b>${a.n}</b><span>${a.d}</span>${u?"<em>Débloqué</em>":`<small>${Math.min(v[0],v[1])} / ${v[1]} · +${a.r} pièces</small>`}</div>`;
     list.appendChild(d);
   });
 }
@@ -657,21 +680,21 @@ function endRun(M){
 
 /* --- rivalité dans le classement --- */
 function rivalText(rows){
-  if(!save.name)return "⚔️ Choisis un pseudo pour défier les autres joueurs.";
-  if(!rows.length)return "⚔️ Personne n’a encore joué : pose le premier score et deviens le rival à battre !";
+  if(!save.name)return "Choisis un pseudo pour défier les autres joueurs.";
+  if(!rows.length)return "Personne n’a encore joué : pose le premier score et deviens le rival à battre !";
   const me=rows.findIndex(r=>r.pid===save.pid);
   if(me===0){
-    if(rows.length<2)return "👑 Tu es seul en tête. Invite un ami : sans rival, pas de gloire !";
-    return `👑 Tu es n°1 ! ${rows[1].name} te suit à ${pts(rows[0].score-rows[1].score)}. Ne lâche rien !`;
+    if(rows.length<2)return "Tu es seul en tête. Invite un ami : sans rival, pas de gloire !";
+    return `Tu es n°1 ! ${rows[1].name} te suit à ${pts(rows[0].score-rows[1].score)}. Ne lâche rien !`;
   }
   if(me>0){
     const up=rows[me-1],dn=rows[me+1];
-    let t=`🔥 Plus que ${pts(up.score-rows[me].score+1)} pour dépasser ${up.name} (n°${me}) !`;
-    if(dn&&rows[me].score-dn.score<=Math.max(50,Math.round(rows[me].score*.1)))t+=` ⚠️ ${dn.name} te talonne.`;
+    let t=`Plus que ${pts(up.score-rows[me].score+1)} pour dépasser ${up.name} (n°${me}) !`;
+    if(dn&&rows[me].score-dn.score<=Math.max(50,Math.round(rows[me].score*.1)))t+=` ${dn.name} te talonne.`;
     return t;
   }
-  if(rows.length>=50)return `⚔️ Il te faut plus de ${pts(rows[rows.length-1].score)} pour entrer dans le top 50.`;
-  return `⚔️ ${rows[0].name} mène avec ${pts(rows[0].score)}. Joue une partie pour entrer dans la course !`;
+  if(rows.length>=50)return `Il te faut plus de ${pts(rows[rows.length-1].score)} pour entrer dans le top 50.`;
+  return `${rows[0].name} mène avec ${pts(rows[0].score)}. Joue une partie pour entrer dans la course !`;
 }
 function showRival(t){const e=$("brival");e.textContent=t||"";e.hidden=!t}
 function afterRank(run,rows,i){
@@ -682,8 +705,8 @@ function afterRank(run,rows,i){
     if(old&&now<old){
       save.stats.beaten+=old-now;
       const v=rows[i+1];
-      t=v?`🚀 Tu dépasses ${v.name} ! n°${old} → n°${now}.`:`🚀 Tu grimpes : n°${old} → n°${now} !`;
-      note(`⚔️ +${old-now} place${old-now>1?"s":""} au classement`);
+      t=v?`Tu dépasses ${v.name} ! n°${old} → n°${now}.`:`Tu grimpes : n°${old} → n°${now} !`;
+      note(`+${old-now} place${old-now>1?"s":""} au classement`);
     }
     save.ranks[key]=now;
     Object.keys(save.ranks).forEach(k=>{if(k.startsWith("daily:")&&k!==key)delete save.ranks[k]});
@@ -786,8 +809,8 @@ function hud(){
   $("time").textContent=M.time?Math.ceil(left):M.lives?"♥".repeat(Math.max(0,lives)):"∞";
   $("timeLbl").textContent=M.time?"Secondes":M.lives>1?"Vies":M.lives?"Vie":"Libre";
   $("streak").textContent=streak;$("best").textContent=best;$("coins").textContent=save.coins;
-  $("modes").classList.toggle("lock",playing);
-  const cb=$("combo");cb.textContent=(streak>=10?"🔥 ":"")+"×"+multOf(streak).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
+  $("modes").classList.toggle("lock",playing);document.body.classList.toggle("playing",playing);
+  const cb=$("combo");cb.textContent=(streak>=10?"":"")+"×"+multOf(streak).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
   $("go").classList.toggle("idle",!playing);
   $("whoName").textContent=save.name||"Invité";
 }
@@ -913,7 +936,7 @@ $("go").onclick=()=>playing?stop():start();
 const mo=$("modes"),md=$("mdesc");
 function setMode(k){
   mode=k;best=getBest(k);
-  [...mo.children].forEach(c=>{const on=c.dataset.k===k;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)});
+  [...mo.children].forEach(c=>{const on=c.dataset.k===k;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on);if(on&&mo.scrollTo)mo.scrollTo({left:c.offsetLeft-(mo.clientWidth-c.offsetWidth)/2,behavior:"smooth"})});
   md.textContent=MODES[k].d;
 }
 Object.keys(MODES).forEach(k=>{
@@ -1019,7 +1042,7 @@ async function sendRun(run){
     await postScore(run);
     const rows=await fetchBoard(run.mode);
     const i=rows.findIndex(r=>r.pid===save.pid);
-    el.textContent=i>=0?`🏆 Tu es n°${i+1} du classement ${MODES[run.mode].n}${run.mode==="daily"?" du jour":""} !`:"Score envoyé. Tu n’es pas (encore) dans le top 50.";
+    el.textContent=i>=0?`Tu es n°${i+1} du classement ${MODES[run.mode].n}${run.mode==="daily"?" du jour":""} !`:"Score envoyé. Tu n’es pas (encore) dans le top 50.";
     afterRank(run,rows,i);
   }catch(e){el.textContent="Impossible d’envoyer le score : "+e.message}
 }
@@ -1042,7 +1065,7 @@ function renderRows(rows,local){
   if(!rows.length){const d=document.createElement("div");d.className="note";d.textContent="Aucun score pour l’instant. Sois le premier !";list.appendChild(d);return}
   rows.forEach((r,i)=>{
     const d=document.createElement("div");d.className="lr"+(r.pid===save.pid?" me":"");
-    const rk=document.createElement("span");rk.className="rk";rk.textContent=["🥇","🥈","🥉"][i]||String(i+1);
+    const rk=document.createElement("span");rk.className="rk";rk.textContent=["","",""][i]||String(i+1);
     const nm=document.createElement("span");nm.className="nm";nm.textContent=r.name;
     const sc=document.createElement("span");sc.className="sc";sc.textContent=r.score;
     if(r.streak){const sm=document.createElement("small");sm.textContent="série "+r.streak;sc.appendChild(sm)}
@@ -1080,7 +1103,7 @@ $("bref").onclick=loadBoard;
 function showResult(run){
   $("rTitle").textContent=run.timeUp?"Temps écoulé !":"Partie terminée";
   $("rScore").textContent=run.score;
-  $("rRec").textContent=run.rec?"🎉 Nouveau record !":"";
+  $("rRec").textContent=run.rec?"Nouveau record !":"";
   $("rStreak").textContent=run.streak;$("rMoves").textContent=run.moves;$("rCoins").textContent="+"+run.coins;
   $("rRank").textContent="";$("rName").hidden=true;
   $("rRival").textContent="";$("rRival").hidden=true;

@@ -19,11 +19,11 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 
 ## Revenir chaque jour : cadeau, missions, niveau, succès
 
-- **🎁 Cadeau quotidien** : une récompense par jour, qui grossit avec les jours consécutifs (10, 15, 20, 30, 40, 50 puis 100 pièces le 7e jour ; ensuite +10 pièces par semaine complète, jusqu’à +50). Un jour manqué remet la série à 1. Le cadeau s’ouvre tout seul à l’arrivée quand il est disponible.
-- **🎯 Missions du jour** : 3 missions tirées chaque jour (les mêmes pour tous les joueurs), avec pièces et XP à la clé, plus un bonus de 30 pièces si les 3 sont terminées. Le mode Zen ne compte pas.
+- **Cadeau quotidien** : une récompense par jour, qui grossit avec les jours consécutifs (10, 15, 20, 30, 40, 50 puis 100 pièces le 7e jour ; ensuite +10 pièces par semaine complète, jusqu’à +50). Un jour manqué remet la série à 1. Le cadeau s’ouvre tout seul à l’arrivée quand il est disponible.
+- **Missions du jour** : 3 missions tirées chaque jour (les mêmes pour tous les joueurs), avec pièces et XP à la clé, plus un bonus de 30 pièces si les 3 sont terminées. Le mode Zen ne compte pas.
 - **Niveau de joueur** : chaque partie rapporte de l’XP (10 + score ÷ 10), de même que les missions, le cadeau et les succès. Chaque niveau gagné donne des pièces et un titre (Novice, Apprenti, Rapide, Expert, Maître, Virtuose, Légende).
-- **🏅 20 succès** avec récompense en pièces (parties jouées, séries, scores, niveaux du cube, jours d’affilée, missions, skins, places gagnées au classement).
-- **⚔️ Rivalité au classement** : un message indique combien de points il manque pour dépasser le joueur juste devant, prévient quand un joueur te talonne, et félicite quand tu gagnes des places après une partie.
+- **20 succès** avec récompense en pièces (parties jouées, séries, scores, niveaux du cube, jours d’affilée, missions, skins, places gagnées au classement).
+- **Rivalité au classement** : un message indique combien de points il manque pour dépasser le joueur juste devant, prévient quand un joueur te talonne, et félicite quand tu gagnes des places après une partie.
 
 Tout se renouvelle à minuit UTC et se sauvegarde dans le navigateur (`localStorage`), comme le reste. Le message de rivalité demande le classement en ligne (voir plus bas).
 
@@ -46,7 +46,7 @@ GitHub Pages ne peut pas enregistrer de scores. Le jeu utilise donc [Supabase](h
    - l'adresse du projet (**Project URL**) ;
    - la clé publique (**anon public** ou **publishable**). Ne copie jamais la clé `service_role` ou `secret`.
 4. Dans le fichier `config.js` de ton dépôt, colle ces deux valeurs entre les guillemets, puis enregistre (Commit).
-5. Recharge le jeu : joue une partie, choisis un pseudo, et ton score apparaît dans 🏆 Classement.
+5. Recharge le jeu : joue une partie, choisis un pseudo, et ton score apparaît dans Classement.
 
 ### À savoir
 
