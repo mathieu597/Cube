@@ -122,6 +122,14 @@ button{touch-action:manipulation}
 body.playing .tabbar{opacity:.45}
 @media (min-width:601px){.tabbar{border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 @media (max-width:600px){
+  :root{--w:calc(100vw - 16px);--cube:max(250px,min(var(--w),calc(100vh - 400px)))}
+  @supports(height:100dvh){:root{--cube:max(250px,min(var(--w),calc(100dvh - 400px)))}}
+  body{padding-top:4px;padding-left:8px;padding-right:8px}
+  h1{font-size:1.15rem;margin:0}
+  .stats{margin-bottom:6px}
+  #wrap{border-radius:20px}
+  #barw{margin-top:6px}
+  #msg{margin:4px 0}
   .ov{align-items:flex-end;padding:calc(12px + env(safe-area-inset-top,0px)) 0 0}
   .panel{width:100%;border-radius:20px 20px 0 0;max-height:88vh;max-height:88dvh;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:sheet .22s ease-out}
 }
@@ -321,7 +329,7 @@ const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const cv=$("cv"),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.1,100);
-camera.position.set(0,0,7.6);camera.lookAt(0,0,0);
+camera.position.set(0,0,6.9);camera.lookAt(0,0,0);
 scene.add(new THREE.AmbientLight(0xffffff,.5));
 const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(-3,5,8);scene.add(dl);
 const dl2=new THREE.DirectionalLight(0xffffff,.3);dl2.position.set(5,-3,4);scene.add(dl2);
@@ -392,6 +400,7 @@ function resize(){
   if(RM||lowQ)drawBg(0,0);
 }
 addEventListener("resize",resize);resize();
+if(window.ResizeObserver)new ResizeObserver(()=>{if($("wrap").clientWidth!==fxS)resize()}).observe($("wrap"));
 
 function snap(c){ // remet une pièce sur la grille après rotation
   c.position.set(Math.round(c.position.x),Math.round(c.position.y),Math.round(c.position.z));
