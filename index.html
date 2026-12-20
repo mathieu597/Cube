@@ -305,7 +305,7 @@ body.playing .tabbar{opacity:.45}
   <div class="stat"><b id="score">0</b><span>Score</span></div>
   <div class="stat"><b id="time">60</b><span id="timeLbl">Secondes</span></div>
   <div class="stat"><b id="streak">0</b><span>Série</span></div>
-  <div class="stat"><b id="best">0</b><span>Record</span></div>
+  <div class="stat"><b id="best">0</b><span id="bestLbl">Record</span></div>
   <div class="stat"><b id="coins">0</b><span>Packs</span></div>
 </div>
 
@@ -1346,7 +1346,7 @@ function getBest(m){
   if(MODES[m].daily){const d=save.dailyBest;return d&&d.day===dayKey()?d.score:0}
   return save.bests[m]||0;
 }
-function multOf(s){return 1+.1*Math.min(s,10)}
+function multOf(s){return 1+.1*Math.min(s,10)+.05*Math.max(0,Math.min(s,50)-10)} // +0,1 par coup jusqu’à ×2 (série 10), puis +0,05 jusqu’à ×4 (série 50)
 function setLevelLook(c){
   curCol=c.c;
   $("wrap").style.setProperty("--lv",c.g);$("lvl").style.setProperty("--lvc",c.c);
@@ -1357,7 +1357,10 @@ function hud(){
   $("score").textContent=score;
   $("time").textContent=M.time?Math.ceil(left):M.lives?"♥".repeat(Math.max(0,lives)):"∞";
   $("timeLbl").textContent=M.time?"Secondes":M.lives>1?"Vies":M.lives?"Vie":"Libre";
-  $("streak").textContent=streak;$("best").textContent=best;$("coins").textContent=save.packs.n+"/"+PK_MAX;
+  $("streak").textContent=streak;
+  if(M.elo){const t=tierOf(save.elo.r);$("best").textContent=save.elo.r;$("best").style.color=t[2];$("bestLbl").textContent="Elo · "+t[1]}
+  else{$("best").textContent=best;$("best").style.color="";$("bestLbl").textContent="Record"}
+  $("coins").textContent=save.packs.n+"/"+PK_MAX;
   $("modes").classList.toggle("lock",playing);document.body.classList.toggle("playing",playing);
   const cb=$("combo");cb.textContent=(streak>=10?"":"")+"×"+multOf(streak).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
   $("go").classList.toggle("idle",!playing);
