@@ -98,8 +98,6 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 .lr .rk{font-weight:800;color:var(--muted);text-align:center}
 .lr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lr .sc{font-weight:900;font-variant-numeric:tabular-nums}
-#bme{position:sticky;bottom:0;margin-top:8px;background:var(--card);grid-template-columns:auto 1fr auto}
-#bme .rk{min-width:2.2rem}
 .lr small{color:var(--muted);font-weight:600;margin-left:6px}
 .gold{background:linear-gradient(90deg,#fde047,#f59e0b,#fff3b0,#f59e0b,#fde047);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:goldsh 3s linear infinite;font-weight:800}
 @keyframes goldsh{to{background-position:200% 0}}
@@ -440,7 +438,6 @@ body.playing .tabbar{opacity:.45}
   <div class="note" id="bnote"></div>
   <div class="rival" id="brival" hidden></div>
   <div id="blist"></div>
-  <div class="lr me" id="bme" hidden></div>
   <div class="btns"><button class="ghost" id="bref">Actualiser</button><button class="ghost" id="bname">Mon pseudo</button></div>
 </div></div>
 
@@ -1831,7 +1828,7 @@ function renderRows(rows,local){
     const rk=document.createElement("span");rk.className="rk";rk.textContent=(i===0&&!local)?"👑":(["","",""][i]||String(i+1));
     const nm=document.createElement("span");nm.className="nm"+((i===0&&!local)?" gold":"");nm.textContent=r.name;
     if(bmode==="ranked"&&!(i===0&&!local))nm.style.color=tierOf(r.score)[2];
-    const sc=document.createElement("span");sc.className="sc";sc.textContent=r.score;
+    const sc=document.createElement("span");sc.className="sc";sc.textContent=bmode==="ranked"?r.score+" Elo":r.score;
     if(bmode==="ranked"&&!local){const sm=document.createElement("small");sm.textContent=tierOf(r.score)[1];sm.style.color=tierOf(r.score)[2];sc.appendChild(sm)}
     else if(r.streak){const sm=document.createElement("small");sm.textContent="série "+r.streak;sc.appendChild(sm)}
     const fv=document.createElement("button");fv.className="fv";
@@ -1843,31 +1840,19 @@ function renderRows(rows,local){
     d.append(rk,nm,sc,fv);list.appendChild(d);
   });
 }
-function showMeElo(rows,local){ // ligne fixe en bas : ton Elo et ta division, pseudo à la couleur du rang
-  const e=$("bme");
-  if(bmode!=="ranked"){e.hidden=true;return}
-  const t=tierOf(save.elo.r),i=(!local&&rows)?rows.findIndex(r=>r.pid===save.pid):-1;
-  e.textContent="";
-  const rk=document.createElement("span");rk.className="rk";rk.textContent=i>=0?"n°"+(i+1):"—";
-  const nm=document.createElement("span");nm.className="nm"+(i===0?" gold":"");nm.textContent=(save.name||"Moi")+" (toi)";
-  if(i!==0)nm.style.color=t[2];
-  const sc=document.createElement("span");sc.className="sc";sc.textContent=save.elo.n?save.elo.r+" Elo":"Pas classé";
-  const sm=document.createElement("small");sm.textContent=t[1];sm.style.color=t[2];if(save.elo.n)sc.appendChild(sm);
-  e.append(rk,nm,sc);e.hidden=false;
-}
 let boardSeq=0;
 async function loadBoard(){
   const m=bmode,seq=++boardSeq,note=$("bnote");
-  $("blist").textContent="";showRival(null);showMeElo(null,true);
+  $("blist").textContent="";showRival(null);
   if(!ONLINE){
     note.textContent=m==="daily"?"Classement en ligne non configuré : le défi du jour n’a pas de score local.":"Classement en ligne non configuré : voici tes meilleurs scores sur cet appareil.";
-    renderRows(localRows(m),true);showMeElo(null,true);return;
+    renderRows(localRows(m),true);return;
   }
   note.textContent="Chargement…";
   try{
     const rows=await fetchBoard(m);if(seq!==boardSeq)return;
     note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":m==="ranked"?"Top 50 · meilleur Elo de chaque joueur":"Top 50 · un score par joueur";
-    renderRows(rows,false);showMeElo(rows,false);showRival(rivalText(rows,m));crownCheck(m,rows);
+    renderRows(rows,false);showRival(rivalText(rows,m));crownCheck(m,rows);
   }catch(e){
     if(seq!==boardSeq)return;
     note.textContent="Impossible de charger le classement : "+e.message;
