@@ -248,6 +248,31 @@ body.playing .tabbar{opacity:.45}
 .rival[hidden]{display:none}
 .xpline{font-weight:800;color:var(--ac2);margin:4px 0;min-height:1.2em}
 #rNotes{font-size:.8rem;display:flex;flex-direction:column;gap:3px;margin:6px 0}
+/* --- packs, collection, marché, profil, trophées --- */
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sk{border-color:var(--rc,var(--line))}
+.sk.lock{opacity:.45}.sk.lock i{filter:grayscale(1)}
+.sk small{font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--rc,var(--muted))}
+.sk[data-r=l]{box-shadow:0 0 16px -2px var(--rc)}
+.sk.rv{animation:cardin .6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cardin{from{opacity:0;transform:perspective(500px) rotateY(90deg) scale(.6)}to{opacity:1;transform:none}}
+.packbox{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.packimg{font-size:3.4rem;line-height:1;animation:pk 2.4s ease-in-out infinite alternate}
+@keyframes pk{to{transform:translateY(-6px) rotate(4deg)}}
+.packbox b{display:block;font-size:1.5rem;margin:6px 0}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+.avb{font-size:1.4rem;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;cursor:pointer}
+.avb.on{border-color:var(--ac2);box-shadow:0 0 0 2px var(--ac2)}
+.hero{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.hero .av{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--ac),#7c3aed);display:flex;align-items:center;justify-content:center;font-size:2rem;flex:none}
+.hero .inf{flex:1;min-width:0}.hero .inf b{display:block;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero small{color:var(--muted);font-size:.72rem}
+.trs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.trs div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}
+.trs b{display:block;font-size:1.15rem}.trs span{font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.ac>i{font-size:1rem}.ac:not(.on)>i{filter:grayscale(1);opacity:.55}
+.ac.on>i{background:var(--card);border-color:var(--rc,#22c55e);color:inherit}
+.ac.on{border-color:var(--rc,var(--ac2))}
+#menuPop{max-height:calc(100vh - 150px);overflow-y:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -277,7 +302,7 @@ body.playing .tabbar{opacity:.45}
   <div class="stat"><b id="time">60</b><span id="timeLbl">Secondes</span></div>
   <div class="stat"><b id="streak">0</b><span>Série</span></div>
   <div class="stat"><b id="best">0</b><span>Record</span></div>
-  <div class="stat"><b id="coins">0</b><span>Pièces</span></div>
+  <div class="stat"><b id="coins">0</b><span>Packs</span></div>
 </div>
 
 <div id="wrap">
@@ -299,13 +324,14 @@ body.playing .tabbar{opacity:.45}
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; les suivantes sont plus petites et plus pâles. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Parfois une pièce apparaît à la place d’une flèche : tourne sa rangée (dans le sens que tu veux) pour la récupérer. Sa couleur indique sa valeur et change avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau grossit avec les jours d’affilée, 3 missions te rapportent pièces et XP, et ton niveau de joueur monte avec l’XP. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; les suivantes sont plus petites et plus pâles. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
 
 <nav class="tabbar" aria-label="Menu">
   <button id="boardbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-9h4v9M10 20V5h4v15M16 20v-6h4v6M3 20h18"/></svg><span>Classement</span></button>
   <button id="shopbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Boutique</span></button>
+  <button id="packbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v4H4zM6 13h12v7H6zM12 9v11M12 9c-2-4-5-3-4 0M12 9c2-4 5-3 4 0"/></svg><span>Packs</span><b class="badge" id="packBadge">0</b></button>
   <button id="misbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg><span>Missions</span><b class="badge" id="misCount">0/3</b></button>
   <button id="menutab" class="tab" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><span class="dot" id="menuDot" hidden></span></button>
 </nav>
@@ -315,6 +341,8 @@ body.playing .tabbar{opacity:.45}
 <div id="menuList">
     <button class="mitem" data-page="modes"><div class="mt"><b>Mode de jeu</b><span id="miMode"></span></div><i>›</i></button>
         <button class="mitem" data-page="prof"><div class="mt"><b>Profil</b><span id="miProf"></span></div><i>›</i></button>
+        <button class="mitem" data-page="trophy"><div class="mt"><b>Trophées</b><span id="miTroph"></span></div><i>›</i></button>
+        <button class="mitem" data-page="market"><div class="mt"><b>Marché</b><span>Vendre et acheter des skins</span></div><i>›</i></button>
         <button class="mitem" data-page="gift" id="giftbtn"><div class="mt"><b>Cadeau</b><span id="miGift"></span></div><em class="nb" id="giftDot" hidden>1</em><i>›</i></button>
         <button class="mitem" data-page="friends"><div class="mt"><b>Amis</b><span>Ajouter un joueur et voir ses scores</span></div><i>›</i></button>
         <button class="mitem" data-page="account"><div class="mt"><b>Compte et sauvegarde</b><span>Code pour retrouver ta progression</span></div><i>›</i></button>
@@ -331,9 +359,35 @@ body.playing .tabbar{opacity:.45}
     </section>
 
     <section class="pg" id="pg-prof" hidden>
-      <div class="plv"><div class="big" id="pLvl">1</div><div class="inf"><b id="pTitle">Novice</b><div class="xpb"><i id="pFill"></i></div><small id="pXp"></small></div></div>
-      <div class="mprof" style="margin-bottom:12px"><div class="inf"><b id="mName">Invité</b><small id="mSub"></small></div><button class="ghost" id="mPseudo" style="margin-left:auto">Changer de pseudo</button></div>
-      <div class="note" id="pCount"></div>
+      <div class="hero"><div class="av" id="pAv">🧊</div><div class="inf"><b id="mName">Invité</b><small id="pTitle"></small><div class="xpb" style="margin:6px 0 3px"><i id="pFill"></i></div><small id="pXp"></small></div></div>
+      <div class="btns" style="justify-content:flex-start;margin:0 0 12px"><button class="ghost" id="mPseudo">Changer de pseudo</button><button class="ghost" id="pTroph">Mes trophées</button><button class="ghost" id="pShop">Boutique</button></div>
+      <h3 class="skh">Avatar</h3><div class="avs" id="avList"></div>
+      <h3 class="skh">Statistiques</h3><div class="grid3" id="pStats"></div>
+      <h3 class="skh">Meilleurs scores</h3><div id="pBests"></div>
+      <h3 class="skh">Collection</h3><div id="pColl"></div>
+      <h3 class="skh">Équipé</h3><div id="pEq"></div>
+    </section>
+
+    <section class="pg" id="pg-packs" hidden>
+      <div class="packbox"><div class="packimg" aria-hidden="true">📦</div><b id="packN">0 / 10</b><div class="mbar"><i id="packBar" style="width:0"></i></div><div class="note" id="packCd"></div></div>
+      <div class="btns" style="margin:0 0 12px"><button class="main" id="packOpen">Ouvrir un pack</button><button class="ghost" id="packAll">Tout ouvrir</button></div>
+      <div class="grid2" id="packRes"></div>
+      <p class="mp" style="margin-top:12px">1 pack toutes les 10 minutes, même quand tu n’es pas là, jusqu’à 10 en stock. Chaque pack contient 3 skins (cubes ou fonds), dont au moins un Rare. Les cadeaux, niveaux, missions et trophées donnent aussi des packs.</p>
+    </section>
+
+    <section class="pg" id="pg-market" hidden>
+      <div class="plv"><div class="big" aria-hidden="true">💎</div><div class="inf"><b id="mkGem">Éclats : 0</b><small>Les éclats s’obtiennent en vendant des skins.</small></div></div>
+      <div class="tabs" id="mkTabs" style="margin-bottom:8px"></div>
+      <div class="note" id="mkNote"></div>
+      <div id="mkForm"></div>
+      <div class="grid2" id="mkList"></div>
+    </section>
+
+    <section class="pg" id="pg-trophy" hidden>
+      <div class="trs" id="trSum"></div>
+      <div class="mbar"><i id="trBar" style="width:0"></i></div>
+      <div class="note" id="trCount"></div>
+      <div class="tabs" id="trTabs" style="margin-bottom:8px"></div>
       <div id="achList"></div>
     </section>
 
@@ -352,7 +406,7 @@ body.playing .tabbar{opacity:.45}
     </section>
 
     <section class="pg msec" id="pg-account" hidden>
-      <p class="mp">Ton compte est lié à cet appareil. Ton code de sauvegarde te permet de retrouver pseudo, pièces, skins, progression et place au classement sur un autre téléphone. Ne le partage avec personne.</p>
+      <p class="mp">Ton compte est lié à cet appareil. Ton code de sauvegarde te permet de retrouver pseudo, packs, skins, progression et place au classement sur un autre téléphone. Ne le partage avec personne.</p>
       <textarea id="acCode" readonly rows="3" aria-label="Mon code de sauvegarde"></textarea>
       <div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="acCopy">Copier mon code</button></div>
       <p class="mp" style="margin-top:12px">Importer un code (remplace les données de cet appareil) :</p>
@@ -366,8 +420,10 @@ body.playing .tabbar{opacity:.45}
 
 <!-- Boutique -->
 <div class="ov" id="shop" role="dialog" aria-modal="true" aria-label="Boutique de skins"><div class="panel">
-  <div class="sh"><h2>Boutique</h2><span>Pièces : <b id="coinsShop">0</b></span><button class="x" data-close aria-label="Fermer">✕</button></div>
-  <div id="skins"></div>
+  <div class="sh"><h2>Boutique</h2><span>Packs : <b id="coinsShop">0</b></span><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="tabs" id="shopTabs"></div>
+  <div class="note" id="shopNote"></div>
+  <div id="skins" class="grid2"></div>
 </div></div>
 
 <!-- Classement -->
@@ -398,7 +454,7 @@ body.playing .tabbar{opacity:.45}
   <div class="grid3">
     <div><b id="rStreak">0</b><span>Meilleure série</span></div>
     <div><b id="rMoves">0</b><span>Cibles</span></div>
-    <div><b id="rCoins">0</b><span>Pièces</span></div>
+    <div><b id="rCoins">0</b><span>XP</span></div>
   </div>
   <div class="note" id="rRank"></div>
   <div class="rival" id="rRival" hidden></div>
@@ -597,6 +653,30 @@ const BGD={
     for(let k=-9;k<=9;k++){bgx.beginPath();bgx.moveTo(S/2+k*S*.018,hy);bgx.lineTo(S/2+k*S*.25,S);bgx.stroke()}
   }
 };
+BGS.push(
+  {id:"fireflies",n:"Lucioles",r:"r",sw:"linear-gradient(#0a1f12,#1a3a1f 70%,#d9f99d)",wrap:"linear-gradient(#050d08,#0c1f12)",tint:"rgba(163,230,53,.18)",init:()=>mk_(26,()=>({x:Math.random(),y:Math.random(),ph:Math.random()*6,v:.02+Math.random()*.04}))},
+  {id:"nebula",n:"Nébuleuse",r:"e",sw:"radial-gradient(circle at 30% 30%,#a855f7,#1e1b4b 70%)",wrap:"#0a0620",tint:"rgba(168,85,247,.24)",init:()=>mk_(50,()=>({x:Math.random(),y:Math.random(),z:Math.random()}))},
+  {id:"storm",n:"Orage",r:"e",sw:"linear-gradient(#1f2937,#0b1020,#93c5fd)",wrap:"linear-gradient(#0b1220,#1b2538)",tint:"rgba(148,163,184,.2)",init:()=>mk_(30,()=>({x:Math.random(),y:Math.random(),v:.8+Math.random()*.6}))},
+  {id:"city",n:"Ville de nuit",r:"r",sw:"linear-gradient(#1e1b4b,#0f172a 60%,#facc15)",wrap:"linear-gradient(#0f1033,#2a1b4e 70%,#7c2d6b)",tint:"rgba(250,204,21,.16)",init:()=>mk_(12,i=>({x:i/12,w:.06+Math.random()*.04,h:.15+Math.random()*.3,ph:Math.random()*9}))},
+  {id:"dunes",n:"Dunes",r:"c",sw:"linear-gradient(#fdba74,#b45309)",wrap:"linear-gradient(#fb923c,#fde68a 55%,#d97706)",tint:"rgba(251,146,60,.22)",init:()=>[]},
+  {id:"petals",n:"Pétales",r:"c",sw:"linear-gradient(#fbcfe8,#be185d)",wrap:"linear-gradient(#4a1d3d,#9d3a6b)",tint:"rgba(244,114,182,.22)",init:()=>mk_(36,()=>({x:Math.random(),y:Math.random(),r:2+Math.random()*3,v:.03+Math.random()*.05,ph:Math.random()*6}))},
+  {id:"hex",n:"Hexagones",r:"r",sw:"linear-gradient(#042f2e,#14b8a6)",wrap:"linear-gradient(#021c1b,#04302e)",tint:"rgba(20,184,166,.2)",init:()=>[]},
+  {id:"abyss",n:"Abysses",r:"e",sw:"linear-gradient(#082f49,#020617)",wrap:"linear-gradient(#082f49,#020617)",tint:"rgba(14,116,144,.24)",init:()=>mk_(18,()=>({x:Math.random(),y:Math.random(),r:1.5+Math.random()*2.5,v:.02+Math.random()*.04,ph:Math.random()*6}))},
+  {id:"hole",n:"Trou noir",r:"l",sw:"radial-gradient(circle,#000 25%,#f59e0b 40%,#1e1b4b 75%)",wrap:"radial-gradient(circle at 50% 45%,#150a2e,#000 70%)",tint:"rgba(245,158,11,.2)",init:()=>mk_(60,()=>({a:Math.random()*6.28,d:.1+Math.random()*.45,v:.2+Math.random()*.5}))},
+  {id:"plasma",n:"Plasma",r:"l",sw:"linear-gradient(135deg,#f43f5e,#8b5cf6,#06b6d4)",wrap:"#0b0a1e",tint:"rgba(139,92,246,.24)",init:()=>[]}
+);
+Object.assign(BGD,{
+  fireflies(dt,stk,S){const sp=spd(stk);bgx.fillStyle="#d9f99d";for(const q of bgP){q.ph+=dt*1.5;q.x+=Math.sin(q.ph*.7)*dt*.01*sp;q.y-=dt*q.v*sp*.5;if(q.y<-.05)q.y=1.05;bgx.globalAlpha=.25+.7*Math.max(0,Math.sin(q.ph*2));bgx.beginPath();bgx.arc(q.x*S,q.y*S,2+1.5*Math.sin(q.ph),0,7);bgx.fill()}},
+  nebula(dt,stk,S){[["#a855f7",.3,.35],["#ec4899",.7,.55],["#3b82f6",.45,.75]].forEach((c,i)=>{const x=(c[1]+.12*Math.sin(bgT*.25+i*2))*S,y=(c[2]+.1*Math.cos(bgT*.2+i))*S,g=bgx.createRadialGradient(x,y,0,x,y,S*.5);g.addColorStop(0,c[0]);g.addColorStop(1,"transparent");bgx.globalAlpha=Math.min(1,.38+bgFlash*.3);bgx.fillStyle=g;bgx.fillRect(0,0,S,S)});BGD.space(dt,stk,S)},
+  storm(dt,stk,S){bgx.strokeStyle="#bfdbfe";bgx.lineWidth=1;bgx.globalAlpha=.4;for(const q of bgP){q.y+=dt*q.v*spd(stk);q.x-=dt*.1;if(q.y>1.05){q.y=-.05;q.x=Math.random()+.1}if(q.x<0)q.x+=1;bgx.beginPath();bgx.moveTo(q.x*S,q.y*S);bgx.lineTo(q.x*S-3,q.y*S+12);bgx.stroke()}const f=Math.max(0,Math.sin(bgT*1.3)*Math.sin(bgT*7.1)-.78);if(f>0){bgx.globalAlpha=Math.min(.6,f*4);bgx.fillStyle="#e0f2fe";bgx.fillRect(0,0,S,S)}},
+  city(dt,stk,S){const hy=S*.78;bgx.fillStyle="#0b0c24";for(const b of bgP){const x=b.x*S,w=b.w*S*1.4,h=b.h*S;bgx.globalAlpha=1;bgx.fillStyle="#0b0c24";bgx.fillRect(x,hy-h,w,h+S);bgx.fillStyle="#fde047";for(let y=hy-h+6;y<hy-4;y+=12)for(let k=3;k<w-4;k+=9){bgx.globalAlpha=.25+.6*Math.max(0,Math.sin(bgT*.5+b.ph+y*.7+k*1.3));bgx.fillRect(x+k,y,3,4)}}},
+  dunes(dt,stk,S){bgx.globalAlpha=1;bgx.fillStyle="#fff7ae";bgx.beginPath();bgx.arc(S*.7,S*.28,S*.09,0,7);bgx.fill();["#f59e0b","#d97706","#b45309"].forEach((c,i)=>{bgx.fillStyle=c;bgx.globalAlpha=.85;bgx.beginPath();bgx.moveTo(0,S);for(let x=0;x<=S+8;x+=8)bgx.lineTo(x,S*(.58+.1*i)+Math.sin(x*.011+i*2+bgT*.15)*S*.05);bgx.lineTo(S,S);bgx.fill()})},
+  petals(dt,stk,S){const sp=spd(stk);bgx.fillStyle="#fbcfe8";for(const q of bgP){q.y+=dt*q.v*sp;q.ph+=dt;q.x+=Math.sin(q.ph)*dt*.03;if(q.y>1.03){q.y=-.03;q.x=Math.random()}bgx.globalAlpha=.7;bgx.save();bgx.translate(q.x*S,q.y*S);bgx.rotate(q.ph);bgx.beginPath();bgx.ellipse(0,0,q.r*1.6,q.r*.8,0,0,7);bgx.fill();bgx.restore()}},
+  hex(dt,stk,S){bgx.strokeStyle="#2dd4bf";bgx.lineWidth=1;const r=S*.09,h=r*.866;for(let row=-1;row<S/(h*2)+1;row++)for(let c=-1;c<S/(r*1.5)+1;c++){const x=c*r*1.5,y=row*h*2+(c&1?h:0),pp=Math.sin(bgT*1.2+c*.6+row*.5);bgx.globalAlpha=Math.min(1,(.07+.2*Math.max(0,pp))*(1+bgFlash));bgx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;bgx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}bgx.closePath();bgx.stroke()}},
+  abyss(dt,stk,S){for(let i=0;i<4;i++){bgx.globalAlpha=.07+.03*Math.sin(bgT*.6+i);bgx.fillStyle="#67e8f9";bgx.beginPath();const x=S*(.15+.23*i)+Math.sin(bgT*.3+i)*S*.05;bgx.moveTo(x,0);bgx.lineTo(x+S*.09,0);bgx.lineTo(x+S*.3,S);bgx.lineTo(x-S*.12,S);bgx.fill()}bgx.fillStyle="#a5f3fc";for(const q of bgP){q.y-=dt*q.v;q.ph+=dt;if(q.y<-.05){q.y=1.05;q.x=Math.random()}bgx.globalAlpha=.3+.3*Math.sin(q.ph*2);bgx.beginPath();bgx.arc((q.x+Math.sin(q.ph*.5)*.03)*S,q.y*S,q.r,0,7);bgx.fill()}},
+  hole(dt,stk,S){const cx=S/2,cy=S*.45,sp=spd(stk);for(const q of bgP){q.a+=dt*q.v*sp/(q.d*4+.3);const rr=q.d*S;bgx.globalAlpha=.3+.5*(1-q.d*2);bgx.fillStyle=q.d<.25?"#fbbf24":"#a78bfa";bgx.fillRect(cx+Math.cos(q.a)*rr,cy+Math.sin(q.a)*rr*.45,1.8,1.8)}const g=bgx.createRadialGradient(cx,cy,S*.04,cx,cy,S*.2);g.addColorStop(0,"#000");g.addColorStop(.55,"#000");g.addColorStop(.75,"rgba(245,158,11,.6)");g.addColorStop(1,"transparent");bgx.globalAlpha=1;bgx.fillStyle=g;bgx.beginPath();bgx.arc(cx,cy,S*.2,0,7);bgx.fill()},
+  plasma(dt,stk,S){["#f43f5e","#8b5cf6","#06b6d4","#f59e0b"].forEach((c,i)=>{const x=(.5+.32*Math.sin(bgT*(.4+i*.13)+i*1.7))*S,y=(.5+.32*Math.cos(bgT*(.33+i*.11)+i))*S,g=bgx.createRadialGradient(x,y,0,x,y,S*.42);g.addColorStop(0,c);g.addColorStop(1,"transparent");bgx.globalAlpha=Math.min(1,.5+bgFlash*.3);bgx.fillStyle=g;bgx.fillRect(0,0,S,S)})}
+});
 function drawBg(dt,stk){
   const S=fxS;
   bgx.clearRect(0,0,S,S);
@@ -657,7 +737,7 @@ const MODES={
   survie:{n:"Survie",d:"3 vies, aucune limite de temps. Une erreur coûte une vie.",time:0,lives:3,lim:false,rank:true},
   subite:{n:"Mort subite",d:"1 seule vie, et le temps par cible diminue.",time:0,lives:1,lim:true,shrink:true,rank:true},
   daily:{n:"Défi du jour",d:"Comme le Chrono, mais avec les mêmes cibles pour tout le monde. Un classement par jour.",time:60,lives:0,lim:true,rank:true,bonus:true,daily:true},
-  zen:{n:"Zen",d:"Sans temps ni vies, pour s’entraîner. Pas de pièces gagnées.",time:0,lives:0,lim:false,zen:true}
+  zen:{n:"Zen",d:"Sans temps ni vies, pour s’entraîner. Pas de progression gagnée.",time:0,lives:0,lim:false,zen:true}
 };
 
 const SK=[
@@ -678,9 +758,37 @@ const SK=[
   {id:"prisme",n:"Prisme",p:800,body:0x0b1020,sw:"linear-gradient(135deg,#f43f5e,#f59e0b,#22c55e,#3b82f6,#a855f7)",an:"hue",anim:(s,i,T)=>[T*.1+i*.03,.85,.55]}
 ];
 
+/* ============ Raretés, nouveaux skins, helpers de collection ============ */
+SK.push(
+  {id:"sakura",n:"Sakura",r:"c",c:0xfbcfe8,e:0x4a1b33,body:0x1f0e18,sw:"#fbcfe8"},
+  {id:"ocean",n:"Océan",r:"c",c:0x38bdf8,e:0x0c2f4a,body:0x07162a,sw:"#38bdf8"},
+  {id:"rubis",n:"Rubis",r:"r",c:0xe11d48,e:0x4a0a1c,body:0x1a060c,sw:"#e11d48"},
+  {id:"emeraude",n:"Émeraude",r:"r",c:0x10b981,e:0x04382a,body:0x04140f,sw:"#10b981"},
+  {id:"cuivre",n:"Cuivre",r:"r",c:0xea8a4a,e:0x4a2210,body:0x1c0f08,sw:"#ea8a4a"},
+  {id:"foudre",n:"Foudre",r:"e",body:0x0a0a1c,sw:"linear-gradient(135deg,#1e1b4b,#facc15)",an:"glow",anim:(s,i,T)=>[.14,1,.3+Math.max(0,Math.sin(T*3+i*5.1)-.6)*1.2]},
+  {id:"toxique",n:"Toxique",r:"e",body:0x061208,sw:"linear-gradient(135deg,#14532d,#a3e635)",an:"glow",anim:(s,i,T)=>[.25+.04*Math.sin(T+i),.95,.38+.14*Math.sin(T*2+s)]},
+  {id:"maree",n:"Marée",r:"e",body:0x061827,sw:"linear-gradient(135deg,#0ea5e9,#2dd4bf)",an:"hue",anim:(s,i,T)=>[.5+.06*Math.sin(T*.8+s*.9),.8,.48+.12*Math.sin(T*1.6+s*1.3)]},
+  {id:"glitch",n:"Glitch",r:"l",body:0x050510,sw:"linear-gradient(135deg,#f0abfc,#22d3ee,#facc15)",an:"hue",anim:(s,i,T)=>[(Math.floor(T*3+i*.37)*.37)%1,.9,.5]},
+  {id:"nova",n:"Nova",r:"l",body:0x120a02,sw:"linear-gradient(135deg,#7c2d12,#fde047)",an:"glow",anim:(s,i,T)=>[.11+.05*Math.sin(T+s),.95,.42+.3*Math.max(0,Math.sin(T*2.5-s*1.4))]},
+  {id:"holo",n:"Hologramme",r:"l",body:0x0a1018,sw:"linear-gradient(135deg,#67e8f9,#c4b5fd,#fbcfe8)",an:"hue",anim:(s,i,T)=>[T*.15+s*.1,.7,.68]}
+);
+const RAR={c:{n:"Commun",col:"#94a3b8",w:60,v:1},r:{n:"Rare",col:"#38bdf8",w:28,v:3},e:{n:"Épique",col:"#a855f7",w:9,v:8},l:{n:"Légendaire",col:"#fbbf24",w:3,v:25}},RK=["c","r","e","l"];
+{const m={neon:"c",rose:"c",violet:"c",lime:"c",menthe:"c",or:"r",lave:"r",glace:"r",chrome:"r",aurore:"e",pulsar:"e",arc:"e",braise:"e",galaxie:"l",prisme:"l"};SK.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
+{const m={grid:"c",space:"r",rain:"c",aurora:"e",waves:"c",bubbles:"c",snow:"c",embers:"r",synth:"e"};BGS.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
+const ITEMS=[...SK.map(k=>({t:"c",id:k.id,r:k.r})),...BGS.map(k=>({t:"b",id:k.id,r:k.r}))];
+const PK_MS=600000,PK_MAX=10,AVS=["🧊","⚡","🔥","🌙","👾","🦊","🐉","🎯","💎","🚀","🌸","🧠"];
+const info=(t,id)=>(t==="c"?SK:BGS).find(x=>x.id===id);
+const pk=n=>n+" pack"+(n>1?"s":"");
+const ownArr=t=>t==="c"?save.owned:save.bgOwned,eqOf=t=>t==="c"?save.skin:save.bg;
+const cnt=(t,id)=>ownArr(t).filter(x=>x===id).length;
+const keep=(t,id)=>(eqOf(t)===id||id==="neon"||id==="grid")?1:0; // le skin équipé et ceux de base ne se vendent jamais en dernier exemplaire
+const distinct=()=>new Set(save.owned).size+new Set(save.bgOwned).size;
+function takeOne(t,id){const a=ownArr(t),i=a.indexOf(id);if(i>=0)a.splice(i,1)}
+function addPacks(n){save.packs.n+=n}
+
 /* ============ Sauvegarde ============ */
 const newId=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "p"+Math.random().toString(36).slice(2)+Date.now().toString(36)};
-let save={friends:[],coins:0,owned:["neon"],skin:"neon",bests:{},sound:true,name:"",pid:"",local:{},dailyBest:null,xp:0,gift:null,mis:null,ach:{},stats:null,ranks:{},bg:"grid",bgOwned:["grid"]};
+let save={friends:[],coins:0,owned:["neon"],skin:"neon",bests:{},sound:true,name:"",pid:"",local:{},dailyBest:null,xp:0,gift:null,mis:null,ach:{},stats:null,ranks:{},bg:"grid",bgOwned:["grid"],packs:null,gems:0,av:0};
 try{const s=JSON.parse(localStorage.getItem("cubefleche-save")||"null");if(s&&Array.isArray(s.owned))save=Object.assign(save,s)}catch(e){}
 if(!save.bests||typeof save.bests!=="object")save.bests={};
 if(!save.local||typeof save.local!=="object")save.local={};
@@ -690,11 +798,14 @@ save.xp=Math.max(0,+save.xp||0);
 save.gift=Object.assign({last:"",streak:0,best:0},save.gift&&typeof save.gift==="object"?save.gift:{});
 if(!save.ach||typeof save.ach!=="object")save.ach={};
 if(!save.ranks||typeof save.ranks!=="object")save.ranks={};
-save.stats=Object.assign({games:0,moves:0,bestStreak:0,bestScore:0,maxLv:0,bonusCoins:0,daily:0,missions:0,perfect:0,beaten:0},save.stats&&typeof save.stats==="object"?save.stats:{});
+save.stats=Object.assign({games:0,moves:0,bestStreak:0,bestScore:0,maxLv:0,bonusCoins:0,daily:0,missions:0,perfect:0,beaten:0,packs:0,legend:0,sales:0},save.stats&&typeof save.stats==="object"?save.stats:{});
 if(!SK.some(k=>k.id===save.skin&&save.owned.includes(k.id)))save.skin="neon";
 if(!Array.isArray(save.bgOwned))save.bgOwned=["grid"];
 if(!save.bgOwned.includes("grid"))save.bgOwned.unshift("grid");
 if(!BGS.some(b=>b.id===save.bg&&save.bgOwned.includes(b.id)))save.bg="grid";
+save.packs=Object.assign({n:3,t:Date.now(),opened:0},save.packs&&typeof save.packs==="object"?save.packs:{});
+save.packs.n=Math.max(0,Math.floor(+save.packs.n||0));if(!(save.packs.t>0))save.packs.t=Date.now();
+save.gems=Math.max(0,Math.floor(+save.gems||0));save.av=Math.max(0,Math.min(AVS.length-1,Math.floor(+save.av||0)));
 const persist=()=>{try{localStorage.setItem("cubefleche-save",JSON.stringify(save))}catch(e){}};
 persist();
 
@@ -761,12 +872,12 @@ const titleOf=l=>TITLES.filter(t=>t[0]<=l).pop()[1];
 function lvlInfo(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+50*(l-1)}return{l,rem:xp,need}}
 function addXp(n){
   const b=lvlInfo(save.xp).l;save.xp+=n;const a=lvlInfo(save.xp).l;
-  for(let l=b+1;l<=a;l++){const c=20+5*l;save.coins+=c;note(`Niveau ${l} · ${titleOf(l)} ! +${c} pièces`);sfx.up()}
+  for(let l=b+1;l<=a;l++){addPacks(1);note(`Niveau ${l} · ${titleOf(l)} ! +1 pack`);sfx.up()}
 }
 
 /* --- cadeau quotidien --- */
-const GIFT=[10,15,20,30,40,50,100];
-const giftReward=n=>GIFT[(n-1)%7]+10*Math.min(Math.floor((n-1)/7),5);
+const GIFT=[1,1,1,1,1,1,3];
+const giftReward=n=>GIFT[(n-1)%7];
 function giftInfo(){
   const g=save.gift,t=dayKey();
   if(!g.last)return{avail:true,next:1,streak:0,broken:false};
@@ -777,14 +888,14 @@ function giftInfo(){
 }
 function giftHint(){
   const g=giftInfo();
-  return g.avail?"Ton cadeau du jour t’attend !":`Reviens demain : +${giftReward(g.streak+1)} pièces (jour ${g.streak+1} d’affilée)`;
+  return g.avail?"Ton cadeau du jour t’attend !":`Reviens demain : +${pk(giftReward(g.streak+1))} (jour ${g.streak+1} d’affilée)`;
 }
 function claimGift(){
   const g=giftInfo();if(!g.avail)return;
   const coins=giftReward(g.next);
   save.gift.last=dayKey();save.gift.streak=g.next;save.gift.best=Math.max(save.gift.best,g.next);
-  save.coins+=coins;addXp(20+5*Math.min(g.next,10));persist();
-  sfx.coin();toast(`+${coins} pièces · jour ${g.next} d’affilée`);
+  addPacks(coins);addXp(20+5*Math.min(g.next,10));persist();
+  sfx.coin();toast(`+${pk(coins)} · jour ${g.next} d’affilée`);
   checkAch();updRet();hud();renderGift();
 }
 function renderGift(){
@@ -798,9 +909,9 @@ function renderGift(){
   }
   let m;
   if(g.avail)m=g.broken?`Tu as manqué un jour : ta série de ${g.lost} jours repart à 1.`:g.next===1?"Commence ta série : reviens chaque jour, le cadeau grossit !":`Série en cours : ${g.streak} jour${g.streak>1?"s":""}. Récupère ton cadeau pour passer à ${g.next} !`;
-  else m=`Cadeau récupéré ! Série : ${g.streak} jour${g.streak>1?"s":""}. Demain : +${giftReward(g.streak+1)} pièces.`;
+  else m=`Cadeau récupéré ! Série : ${g.streak} jour${g.streak>1?"s":""}. Demain : +${pk(giftReward(g.streak+1))}.`;
   $("giftMsg").textContent=m;
-  $("giftGo").textContent=g.avail?`Récupérer +${giftReward(g.next)} pièces`:"Reviens demain";
+  $("giftGo").textContent=g.avail?`Récupérer +${pk(giftReward(g.next))}`:"Reviens demain";
   $("giftGo").disabled=!g.avail;
   $("giftCdLine").hidden=g.avail;
   $("giftCd").textContent=fmtCd(untilReset());
@@ -814,12 +925,11 @@ const MT=[
   {k:"games",tiers:[2,3,4],sum:1,txt:t=>`Termine ${t} parties`},
   {k:"daily",tiers:[1],sum:1,txt:()=>"Joue le Défi du jour"},
   {k:"level",tiers:[2,3,4],txt:t=>`Atteins le niveau ${t}`},
-  {k:"coins",tiers:[1,2,3],sum:1,txt:t=>`Récupère ${t} pièce${t>1?"s":""} bonus`}
 ];
 const MBONUS={c:30,x:40};
 function ensureMissions(){
   const d=dayKey();
-  if(save.mis&&save.mis.day===d&&Array.isArray(save.mis.list))return;
+  if(save.mis&&save.mis.day===d&&Array.isArray(save.mis.list)&&save.mis.list.every(m=>MT.some(x=>x.k===m.k)))return;
   const R=mulberry32(hashStr("mis:"+d)),idx=MT.map((_,i)=>i);
   for(let i=idx.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
   const list=idx.slice(0,3).map(i=>{
@@ -835,11 +945,11 @@ function mEvt(k,v){ // k : moves, streak, score, games, daily, level, coins
   save.mis.list.forEach(m=>{
     if(m.k!==k||m.d)return;
     m.p=T.sum?m.p+v:Math.max(m.p,v);
-    if(m.p>=m.t){m.d=true;save.coins+=m.c;save.stats.missions++;addXp(m.x);note(`Mission accomplie : ${T.txt(m.t)} · +${m.c} pièces`);sfx.coin();changed=true}
+    if(m.p>=m.t){m.d=true;save.stats.missions++;addXp(m.x);note(`Mission accomplie : ${T.txt(m.t)} · +${m.x} XP`);sfx.coin();changed=true}
   });
   if(changed&&!save.mis.bonus&&save.mis.list.every(m=>m.d)){
-    save.mis.bonus=true;save.coins+=MBONUS.c;addXp(MBONUS.x);save.stats.perfect++;
-    note(`Journée parfaite ! +${MBONUS.c} pièces`);
+    save.mis.bonus=true;addPacks(1);addXp(MBONUS.x);save.stats.perfect++;
+    note("Journée parfaite ! +1 pack");
   }
   if(changed){persist();updRet();hud()}
 }
@@ -849,10 +959,10 @@ function renderMis(){
   save.mis.list.forEach(m=>{
     const T=MT.find(x=>x.k===m.k),d=document.createElement("div"),pct=Math.min(100,Math.round(m.p/m.t*100));
     d.className="mi"+(m.d?" done":"");
-    d.innerHTML=`<div class="mt"><b>${T.txt(m.t)}</b><span>${m.d?"✓ Terminée":"+"+m.c+" pièces · +"+m.x+" XP"}</span></div><div class="mbar"><i style="width:${pct}%"></i></div><small>${Math.min(m.p,m.t)} / ${m.t}</small>`;
+    d.innerHTML=`<div class="mt"><b>${T.txt(m.t)}</b><span>${m.d?"✓ Terminée":"+"+m.x+" XP"}</span></div><div class="mbar"><i style="width:${pct}%"></i></div><small>${Math.min(m.p,m.t)} / ${m.t}</small>`;
     box.appendChild(d);
   });
-  $("misBonus").textContent=save.mis.bonus?"Journée parfaite : bonus récupéré !":`Termine les 3 missions : +${MBONUS.c} pièces bonus.`;
+  $("misBonus").textContent=save.mis.bonus?"Journée parfaite : bonus récupéré !":"Termine les 3 missions : +1 pack bonus.";
   $("misCd").textContent=fmtCd(untilReset());
 }
 
@@ -868,18 +978,28 @@ const ACH=[
   {id:"p3000",i:"",n:"Stratosphère",d:"3 000 points en une partie",r:120,v:()=>[X().bestScore,3000]},
   {id:"l4",i:"",n:"Triple menace",d:"Atteins le niveau 4",r:30,v:()=>[X().maxLv,4]},
   {id:"l5",i:"",n:"Maître du piège",d:"Atteins le niveau 5",r:80,v:()=>[X().maxLv,5]},
-  {id:"coin",i:"",n:"Chasseur de pièces",d:"Récupère 25 pièces bonus",r:40,v:()=>[X().bonusCoins,25]},
   {id:"daily",i:"",n:"Défi relevé",d:"Joue le Défi du jour",r:20,v:()=>[X().daily,1]},
   {id:"gift3",i:"",n:"Fidèle",d:"3 jours de cadeau d’affilée",r:30,v:()=>[save.gift.best,3]},
   {id:"gift7",i:"",n:"Semaine parfaite",d:"7 jours de cadeau d’affilée",r:100,v:()=>[save.gift.best,7]},
   {id:"gift30",i:"",n:"Légende fidèle",d:"30 jours de cadeau d’affilée",r:500,v:()=>[save.gift.best,30]},
   {id:"mis10",i:"",n:"Chasseur de missions",d:"Termine 10 missions",r:50,v:()=>[X().missions,10]},
   {id:"perfect",i:"",n:"Journée parfaite",d:"Termine les 3 missions d’un jour",r:40,v:()=>[X().perfect,1]},
-  {id:"skin5",i:"",n:"Collectionneur",d:"Possède 5 skins",r:50,v:()=>[save.owned.length,5]},
+  {id:"skin5",i:"",n:"Collectionneur",d:"Possède 5 skins",r:50,v:()=>[distinct(),5]},
   {id:"lv10",i:"",n:"Vétéran",d:"Atteins le niveau de joueur 10",r:100,v:()=>[lvlInfo(save.xp).l,10]},
   {id:"rival",i:"",n:"Chasseur de rivaux",d:"Dépasse un joueur au classement",r:40,v:()=>[X().beaten,1]},
   {id:"rival10",i:"",n:"Briseur de rangs",d:"Gagne 10 places au classement en tout",r:100,v:()=>[X().beaten,10]}
 ];
+ACH.push(
+  {id:"pk1",n:"Premier pack",d:"Ouvre ton premier pack",pk:1,v:()=>[X().packs,1]},
+  {id:"pk25",n:"Ouvreur de packs",d:"Ouvre 25 packs",pk:2,v:()=>[X().packs,25]},
+  {id:"leg",n:"Coup de chance",d:"Trouve un skin légendaire",pk:3,v:()=>[X().legend,1]},
+  {id:"coll15",n:"Collectionneur confirmé",d:"Possède 15 skins différents",pk:2,v:()=>[distinct(),15]},
+  {id:"coll30",n:"Grand collectionneur",d:"Possède 30 skins différents",pk:3,v:()=>[distinct(),30]},
+  {id:"sale1",n:"Premier échange",d:"Vends un skin au marché",pk:1,v:()=>[X().sales,1]},
+  {id:"sale10",n:"Marchand",d:"Vends 10 skins au marché",pk:2,v:()=>[X().sales,10]}
+);
+{const ICO={first:"👣",g10:"🎮",g50:"🕹️",s10:"🔥",s30:"⚡",p1000:"💯",p3000:"🚀",l4:"🔺",l5:"🪤",daily:"📅",gift3:"🎁",gift7:"🗓️",gift30:"👑",mis10:"🎯",perfect:"🌟",skin5:"🧊",lv10:"🎖️",rival:"⚔️",rival10:"🏅",pk1:"📦",pk25:"📬",leg:"💎",coll15:"🗃️",coll30:"🏛️",sale1:"💱",sale10:"🏪"};
+ACH.forEach(a=>{a.pk=a.pk||(a.r>=100?3:a.r>=40?2:1);a.i=ICO[a.id]||"🏆"})}
 function checkAch(){
   let again=true,n=0,any=false;
   while(again&&n++<5){
@@ -887,24 +1007,47 @@ function checkAch(){
     ACH.forEach(a=>{
       if(save.ach[a.id])return;
       const v=a.v();
-      if(v[0]>=v[1]){save.ach[a.id]=Date.now();save.coins+=a.r;addXp(20);note(`Succès : ${a.n} · +${a.r} pièces`);sfx.up();again=true;any=true}
+      if(v[0]>=v[1]){save.ach[a.id]=Date.now();addPacks(a.pk);addXp(20);note(`Succès : ${a.n} · +${pk(a.pk)}`);sfx.up();again=true;any=true}
     });
   }
   if(any){persist();updRet();hud()}
 }
+function kvRow(l,v){const d=document.createElement("div");d.className="lr";d.style.gridTemplateColumns="1fr auto";const a=document.createElement("span"),b=document.createElement("span");a.className="nm";a.textContent=l;b.className="sc";b.textContent=v;d.append(a,b);return d}
 function renderProfile(){
-  const li=lvlInfo(save.xp),list=$("achList");
-  $("pLvl").textContent=li.l;$("pTitle").textContent="Niveau "+li.l+" · "+titleOf(li.l);
+  const li=lvlInfo(save.xp),S=save.stats,done=ACH.filter(a=>save.ach[a.id]).length;
+  $("pAv").textContent=AVS[save.av];$("mName").textContent=save.name||"Invité";
+  $("pTitle").textContent="Niveau "+li.l+" · "+titleOf(li.l);
   $("pFill").style.width=Math.round(li.rem/li.need*100)+"%";
   $("pXp").textContent=`${li.rem} / ${li.need} XP · ${save.xp} XP au total`;
-  const done=ACH.filter(a=>save.ach[a.id]).length;
-  $("pCount").textContent=`${done} / ${ACH.length} succès débloqués`;
-  $("mName").textContent=save.name||"Invité";$("mSub").textContent=save.coins+" pièces";
-  list.textContent="";
-  [...ACH].sort((a,b)=>!!save.ach[b.id]-!!save.ach[a.id]).forEach(a=>{
+  const av=$("avList");av.textContent="";
+  AVS.forEach((e,i)=>{const b=document.createElement("button");b.className="avb"+(i===save.av?" on":"");b.textContent=e;b.setAttribute("aria-label","Avatar "+(i+1));b.onclick=()=>{save.av=i;persist();renderProfile();refreshMenu()};av.appendChild(b)});
+  $("pStats").innerHTML=[["Parties",S.games],["Record",S.bestScore],["Série max",S.bestStreak],["Cibles",S.moves],["Packs ouverts",S.packs],["Légendaires",S.legend],["Ventes",S.sales],["Éclats",save.gems],["Trophées",done+"/"+ACH.length]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+  const bs=$("pBests");bs.textContent="";
+  [["chrono","Chrono"],["survie","Survie"],["subite","Mort subite"]].forEach(([k,n])=>bs.appendChild(kvRow(n,save.bests[k]||0)));
+  if(save.dailyBest&&save.dailyBest.day===dayKey())bs.appendChild(kvRow("Défi du jour",save.dailyBest.score));
+  const co=$("pColl");co.textContent="";
+  RK.forEach(r=>{
+    const R=RAR[r],tot=SK.filter(x=>x.r===r).length+BGS.filter(x=>x.r===r).length,got=SK.filter(x=>x.r===r&&save.owned.includes(x.id)).length+BGS.filter(x=>x.r===r&&save.bgOwned.includes(x.id)).length,d=document.createElement("div");
+    d.className="mi";d.innerHTML=`<div class="mt"><b style="color:${R.col}">${R.n}</b><span>${got} / ${tot}</span></div><div class="mbar"><i style="width:${Math.round(got/tot*100)}%;background:${R.col}"></i></div>`;co.appendChild(d);
+  });
+  const eq=$("pEq");eq.textContent="";
+  eq.appendChild(kvRow("Cube",(info("c",save.skin)||SK[0]).n));eq.appendChild(kvRow("Fond",(info("b",save.bg)||BGS[0]).n));
+}
+let trTab="all";
+function renderTrophy(){
+  const T={1:["🥉","Bronze","#cd7f32"],2:["🥈","Argent","#cbd5e1"],3:["🥇","Or","#fbbf24"]},n={1:0,2:0,3:0};
+  ACH.forEach(a=>{if(save.ach[a.id])n[a.pk]++});
+  const done=n[1]+n[2]+n[3];
+  $("trSum").innerHTML=[1,2,3].map(k=>`<div><b>${T[k][0]} ${n[k]}</b><span>${T[k][1]}</span></div>`).join("");
+  $("trBar").style.width=Math.round(done/ACH.length*100)+"%";
+  $("trCount").textContent=`${done} / ${ACH.length} trophées débloqués`;
+  const tb=$("trTabs");tb.textContent="";
+  [["all","Tous"],["on","Débloqués"],["off","À faire"]].forEach(([k,l])=>{const b=document.createElement("button");b.className="chip"+(k===trTab?" on":"");b.textContent=l;b.onclick=()=>{trTab=k;renderTrophy()};tb.appendChild(b)});
+  const list=$("achList");list.textContent="";
+  [...ACH].filter(a=>trTab==="all"||(trTab==="on")===!!save.ach[a.id]).sort((a,b)=>(!!save.ach[b.id]-!!save.ach[a.id])||(b.pk-a.pk)).forEach(a=>{
     const u=!!save.ach[a.id],v=a.v(),d=document.createElement("div");
-    d.className="ac"+(u?" on":"");
-    d.innerHTML=`<i>${u?"✓":""}</i><div><b>${a.n}</b><span>${a.d}</span>${u?"<em>Débloqué</em>":`<small>${Math.min(v[0],v[1])} / ${v[1]} · +${a.r} pièces</small>`}</div>`;
+    d.className="ac"+(u?" on":"");d.style.setProperty("--rc",T[a.pk][2]);
+    d.innerHTML=`<i>${a.i}</i><div><b>${a.n}</b><span>${a.d}</span>${u?`<em>${T[a.pk][1]} · débloqué</em>`:`<small>${Math.min(v[0],v[1])} / ${v[1]} · +${pk(a.pk)}</small>`}</div>`;
     list.appendChild(d);
   });
 }
@@ -1145,7 +1288,7 @@ function hud(){
   $("score").textContent=score;
   $("time").textContent=M.time?Math.ceil(left):M.lives?"♥".repeat(Math.max(0,lives)):"∞";
   $("timeLbl").textContent=M.time?"Secondes":M.lives>1?"Vies":M.lives?"Vie":"Libre";
-  $("streak").textContent=streak;$("best").textContent=best;$("coins").textContent=save.coins;
+  $("streak").textContent=streak;$("best").textContent=best;$("coins").textContent=save.packs.n+"/"+PK_MAX;
   $("modes").classList.toggle("lock",playing);document.body.classList.toggle("playing",playing);
   const cb=$("combo");cb.textContent=(streak>=10?"":"")+"×"+multOf(streak).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
   $("go").classList.toggle("idle",!playing);
@@ -1162,7 +1305,7 @@ function fx(ok,t){
 }
 
 function rollCoin(){
-  if(!(nMoves>1&&!(tg&&tg.steps.some(x=>x.coin))))return false;
+  return false;
   const r=MODES[mode].daily?mulberry32(hashStr(runDay+":c:"+targetNo))():Math.random();
   return r<.18;
 }
@@ -1225,7 +1368,7 @@ function judge(ax,layer,dir){
   }
   if(ok){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
-    const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*(1+.25*(N-3))),g=M.zen?0:cur+1;
+    const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*(1+.25*(N-3))),g=0;
     streak++;maxStreak=Math.max(maxStreak,streak);score+=pts;if(!M.zen)mEvt("streak",streak);save.coins+=g;runCoins+=g;persist();
     burst(LV[cur].c,streak>=10?22:12);punch=Math.max(punch,.6);bgFlash=Math.max(bgFlash,.25);sfx.ok();fx(true,"+"+pts);
     let txt=`Bien joué ! +${pts} points`+(g?` · +${g} pièce${g>1?"s":""}`:"");
@@ -1332,31 +1475,169 @@ document.querySelectorAll(".ov").forEach(o=>{
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".ov.open"))closeAll();else if(!$("menuPop").hidden)popTo(false);else if(curPage)pageBack()}});
 const blocked=()=>{if(playing){$("msg").textContent="Termine la manche avant d’ouvrir ce menu.";return true}return false};
 
-/* ============ Boutique ============ */
+/* ============ Boutique (2 onglets, sans achat) ============ */
+function cardEl(t,id,tag,delay){
+  const k=info(t,id),R=RAR[k.r],d=document.createElement("div");
+  d.className="sk"+(delay!==undefined?" rv":"");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
+  if(delay!==undefined)d.style.animationDelay=delay+"s";
+  d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b><small>${t==="c"?"Cube":"Fond"} · ${R.n}</small>${tag?`<em>${tag}</em>`:""}`;
+  return d;
+}
+let shopTab="c";
 function renderShop(){
-  $("coinsShop").textContent=save.coins;
+  $("coinsShop").textContent=save.packs.n;
+  const T=$("shopTabs");T.textContent="";
+  [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;renderShop()};T.appendChild(b)});
+  const arr=shopTab==="c"?SK:BGS,own=ownArr(shopTab),eqId=eqOf(shopTab);
+  $("shopNote").textContent=`Collection : ${new Set(own).size} / ${arr.length} · les skins se trouvent dans les packs`;
   const list=$("skins");list.innerHTML="";
-  const head=t=>{const h=document.createElement("h3");h.className="skh";h.textContent=t;list.appendChild(h)};
-  head("Skins du cube");
-  [...SK].sort((a,b)=>a.p-b.p).forEach(k=>{
-    const own=save.owned.includes(k.id),eq=save.skin===k.id;
-    const d=document.createElement("div");d.className="sk"+(eq?" eq":"");
-    d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b>${k.anim?"<em>Animé</em>":""}<span>${own?(eq?"Équipé":"Possédé"):k.p+" pièces"}</span>`;
-    const b=document.createElement("button");
-    b.textContent=eq?"✓":own?"Équiper":"Acheter";b.disabled=eq||(!own&&save.coins<k.p);
-    b.onclick=()=>{if(!own){save.coins-=k.p;save.owned.push(k.id)}save.skin=k.id;persist();applySkin(k.id);checkAch();hud();renderShop()};
-    d.appendChild(b);list.appendChild(d);
+  [...arr].sort((a,b)=>RK.indexOf(a.r)-RK.indexOf(b.r)).forEach(k=>{
+    const n=cnt(shopTab,k.id),eq=eqId===k.id,R=RAR[k.r],d=document.createElement("div");
+    d.className="sk"+(eq?" eq":"")+(n?"":" lock");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
+    d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b><small>${R.n}${k.anim?" · Animé":""}</small><span>${n?(eq?"Équipé":"Possédé")+(n>1?" ×"+n:""):"🔒 Dans les packs"}</span>`;
+    if(n){const b=document.createElement("button");b.textContent=eq?"✓":"Équiper";b.disabled=eq;
+      b.onclick=()=>{if(shopTab==="c"){save.skin=k.id;applySkin(k.id)}else{save.bg=k.id;applyBg(k.id)}persist();renderShop()};d.appendChild(b)}
+    list.appendChild(d);
   });
-  head("Fonds d’écran");
-  BGS.forEach(k=>{
-    const own=save.bgOwned.includes(k.id),eq=save.bg===k.id;
-    const d=document.createElement("div");d.className="sk"+(eq?" eq":"");
-    d.innerHTML=`<i style="background:${k.sw}"></i><b>${k.n}</b><span>${own?(eq?"Équipé":"Possédé"):k.p+" pièces"}</span>`;
-    const b=document.createElement("button");
-    b.textContent=eq?"✓":own?"Équiper":"Acheter";b.disabled=eq||(!own&&save.coins<k.p);
-    b.onclick=()=>{if(!own){save.coins-=k.p;save.bgOwned.push(k.id)}save.bg=k.id;persist();applyBg(k.id);hud();renderShop()};
-    d.appendChild(b);list.appendChild(d);
+}
+
+/* ============ Packs : 1 toutes les 10 min, 10 en stock au maximum ============ */
+function packTick(){
+  const p=save.packs,now=Date.now();
+  if(p.n>=PK_MAX){p.t=now;return false}
+  if(now<p.t)p.t=now;
+  const g=Math.floor((now-p.t)/PK_MS);
+  if(g<1)return false;
+  p.n=Math.min(PK_MAX,p.n+g);p.t=p.n>=PK_MAX?now:p.t+g*PK_MS;persist();return true;
+}
+function packUI(){
+  const p=save.packs;$("packBadge").textContent=p.n;
+  if(!pageOpen("packs"))return;
+  const full=p.n>=PK_MAX,left=PK_MS-(Date.now()-p.t);
+  $("packN").textContent=p.n+" / "+PK_MAX;
+  $("packCd").textContent=full?"Stock plein : ouvre des packs pour relancer le compte à rebours.":"Prochain pack dans "+fmtCd(left);
+  $("packBar").style.width=(full?100:Math.max(0,Math.min(100,100-left/PK_MS*100)))+"%";
+  $("packOpen").disabled=p.n<1;$("packAll").disabled=p.n<2;
+}
+function pickRar(){let x=Math.random()*100;for(const k of RK){x-=RAR[k].w;if(x<0)return k}return"c"}
+function rollItem(min){let r=pickRar();if(min&&RK.indexOf(r)<RK.indexOf(min))r=min;const pool=ITEMS.filter(x=>x.r===r);return pool[Math.floor(Math.random()*pool.length)]}
+function openPacks(n){
+  n=Math.min(n,save.packs.n);if(n<1)return;
+  const got=[];let top=0;
+  for(let i=0;i<n;i++){
+    save.packs.n--;save.stats.packs++;
+    for(let j=0;j<3;j++){ // 3 skins par pack, le dernier est au moins Rare
+      const it=rollItem(j===2?"r":null),nw=!ownArr(it.t).includes(it.id);
+      ownArr(it.t).push(it.id);if(it.r==="l")save.stats.legend++;
+      top=Math.max(top,RK.indexOf(it.r));got.push({it,nw});
+    }
+  }
+  persist();checkAch();hud();renderPacks(got);
+  top===3?sfx.rec():top>=1?sfx.up():sfx.pop();
+}
+function renderPacks(got){
+  const box=$("packRes");box.textContent="";
+  (got||[]).forEach((g,i)=>box.appendChild(cardEl(g.it.t,g.it.id,g.nw?"✨ Nouveau":"Doublon",Math.min(i,12)*.1)));
+  packUI();
+}
+$("packbtn").onclick=()=>showPage("packs",null);
+$("packOpen").onclick=()=>openPacks(1);
+$("packAll").onclick=()=>openPacks(99);
+
+/* ============ Marché : vendre ses doubles (éclats) ============ */
+let mkTab="buy",mkSel=null;
+const okRow=m=>(m.kind==="c"||m.kind==="b")&&!!info(m.kind,m.item);
+const setGem=()=>{$("mkGem").textContent="Éclats : "+save.gems};
+function renderMarket(){
+  setGem();
+  const T=$("mkTabs");T.textContent="";
+  [["buy","Acheter"],["sell","Vendre"],["mine","Mes annonces"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===mkTab?" on":"");b.textContent=n;b.onclick=()=>{mkTab=k;mkSel=null;renderMarket()};T.appendChild(b)});
+  const L=$("mkList"),F=$("mkForm"),N=$("mkNote");L.textContent="";F.textContent="";N.textContent="";
+  if(mkTab==="sell")return mkSellUI(L,F,N);
+  if(!ONLINE){N.textContent="Le marché a besoin du classement en ligne (Supabase), qui n’est pas configuré.";return}
+  N.textContent="Chargement…";
+  (mkTab==="buy"?mkBuyUI:mkMineUI)(L,N);
+}
+function mkSellUI(L,F,N){
+  const it=[];
+  [["c",SK],["b",BGS]].forEach(([t,arr])=>arr.forEach(k=>{const n=cnt(t,k.id)-keep(t,k.id);if(n>0)it.push({t,k,n})}));
+  it.sort((a,b)=>RK.indexOf(b.k.r)-RK.indexOf(a.k.r));
+  if(!it.length){N.textContent="Rien à vendre pour l’instant : ouvre des packs pour avoir des doubles. Ton skin équipé et les skins de base restent toujours avec toi.";return}
+  N.textContent="Vente rapide : des éclats tout de suite. Marché : tu fixes ton prix, un autre joueur l’achète.";
+  it.forEach(x=>{
+    const d=cardEl(x.t,x.k.id,"×"+x.n+" à vendre");
+    if(mkSel&&mkSel.t===x.t&&mkSel.id===x.k.id)d.classList.add("eq");
+    const b=document.createElement("button");b.textContent="Vendre";b.onclick=()=>{mkSel={t:x.t,id:x.k.id};renderMarket();$("pgBody").scrollTop=0};
+    d.appendChild(b);L.appendChild(d);
   });
+  if(!mkSel)return;
+  const k=info(mkSel.t,mkSel.id),R=RAR[k.r];
+  F.innerHTML=`<div class="mi"><div class="mt"><b>${k.n}</b><span>${R.n}</span></div><div class="mrow" style="margin-top:8px"><input id="mkPrice" type="number" min="1" max="9999" value="${R.v*2}" aria-label="Prix en éclats"><button class="main" id="mkPost">Mettre en vente</button></div><div class="btns" style="margin-top:8px"><button class="ghost" id="mkQuick">Vente rapide : +${R.v} éclat${R.v>1?"s":""}</button></div></div>`;
+  $("mkQuick").onclick=()=>{takeOne(mkSel.t,mkSel.id);save.gems+=R.v;persist();sfx.coin();toast(`${k.n} vendu : +${R.v} éclats`);mkSel=null;renderMarket()};
+  $("mkPost").onclick=()=>{
+    const pr=Math.round(+$("mkPrice").value);
+    if(!(pr>=1&&pr<=9999)){toast("Prix entre 1 et 9999 éclats");return}
+    if(!ONLINE){toast("Marché indisponible : classement en ligne non configuré");return}
+    if(!save.name){toast("Choisis d’abord un pseudo");askName();return}
+    listItem(mkSel.t,mkSel.id,pr);
+  };
+}
+async function listItem(t,id,price){
+  takeOne(t,id);persist();
+  try{
+    const r=await sb("market",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({seller_pid:save.pid,seller_name:save.name,kind:t,item:id,price})});
+    if(!r.ok)throw new Error(await errText(r));
+    toast(`${info(t,id).n} en vente pour ${price} éclats`);mkTab="mine";
+  }catch(e){ownArr(t).push(id);persist();toast("Mise en vente impossible : "+e.message)}
+  mkSel=null;renderMarket();
+}
+async function mkBuyUI(L,N){
+  try{
+    const r=await sb("market?select=id,seller_pid,seller_name,kind,item,price&sold=eq.false&order=created_at.desc&limit=60");
+    if(!r.ok)throw new Error(await errText(r));
+    const rows=(await r.json()).filter(okRow);if(mkTab!=="buy")return;
+    N.textContent=rows.length?"Annonces des autres joueurs.":"Aucune annonce pour l’instant : mets un skin en vente !";
+    rows.forEach(m=>{
+      const d=cardEl(m.kind,m.item),sp=document.createElement("span"),mine=m.seller_pid===save.pid;
+      sp.textContent=m.price+" éclats · "+(mine?"ton annonce":"par "+m.seller_name);d.appendChild(sp);
+      const b=document.createElement("button");b.textContent="Acheter";b.disabled=mine||save.gems<m.price;b.onclick=()=>buyItem(m);d.appendChild(b);L.appendChild(d);
+    });
+  }catch(e){if(mkTab==="buy")N.textContent="Marché indisponible : "+e.message}
+}
+async function buyItem(m){
+  if(m.seller_pid===save.pid||save.gems<m.price){toast("Pas assez d’éclats");return}
+  try{
+    const r=await sb("market?id=eq."+m.id+"&sold=eq.false",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({sold:true,buyer_pid:save.pid})});
+    if(!r.ok)throw new Error(await errText(r));
+    if(!(await r.json()).length)toast("Trop tard, déjà vendu !");
+    else{save.gems-=m.price;ownArr(m.kind).push(m.item);persist();sfx.coin();toast(info(m.kind,m.item).n+" acheté !");checkAch()}
+  }catch(e){toast("Achat impossible : "+e.message)}
+  renderMarket();
+}
+async function mkMineUI(L,N){
+  try{
+    const r=await sb("market?select=id,kind,item,price,sold,claimed&seller_pid=eq."+encodeURIComponent(save.pid)+"&order=created_at.desc&limit=40");
+    if(!r.ok)throw new Error(await errText(r));
+    const rows=(await r.json()).filter(okRow);let tot=0;
+    for(const m of rows){ // les ventes sont encaissées automatiquement
+      if(!m.sold||m.claimed)continue;
+      const c=await sb("market?id=eq."+m.id+"&sold=eq.true&claimed=eq.false",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({claimed:true})});
+      if(c.ok&&(await c.json()).length){tot+=m.price;m.claimed=true;save.stats.sales++}
+    }
+    if(tot){save.gems+=tot;persist();checkAch();setGem();toast(`Ventes encaissées : +${tot} éclats`);sfx.coin()}
+    if(mkTab!=="mine")return;
+    N.textContent=rows.length?"Tes annonces. Tu peux retirer celles qui ne sont pas vendues.":"Tu n’as aucune annonce.";
+    rows.forEach(m=>{
+      const d=cardEl(m.kind,m.item,m.sold?"Vendu ✓":"En vente"),sp=document.createElement("span");sp.textContent=m.price+" éclats";d.appendChild(sp);
+      if(!m.sold){const b=document.createElement("button");b.textContent="Retirer";b.onclick=async()=>{
+        try{const x=await sb("market?id=eq."+m.id+"&sold=eq.false",{method:"DELETE",headers:{Prefer:"return=representation"}});
+          if(!x.ok)throw new Error(await errText(x));
+          if((await x.json()).length){ownArr(m.kind).push(m.item);persist();toast("Annonce retirée")}else toast("Déjà vendu !");
+        }catch(e){toast("Retrait impossible : "+e.message)}
+        renderMarket()};d.appendChild(b)}
+      L.appendChild(d);
+    });
+  }catch(e){if(mkTab==="mine")N.textContent="Marché indisponible : "+e.message}
 }
 $("shopbtn").onclick=()=>{if(blocked())return;renderShop();openOv("shop")};
 $("snd").onclick=()=>{save.sound=!save.sound;persist();showSound();sfx.ok()};
@@ -1506,7 +1787,7 @@ function refreshMenu(){
   });
   $("miMode").textContent=MODES[mode].n;
   const li=lvlInfo(save.xp),g=giftInfo();
-  $("miProf").textContent="Niv. "+li.l+" · "+titleOf(li.l)+(save.name?" · "+save.name:"");
+  $("miProf").textContent=AVS[save.av]+" Niv. "+li.l+" · "+titleOf(li.l)+(save.name?" · "+save.name:"");$("miTroph").textContent=ACH.filter(a=>save.ach[a.id]).length+" / "+ACH.length+" débloqués";
   $("miGift").textContent=g.avail?"À récupérer !":"Série : "+g.streak+" jour"+(g.streak>1?"s":"");
 }
 function menuAccount(){$("acCode").value=makeCode();$("acNote").textContent="";$("acOk").hidden=true;pendingImport=null}
@@ -1597,7 +1878,7 @@ $("acCopy").onclick=async()=>{
 $("acImp").onclick=()=>{
   try{
     const o=readCode($("acIn").value);pendingImport=o;
-    $("acNote").textContent="Code valide : "+(o.name||"Invité")+", "+(o.coins||0)+" pièces, "+(o.xp||0)+" XP. Remplacer les données de cet appareil ?";
+    $("acNote").textContent="Code valide : "+(o.name||"Invité")+", "+((o.packs&&o.packs.n)||0)+" packs, "+(o.xp||0)+" XP. Remplacer les données de cet appareil ?";
     $("acOk").hidden=false;
   }catch(e){pendingImport=null;$("acOk").hidden=true;$("acNote").textContent=e.message}
 };
@@ -1609,7 +1890,7 @@ $("acOk").onclick=()=>{
 
 /* --- ouverture / boutons du menu --- */
 /* ============ Pages du menu : elles remplacent l'écran principal ============ */
-const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis"},account:{t:"Compte et sauvegarde"}};
+const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis"},account:{t:"Compte et sauvegarde"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"}};
 let curPage=null,pageFrom=null;
 const pageOpen=id=>curPage===id;
 function showPage(id,from){ // from : page où revient le bouton retour (null = retour au jeu)
@@ -1620,6 +1901,7 @@ function showPage(id,from){ // from : page où revient le bouton retour (null = 
   if(id==="gift")renderGift();
   if(id==="friends")renderFriends();
   if(id==="account")menuAccount();
+  if(id==="packs")renderPacks();if(id==="market")renderMarket();if(id==="trophy")renderTrophy();
   document.querySelectorAll("#pages .pg").forEach(x=>x.hidden=x.id!=="pg-"+id);
   $("pgTitle").textContent=PAGES[id].t;
   curPage=id;pageFrom=from===undefined?(PAGES[id].up||null):from;
@@ -1639,13 +1921,15 @@ $("pgBack").onclick=pageBack;
 $("menutab").onclick=()=>popTo($("menuPop").hidden);
 $("modeBar").onclick=()=>showPage("modes",null);
 $("mPseudo").onclick=askName;
+$("pTroph").onclick=()=>showPage("trophy",null);
+$("pShop").onclick=()=>{closePages();renderShop();openOv("shop")};
 
 /* ============ Résultat ============ */
 function showResult(run){
   $("rTitle").textContent=run.timeUp?"Temps écoulé !":"Partie terminée";
   $("rScore").textContent=run.score;
   $("rRec").textContent=run.rec?"Nouveau record !":"";
-  $("rStreak").textContent=run.streak;$("rMoves").textContent=run.moves;$("rCoins").textContent="+"+run.coins;
+  $("rStreak").textContent=run.streak;$("rMoves").textContent=run.moves;$("rCoins").textContent="+"+run.xp;
   $("rRank").textContent="";$("rName").hidden=true;
   $("rRival").textContent="";$("rRival").hidden=true;
   const li=lvlInfo(save.xp);
@@ -1724,6 +2008,7 @@ cv.addEventListener("pointerup",release);cv.addEventListener("pointercancel",rel
 
 /* ============ Démarrage ============ */
 applySkin(save.skin);applyBg(save.bg);
+packTick();packUI();
 showSound();
 best=getBest(mode);
 hud();
@@ -1736,6 +2021,7 @@ $("lvBtn").onclick=openProf;
 let rolled=dayKey();
 setInterval(()=>{ // compte à rebours et changement de jour (minuit UTC)
   const l=fmtCd(untilReset());$("giftCd").textContent=l;$("misCd").textContent=l;
+  if(packTick()){hud();if(!playing)toast("📦 Nouveau pack disponible !")}packUI();
   if(rolled!==dayKey()){
     rolled=dayKey();updRet();
     if(pageOpen("gift"))renderGift();

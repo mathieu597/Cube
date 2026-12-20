@@ -12,25 +12,31 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - 5 modes : Chrono, Survie, Mort subite, Zen et **Défi du jour** (mêmes cibles pour tous les joueurs)
 - **Classement en ligne** par mode, avec pseudo (optionnel, voir plus bas)
 - Points, bonus de rapidité, multiplicateur de série ; en Chrono, une erreur coûte 2 s et les niveaux 4 et 5 rendent du temps
-- Pièces à gagner ; les pièces bonus apparaissent **à la place d'une flèche** et changent de couleur (donc de valeur) avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 ; boutique de 15 skins dont des skins animés et 9 fonds d'écran (grille néon, espace, pluie digitale, aurore, vagues, bulles, neige, braises, synthwave)
+- **Packs et collection** : plus de pièces ni d’achat. Tu reçois **1 pack toutes les 10 minutes** (même hors ligne, 10 en stock maximum) ; chaque pack contient 3 skins (cubes ou fonds, le dernier au moins Rare). 4 raretés (Commun, Rare, Épique, Légendaire), **26 skins de cube** dont 14 animés et **19 fonds d’écran** animés. La **Boutique** a 2 onglets (Cubes, Fonds) pour équiper tes skins ; les skins verrouillés se trouvent dans les packs
 - Écran de résultat avec partage du score
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
 - **Menu** (bouton dans la barre du bas) : un mini onglet s'ouvre avec tous les choix (mode de jeu, profil, cadeau, amis, compte et sauvegarde) ; chaque choix ouvre une page qui remplace l'écran principal, avec un bouton retour
 - **Amis** : ajoute un joueur par son pseudo ou avec l'étoile ☆ du classement, et vois ses meilleurs scores (classement en ligne requis)
-- **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, pièces, skins et progression sur un autre appareil (pas de mot de passe ni d'e-mail : il n'y a pas de serveur de comptes)
+- **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, packs, skins et progression sur un autre appareil (pas de mot de passe ni d’e-mail : il n’y a pas de serveur de comptes)
 - Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus ; il revient en 3×3 dès que la série est perdue
 - Animations de passage de niveau, de record et de série
 - Records et boutique sauvegardés dans le navigateur (`localStorage`)
 
 ## Revenir chaque jour : cadeau, missions, niveau, succès
 
-- **Cadeau quotidien** : une récompense par jour, qui grossit avec les jours consécutifs (10, 15, 20, 30, 40, 50 puis 100 pièces le 7e jour ; ensuite +10 pièces par semaine complète, jusqu’à +50). Un jour manqué remet la série à 1. Le cadeau s’ouvre tout seul à l’arrivée quand il est disponible.
-- **Missions du jour** : 3 missions tirées chaque jour (les mêmes pour tous les joueurs), avec pièces et XP à la clé, plus un bonus de 30 pièces si les 3 sont terminées. Le mode Zen ne compte pas.
-- **Niveau de joueur** : chaque partie rapporte de l’XP (10 + score ÷ 10), de même que les missions, le cadeau et les succès. Chaque niveau gagné donne des pièces et un titre (Novice, Apprenti, Rapide, Expert, Maître, Virtuose, Légende).
-- **20 succès** avec récompense en pièces (parties jouées, séries, scores, niveaux du cube, jours d’affilée, missions, skins, places gagnées au classement).
+- **Cadeau quotidien** : 1 pack par jour (3 packs le 7e jour d’affilée). Un jour manqué remet la série à 1. Le cadeau s’ouvre tout seul à l’arrivée quand il est disponible.
+- **Missions du jour** : 3 missions tirées chaque jour (les mêmes pour tous les joueurs), avec de l’XP à la clé, plus 1 pack bonus si les 3 sont terminées. Le mode Zen ne compte pas.
+- **Niveau de joueur** : chaque partie rapporte de l’XP (10 + score ÷ 10), de même que les missions, le cadeau et les trophées. Chaque niveau gagné donne 1 pack et un titre (Novice, Apprenti, Rapide, Expert, Maître, Virtuose, Légende).
+- **Trophées** : 26 trophées bronze, argent et or (parties, séries, scores, niveaux du cube, jours d’affilée, missions, collection, packs, marché), chacun donne des packs. Menu → Trophées.
 - **Rivalité au classement** : un message indique combien de points il manque pour dépasser le joueur juste devant, prévient quand un joueur te talonne, et félicite quand tu gagnes des places après une partie.
 
 Tout se renouvelle à minuit UTC et se sauvegarde dans le navigateur (`localStorage`), comme le reste. Le message de rivalité demande le classement en ligne (voir plus bas).
+
+## Profil, trophées et marché
+
+- **Profil** (menu ou bouton de niveau) : avatar au choix, niveau et XP, statistiques, meilleurs scores, progression de la collection par rareté, skins équipés.
+- **Marché** (menu → Marché) : tu vends tes **doubles** (le skin équipé et les skins de base restent toujours avec toi). *Vente rapide* : des éclats tout de suite. *Marché* : tu fixes ton prix en éclats, un autre joueur l’achète, tu encaisses à l’ouverture de « Mes annonces ». Les éclats servent uniquement à acheter au marché.
+- Le marché utilise Supabase : **colle à nouveau le contenu de `supabase.sql` dans SQL Editor** (la partie « Marché des skins » est nouvelle). Comme pour le classement, il repose sur la confiance (les éclats sont sauvegardés sur l’appareil).
 
 ## Publier avec GitHub Pages
 

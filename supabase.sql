@@ -37,3 +37,40 @@ from public.scores
 order by mode, day, pid, score desc, created_at asc;
 
 grant select on public.best_scores to anon, authenticated;
+
+-- ============ Marché des skins (à coller aussi dans « SQL Editor ») ============
+create table if not exists public.market (
+  id          bigint generated always as identity primary key,
+  seller_pid  text    not null check (char_length(seller_pid) between 8 and 64),
+  seller_name text    not null check (char_length(seller_name) between 2 and 16),
+  kind        text    not null check (kind in ('c','b')),
+  item        text    not null check (char_length(item) between 2 and 24),
+  price       int     not null check (price between 1 and 9999),
+  sold        boolean not null default false,
+  buyer_pid   text,
+  claimed     boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index if not exists market_open on public.market (sold, created_at desc);
+create index if not exists market_seller on public.market (seller_pid);
+alter table public.market enable row level security;
+
+drop policy if exists "marche lecture" on public.market;
+create policy "marche lecture" on public.market for select to anon, authenticated using (true);
+drop policy if exists "marche annonce" on public.market;
+create policy "marche annonce" on public.market for insert to anon, authenticated
+  with check (sold = false and claimed = false and buyer_pid is null);
+-- achat : une annonce non vendue devient vendue
+drop policy if exists "marche achat" on public.market;
+create policy "marche achat" on public.market for update to anon, authenticated
+  using (sold = false) with check (sold = true);
+-- encaissement : le vendeur marque la vente comme récupérée
+drop policy if exists "marche encaisser" on public.market;
+create policy "marche encaisser" on public.market for update to anon, authenticated
+  using (sold = true and claimed = false) with check (claimed = true);
+-- retrait d'une annonce non vendue
+drop policy if exists "marche retrait" on public.market;
+create policy "marche retrait" on public.market for delete to anon, authenticated using (sold = false);
+
+grant select, insert, delete on public.market to anon, authenticated;
+grant update (sold, buyer_pid, claimed) on public.market to anon, authenticated;
