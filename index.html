@@ -98,6 +98,9 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 .lr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lr .sc{font-weight:900;font-variant-numeric:tabular-nums}
 .lr small{color:var(--muted);font-weight:600;margin-left:6px}
+.gold{background:linear-gradient(90deg,#fde047,#f59e0b,#fff3b0,#f59e0b,#fde047);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:goldsh 3s linear infinite;font-weight:800}
+@keyframes goldsh{to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){.gold{animation:none}}
 .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 
 #result .panel{text-align:center}
@@ -324,7 +327,7 @@ body.playing .tabbar{opacity:.45}
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; les suivantes sont plus petites et plus pâles. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, seule entourée d’un cercle blanc ; les suivantes sont plus petites et plus pâles. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3 puis ×4 au niveau 5. Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
 
@@ -524,29 +527,16 @@ const haloTex=(()=>{const c=document.createElement("canvas");c.width=c.height=12
   x.lineWidth=13;x.strokeStyle="rgba(0,0,0,.55)";x.beginPath();x.arc(64,64,52,0,7);x.stroke();
   x.lineWidth=7;x.strokeStyle="#fff";x.beginPath();x.arc(64,64,52,0,7);x.stroke();
   return new THREE.CanvasTexture(c)})();
-const halos=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:haloTex,transparent:true,depthTest:false,depthWrite:false}));
+const halos=[0].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:haloTex,transparent:true,depthTest:false,depthWrite:false}));
   m.renderOrder=9;m.visible=false;holder.add(m);return m});
-/* --- faces colorées (en partie) : cube « terminé » au passage de niveau, remélangé pendant la rotation --- */
-const FCOL=[0xef4444,0xf97316,0xffffff,0xfacc15,0x22c55e,0x3b82f6]; // +x, -x, +y, -y, +z, -z
-const FCM=FCOL.map(c=>new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.12)}));
-let fcOn=false;
-const MIXN=22; // nombre de quarts de tour du remélange
-function colorize(){fcOn=true;AM=[];AN=null;cubies.forEach(c=>c.children.forEach(s=>{s.material=FCM[s.userData.hn]}))}
-function solveCube(){cubies.forEach(c=>{c.position.copy(c.userData.home);c.quaternion.identity()})}
-function mixMove(){ // un quart de tour instantané d’une rangée au hasard
-  const a=["x","y","z"][Math.floor(Math.random()*3)],l=Math.floor(Math.random()*N),k=Math.random()<.5?1:-1;
-  const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(a==="x"?1:0,a==="y"?1:0,a==="z"?1:0),k*HALF);
-  cubies.forEach(c=>{if(Math.round(c.position[a]+OFF)===l){c.position.applyQuaternion(q);c.quaternion.premultiply(q);snap(c)}});
-}
-function scrambleCube(){solveCube();for(let i=0;i<MIXN;i++)mixMove()}
 function buildCube(){
-  cubies.forEach(c=>{c.children.forEach(s=>{if(s.material!==stM&&!FCM.includes(s.material))s.material.dispose()});cube.remove(c)});
+  cubies.forEach(c=>{c.children.forEach(s=>{if(s.material!==stM)s.material.dispose()});cube.remove(c)});
   cubies.length=0;
   for(let ix=0;ix<N;ix++)for(let iy=0;iy<N;iy++)for(let iz=0;iz<N;iz++){
-    const m=new THREE.Mesh(bodyG,bodyM);m.position.set(ix-OFF,iy-OFF,iz-OFF);m.userData.home=m.position.clone();
+    const m=new THREE.Mesh(bodyG,bodyM);m.position.set(ix-OFF,iy-OFF,iz-OFF);
     const p=[ix,iy,iz];
-    DIRS.forEach((d,di)=>{const i=d.findIndex(v=>v!==0);if(p[i]!==(d[i]>0?N-1:0))return;
-      const s=new THREE.Mesh(stG,stM),n=new THREE.Vector3(...d);s.userData.hn=di;
+    DIRS.forEach(d=>{const i=d.findIndex(v=>v!==0);if(p[i]!==(d[i]>0?N-1:0))return;
+      const s=new THREE.Mesh(stG,stM),n=new THREE.Vector3(...d);
       s.position.copy(n).multiplyScalar(.485);s.lookAt(n.clone().multiplyScalar(2));m.add(s)});
     cube.add(m);cubies.push(m);
   }
@@ -728,11 +718,11 @@ function snap(c){ // remet une pièce sur la grille après rotation
 const ARROWS={right:{ax:"y",dir:1,rot:0},left:{ax:"y",dir:-1,rot:Math.PI},up:{ax:"x",dir:-1,rot:Math.PI/2},down:{ax:"x",dir:1,rot:-Math.PI/2}};
 const KEYS=Object.keys(ARROWS);
 const LV=[
-  {n:"Niveau 1 · Repère",steps:1,arrow:false,base:30,time:5,c:"#22d3ee",g:"rgba(34,211,238,.45)"},
-  {n:"Niveau 2 · Flèche",steps:1,arrow:true,base:50,time:4,c:"#a78bfa",g:"rgba(167,139,250,.5)"},
-  {n:"Niveau 3 · File de 2",steps:2,roll:true,arrow:true,inv:.3,base:60,time:3.4,c:"#f472b6",g:"rgba(244,114,182,.5)"},
-  {n:"Niveau 4 · File de 3",steps:3,roll:true,arrow:true,inv:.35,base:70,time:3,tb:.5,c:"#fb923c",g:"rgba(251,146,60,.55)"},
-  {n:"Niveau 5 · Piège",steps:2,roll:true,arrow:true,inv:.5,base:90,time:3,tb:1,c:"#ef4444",g:"rgba(239,68,68,.55)"}
+  {n:"Niveau 1 · Repère",tm:1,steps:1,arrow:false,base:30,time:5,c:"#22d3ee",g:"rgba(34,211,238,.45)"},
+  {n:"Niveau 2 · Flèche",tm:1.5,steps:1,arrow:true,base:50,time:4,c:"#a78bfa",g:"rgba(167,139,250,.5)"},
+  {n:"Niveau 3 · File de 2",tm:2,steps:2,roll:true,arrow:true,inv:.3,base:60,time:3.4,c:"#f472b6",g:"rgba(244,114,182,.5)"},
+  {n:"Niveau 4 · File de 3",tm:3,steps:3,roll:true,arrow:true,inv:.35,base:70,time:3,tb:.5,c:"#fb923c",g:"rgba(251,146,60,.55)"},
+  {n:"Niveau 5 · Piège",tm:4,steps:2,roll:true,arrow:true,inv:.5,base:90,time:3,tb:1,c:"#ef4444",g:"rgba(239,68,68,.55)"}
 ];
 // pièce bonus : sa couleur et sa valeur dépendent du niveau en cours
 const COINS=[
@@ -742,6 +732,7 @@ const COINS=[
   {v:18,a:"#fecdd3",b:"#e11d48",e:"#7f1230",c:"#fb7185"},  // rubis
   {v:25,a:"#ecfeff",b:"#22d3ee",e:"#0e5a73",c:"#67e8f9"}   // diamant
 ];
+const TAPB=10; // bonus de base quand on touche la case de la flèche (× tm du niveau)
 const TIERS=[7,15,24,34]; // série nécessaire pour les niveaux 2 à 5
 const lvIdx=()=>streak>=TIERS[3]?4:streak>=TIERS[2]?3:streak>=TIERS[1]?2:streak>=TIERS[0]?1:0;
 
@@ -785,10 +776,16 @@ SK.push(
   {id:"nova",n:"Nova",r:"l",body:0x120a02,sw:"linear-gradient(135deg,#7c2d12,#fde047)",an:"glow",anim:(s,i,T)=>[.11+.05*Math.sin(T+s),.95,.42+.3*Math.max(0,Math.sin(T*2.5-s*1.4))]},
   {id:"holo",n:"Hologramme",r:"l",body:0x0a1018,sw:"linear-gradient(135deg,#67e8f9,#c4b5fd,#fbcfe8)",an:"hue",anim:(s,i,T)=>[T*.15+s*.1,.7,.68]}
 );
-const RAR={c:{n:"Commun",col:"#94a3b8",w:60,v:1},r:{n:"Rare",col:"#38bdf8",w:28,v:3},e:{n:"Épique",col:"#a855f7",w:9,v:8},l:{n:"Légendaire",col:"#fbbf24",w:3,v:25}},RK=["c","r","e","l"];
+SK.push( // skins réservés aux n°1 de chaque classement (jamais dans les packs)
+  {id:"cr_chrono",n:"Couronne Chrono",r:"k",crown:"chrono",body:0x1a1305,sw:"linear-gradient(135deg,#f59e0b,#fde047)",an:"glow",anim:(s,i,T)=>[.12+.03*Math.sin(T*1.5+s),.95,.45+.15*Math.sin(T*2.4+i*.2)]},
+  {id:"cr_survie",n:"Roi de la Survie",r:"k",crown:"survie",body:0x04140a,sw:"linear-gradient(135deg,#16a34a,#fde047)",an:"hue",anim:(s,i,T)=>[.3-.17*(.5+.5*Math.sin(T*.9+s*.6)),.9,.46+.1*Math.sin(T*1.8+i*.15)]},
+  {id:"cr_subite",n:"Éclair Royal",r:"k",crown:"subite",body:0x14060a,sw:"linear-gradient(135deg,#7f1d1d,#f43f5e)",an:"glow",anim:(s,i,T)=>[.99+.02*Math.sin(T*6+i),1,.34+.22*Math.max(0,Math.sin(T*4+i*3.1))]},
+  {id:"cr_daily",n:"Couronne du Jour",r:"k",crown:"daily",body:0x061420,sw:"linear-gradient(135deg,#fde047,#22d3ee)",an:"hue",anim:(s,i,T)=>[.14+.38*(.5+.5*Math.sin(T*.8+s*.7)),.9,.52+.08*Math.sin(T*2+i*.3)]}
+);
+const RAR={k:{n:"Couronne",col:"#fde047",w:0,v:0},c:{n:"Commun",col:"#94a3b8",w:60,v:1},r:{n:"Rare",col:"#38bdf8",w:28,v:3},e:{n:"Épique",col:"#a855f7",w:9,v:8},l:{n:"Légendaire",col:"#fbbf24",w:3,v:25}},RK=["c","r","e","l","k"];
 {const m={neon:"c",rose:"c",violet:"c",lime:"c",menthe:"c",or:"r",lave:"r",glace:"r",chrome:"r",aurore:"e",pulsar:"e",arc:"e",braise:"e",galaxie:"l",prisme:"l"};SK.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
 {const m={grid:"c",space:"r",rain:"c",aurora:"e",waves:"c",bubbles:"c",snow:"c",embers:"r",synth:"e"};BGS.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
-const ITEMS=[...SK.map(k=>({t:"c",id:k.id,r:k.r})),...BGS.map(k=>({t:"b",id:k.id,r:k.r}))];
+const ITEMS=[...SK.filter(k=>!k.crown).map(k=>({t:"c",id:k.id,r:k.r})),...BGS.map(k=>({t:"b",id:k.id,r:k.r}))];
 const PK_MS=600000,PK_MAX=10,AVS=["🧊","⚡","🔥","🌙","👾","🦊","🐉","🎯","💎","🚀","🌸","🧠"];
 const info=(t,id)=>(t==="c"?SK:BGS).find(x=>x.id===id);
 const pk=n=>n+" pack"+(n>1?"s":"");
@@ -811,6 +808,20 @@ save.xp=Math.max(0,+save.xp||0);
 save.gift=Object.assign({last:"",streak:0,best:0},save.gift&&typeof save.gift==="object"?save.gift:{});
 if(!save.ach||typeof save.ach!=="object")save.ach={};
 if(!save.ranks||typeof save.ranks!=="object")save.ranks={};
+if(!save.crowns||typeof save.crowns!=="object")save.crowns={};
+const goldOn=()=>Object.values(save.crowns).some(Boolean); // pseudo en or tant qu’on est n°1 d’un classement
+const crownSkin=m=>SK.find(k=>k.crown===m);
+function crownCheck(m,rows){ // n°1 d’un classement : pseudo en or + skin Couronne de ce mode (gardé pour toujours)
+  const top=rows&&rows[0],held=!!top&&top.pid===save.pid&&top.score>0,was=!!save.crowns[m];
+  save.crowns[m]=held;
+  const k=crownSkin(m);let nw=false;
+  if(held&&k&&!save.owned.includes(k.id)){save.owned.push(k.id);nw=true;toast("👑 N°1 "+MODES[m].n+" ! Skin « "+k.n+" » débloqué");sfx.rec()}
+  if(held!==was||nw){persist();hud();if(curPage==="prof")renderProfile();if($("shop").classList.contains("open"))renderShop()}
+}
+async function refreshCrowns(){
+  if(!ONLINE)return;
+  for(const m of rankedModes()){try{crownCheck(m,await fetchBoard(m))}catch(e){}}
+}
 save.stats=Object.assign({games:0,moves:0,bestStreak:0,bestScore:0,maxLv:0,bonusCoins:0,daily:0,missions:0,perfect:0,beaten:0,packs:0,legend:0,sales:0},save.stats&&typeof save.stats==="object"?save.stats:{});
 if(!SK.some(k=>k.id===save.skin&&save.owned.includes(k.id)))save.skin="neon";
 if(!Array.isArray(save.bgOwned))save.bgOwned=["grid"];
@@ -1028,7 +1039,7 @@ function checkAch(){
 function kvRow(l,v){const d=document.createElement("div");d.className="lr";d.style.gridTemplateColumns="1fr auto";const a=document.createElement("span"),b=document.createElement("span");a.className="nm";a.textContent=l;b.className="sc";b.textContent=v;d.append(a,b);return d}
 function renderProfile(){
   const li=lvlInfo(save.xp),S=save.stats,done=ACH.filter(a=>save.ach[a.id]).length;
-  $("pAv").textContent=AVS[save.av];$("mName").textContent=save.name||"Invité";
+  $("pAv").textContent=AVS[save.av];$("mName").textContent=save.name||"Invité";$("mName").classList.toggle("gold",goldOn());
   $("pTitle").textContent="Niveau "+li.l+" · "+titleOf(li.l);
   $("pFill").style.width=Math.round(li.rem/li.need*100)+"%";
   $("pXp").textContent=`${li.rem} / ${li.need} XP · ${save.xp} XP au total`;
@@ -1167,14 +1178,13 @@ function applySkin(id){
   if(k.c!==undefined){stM.color.set(k.c);stM.emissive.set(k.e)}
   AM=[];AN=k.anim||null;
   cubies.forEach(c=>c.children.forEach(s=>{
-    if(s.material!==stM&&!FCM.includes(s.material))s.material.dispose();
+    if(s.material!==stM)s.material.dispose();
     if(k.rainbow||k.anim){
       const h=(n*37%360)/360,m=new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(h,.75,.55),emissive:new THREE.Color().setHSL(h,.8,.15)});
       s.material=m;AM.push({m,s,i:n});
     }else s.material=stM;
     n++;
   }));
-  if(fcOn)colorize();
 }
 
 /* ============ Animations spéciales : niveau, record, série ============ */
@@ -1201,8 +1211,7 @@ function confetti(n){
   fxDirty=true;
 }
 function boom(a){ // l’instant « bang » de chaque animation
-  if(a.type==="grow"&&builtN!==N){buildCube();if(fcOn)scrambleCube()} // changement de grille, caché par l’animation
-  if(a.type==="level"&&fcOn){if(!a.sv){a.sv=true;a.mn=0;solveCube()}while(a.mn<MIXN){mixMove();a.mn++}} // (mouvement réduit : mélange direct)
+  if(a.type==="grow"&&builtN!==N)buildCube(); // changement de grille, caché par l’animation
   if(a.type==="level"||a.type==="grow"){sfx.up();sfx.boom()}
   else if(a.type==="record")sfx.rec();
   else if(a.type==="streak"){sfx.up();sfx.pop()}
@@ -1219,8 +1228,7 @@ function boom(a){ // l’instant « bang » de chaque animation
 function play(type,o){
   const D={level:1650,grow:1800,record:1100,streak:800,intro:760},B={level:.97,grow:.97,record:.8,streak:.8,intro:.7};
   const now=performance.now();
-  if(anim&&anim.type==="grow"&&!anim.fired&&builtN!==N){buildCube();if(fcOn)scrambleCube()}
-  if(anim&&anim.type==="level"&&fcOn&&anim.sv)while(anim.mn<MIXN){mixMove();anim.mn++} // animation interrompue : le remélange est terminé
+  if(anim&&anim.type==="grow"&&!anim.fired&&builtN!==N)buildCube();
   anim=Object.assign({type,t0:now,dur:D[type],fired:false},o||{});
   if(RM){boom(anim);anim=null;return true}
   animBlock=now+D[type]*B[type];
@@ -1232,11 +1240,6 @@ function animFrame(now){ // renvoie {s,yaw,rx} ou null
   const p=(now-a.t0)/a.dur;
   if(p>=1){if(!a.fired)boom(a);anim=null;return null}
   let s=1,yaw=0,rx=0;
-  if(a.type==="level"&&fcOn){ // cube terminé dès le début, puis il se remélange pendant qu’il tourne
-    if(!a.sv){a.sv=true;a.mn=0;solveCube()}
-    const want=Math.round(Math.max(0,Math.min(1,(p-.14)/.36))*MIXN);
-    while(a.mn<want){mixMove();a.mn++}
-  }
   if(a.type==="level"||a.type==="grow"){ // rapetisse + tourne, puis explose et revient d’un coup
     const k=.56;
     if(p<k){const q=p/k;s=1-.68*easeIO3(q);yaw=TAU*2*Math.pow(q,4);rx=.55*Math.sin(q*Math.PI)}
@@ -1313,7 +1316,7 @@ function hud(){
   $("modes").classList.toggle("lock",playing);document.body.classList.toggle("playing",playing);
   const cb=$("combo");cb.textContent=(streak>=10?"":"")+"×"+multOf(streak).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
   $("go").classList.toggle("idle",!playing);
-  $("whoName").textContent=save.name||"Invité";
+  $("whoName").textContent=save.name||"Invité";$("whoName").classList.toggle("gold",goldOn());
 }
 
 let fxT=0;
@@ -1449,7 +1452,6 @@ function start(){
   runDay=dayKey();lastTick=performance.now();noteBuf=[];ensureMissions();
   $("go").textContent="Terminer";anim=null;animBlock=0;recFired=false;runBest=getBest(mode);
   if(N!==3||builtN!==3){setSize(3);buildCube()}
-  colorize();scrambleCube();
   newTarget(false);play("intro");$("msg").textContent="C’est parti ! Tourne la rangée de la pièce marquée.";hud();
   clearInterval(timer);timer=setInterval(tick,100);
 }
@@ -1461,7 +1463,7 @@ function stop(){
   const prev=getBest(mode),rec=score>prev&&score>0;
   if(rec){if(M.daily)save.dailyBest={day:runDay,score};else save.bests[mode]=score}
   persist();best=getBest(mode);
-  anim=null;animBlock=0;fcOn=false;solveCube();if(builtN!==N)buildCube();else applySkin(save.skin);
+  anim=null;animBlock=0;if(builtN!==N)buildCube();
   if(rec&&!MODES[mode].zen){play("record",{color:"#fbbf24",title:"Record battu !",sub:score+" points"})}else sfx.end();
   const pr=endRun(M);
   lastRun={mode,score,streak:maxStreak,moves:nMoves,coins:runCoins,rec,day:runDay,timeUp:!!timeUp,xp:pr.xp,notes:pr.notes};
@@ -1511,12 +1513,12 @@ function renderShop(){
   const T=$("shopTabs");T.textContent="";
   [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;renderShop()};T.appendChild(b)});
   const arr=shopTab==="c"?SK:BGS,own=ownArr(shopTab),eqId=eqOf(shopTab);
-  $("shopNote").textContent=`Collection : ${new Set(own).size} / ${arr.length} · les skins se trouvent dans les packs`;
+  $("shopNote").textContent=`Collection : ${new Set(own).size} / ${arr.length} · les skins se trouvent dans les packs · les skins Couronne se gagnent en finissant n°1 d’un classement`;
   const list=$("skins");list.innerHTML="";
   [...arr].sort((a,b)=>RK.indexOf(a.r)-RK.indexOf(b.r)).forEach(k=>{
     const n=cnt(shopTab,k.id),eq=eqId===k.id,R=RAR[k.r],d=document.createElement("div");
     d.className="sk"+(eq?" eq":"")+(n?"":" lock");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
-    d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b><small>${R.n}${k.anim?" · Animé":""}</small><span>${n?(eq?"Équipé":"Possédé")+(n>1?" ×"+n:""):"🔒 Dans les packs"}</span>`;
+    d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b><small>${R.n}${k.anim?" · Animé":""}</small><span>${n?(eq?"Équipé":"Possédé")+(n>1?" ×"+n:""):(k.crown?"🔒 N°1 "+MODES[k.crown].n:"🔒 Dans les packs")}</span>`;
     if(n){const b=document.createElement("button");b.textContent=eq?"✓":"Équiper";b.disabled=eq;
       b.onclick=()=>{if(shopTab==="c"){save.skin=k.id;applySkin(k.id)}else{save.bg=k.id;applyBg(k.id)}persist();renderShop()};d.appendChild(b)}
     list.appendChild(d);
@@ -1582,7 +1584,7 @@ function renderMarket(){
 }
 function mkSellUI(L,F,N){
   const it=[];
-  [["c",SK],["b",BGS]].forEach(([t,arr])=>arr.forEach(k=>{const n=cnt(t,k.id)-keep(t,k.id);if(n>0)it.push({t,k,n})}));
+  [["c",SK],["b",BGS]].forEach(([t,arr])=>arr.forEach(k=>{const n=cnt(t,k.id)-keep(t,k.id);if(n>0&&!k.crown)it.push({t,k,n})}));
   it.sort((a,b)=>RK.indexOf(b.k.r)-RK.indexOf(a.k.r));
   if(!it.length){N.textContent="Rien à vendre pour l’instant : ouvre des packs pour avoir des doubles. Ton skin équipé et les skins de base restent toujours avec toi.";return}
   N.textContent="Vente rapide : des éclats tout de suite. Marché : tu fixes ton prix, un autre joueur l’achète.";
@@ -1732,6 +1734,7 @@ async function sendRun(run){
   try{
     await postScore(run);
     const rows=await fetchBoard(run.mode);
+    crownCheck(run.mode,rows);
     const i=rows.findIndex(r=>r.pid===save.pid);
     el.textContent=i>=0?`Tu es n°${i+1} du classement ${MODES[run.mode].n}${run.mode==="daily"?" du jour":""} !`:"Score envoyé. Tu n’es pas (encore) dans le top 50.";
     afterRank(run,rows,i);
@@ -1756,8 +1759,8 @@ function renderRows(rows,local){
   if(!rows.length){const d=document.createElement("div");d.className="note";d.textContent="Aucun score pour l’instant. Sois le premier !";list.appendChild(d);return}
   rows.forEach((r,i)=>{
     const d=document.createElement("div");d.className="lr"+(r.pid===save.pid?" me":"");
-    const rk=document.createElement("span");rk.className="rk";rk.textContent=["","",""][i]||String(i+1);
-    const nm=document.createElement("span");nm.className="nm";nm.textContent=r.name;
+    const rk=document.createElement("span");rk.className="rk";rk.textContent=(i===0&&!local)?"👑":(["","",""][i]||String(i+1));
+    const nm=document.createElement("span");nm.className="nm"+((i===0&&!local)?" gold":"");nm.textContent=r.name;
     const sc=document.createElement("span");sc.className="sc";sc.textContent=r.score;
     if(r.streak){const sm=document.createElement("small");sm.textContent="série "+r.streak;sc.appendChild(sm)}
     const fv=document.createElement("button");fv.className="fv";
@@ -1781,7 +1784,7 @@ async function loadBoard(){
   try{
     const rows=await fetchBoard(m);if(seq!==boardSeq)return;
     note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":"Top 50 · un score par joueur";
-    renderRows(rows,false);showRival(rivalText(rows));
+    renderRows(rows,false);showRival(rivalText(rows));crownCheck(m,rows);
   }catch(e){
     if(seq!==boardSeq)return;
     note.textContent="Impossible de charger le classement : "+e.message;
@@ -2009,11 +2012,20 @@ cv.addEventListener("pointermove",e=>{
   st.ang=Math.max(-HALF,Math.min(HALF,comp/PX*HALF));
   st.piv.rotation[st.ax]=st.ang;tilt["t"+st.ax]=st.ang*.06;
 });
+function tapCell(obj){ // toucher (sans glisser) la case de la flèche à jouer = bonus de points, une fois par cible
+  if(!playing||!tg||busy)return;
+  const s=tg.steps[tg.i];if(!s||s.coin||s.tapped)return;
+  if(Math.round(obj.position.x+OFF)!==s.cx||Math.round(obj.position.y+OFF)!==s.cy||Math.round(obj.position.z+OFF)!==N-1)return;
+  s.tapped=true;
+  const L=LV[cur],tm=L.tm||1,b=Math.round(TAPB*tm*(1+.25*(N-3)));
+  score+=b;punch=Math.max(punch,.5);burst(L.c,14);sfx.coin();fx(true,"+"+b);
+  $("msg").textContent="Case touchée ! +"+b+" points (×"+String(tm).replace(".",",")+")";hud();
+}
 function release(){
   cv.style.cursor="grab";
   if(!st)return;
   const s=st;st=null;
-  if(!s.ax)return;
+  if(!s.ax){tapCell(s.obj);return}
   busy=true;
   const k=Math.abs(s.ang)/HALF<.35?0:Math.sign(s.ang),target=k*HALF,from=s.ang,t0=performance.now();
   tilt["t"+s.ax]=k*HALF*.06;
@@ -2051,6 +2063,7 @@ setInterval(()=>{ // compte à rebours et changement de jour (minuit UTC)
   }
 },1000);
 if(giftInfo().avail)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
+setTimeout(refreshCrowns,1500);setInterval(refreshCrowns,300000);
 requestAnimationFrame(loop);
 </script>
 </body>

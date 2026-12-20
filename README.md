@@ -11,6 +11,8 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - Fond animé derrière le cube qui s'accélère avec ta série, secousses, étincelles et lueur qui change à chaque niveau
 - 5 modes : Chrono, Survie, Mort subite, Zen et **Défi du jour** (mêmes cibles pour tous les joueurs)
 - **Classement en ligne** par mode, avec pseudo (optionnel, voir plus bas)
+- **Bonus de case** : toucher (sans glisser) la case de la flèche à jouer rapporte des points, une fois par cible, avec un multiplicateur qui monte avec la difficulté (×1, ×1,5, ×2, ×3, ×4 du niveau 1 au niveau 5)
+- **Récompenses des n°1** : le premier de chaque classement (Chrono, Survie, Mort subite, Défi du jour) a son **pseudo en or** tant qu’il tient la place, et gagne pour toujours un **skin Couronne** propre à ce mode (jamais dans les packs)
 - Points, bonus de rapidité, multiplicateur de série ; en Chrono, une erreur coûte 2 s et les niveaux 4 et 5 rendent du temps
 - **Packs et collection** : plus de pièces ni d’achat. Tu reçois **1 pack toutes les 10 minutes** (même hors ligne, 10 en stock maximum) ; chaque pack contient 3 skins (cubes ou fonds, le dernier au moins Rare). 4 raretés (Commun, Rare, Épique, Légendaire), **26 skins de cube** dont 14 animés et **19 fonds d’écran** animés. La **Boutique** a 2 onglets (Cubes, Fonds) pour équiper tes skins ; les skins verrouillés se trouvent dans les packs
 - Écran de résultat avec partage du score
@@ -19,7 +21,6 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - **Amis** : ajoute un joueur par son pseudo ou avec l'étoile ☆ du classement, et vois ses meilleurs scores (classement en ligne requis)
 - **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, packs, skins et progression sur un autre appareil (pas de mot de passe ni d’e-mail : il n’y a pas de serveur de comptes)
 - Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus ; il revient en 3×3 dès que la série est perdue
-- **Faces colorées en partie** : le cube démarre mélangé ; à chaque passage de niveau il apparaît terminé (faces pleines) puis se remélange pendant qu’il tourne
 - Animations de passage de niveau, de record et de série
 - Records et boutique sauvegardés dans le navigateur (`localStorage`)
 
