@@ -17,6 +17,16 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
 - Records et boutique sauvegardés dans le navigateur (`localStorage`)
 
+## Revenir chaque jour : cadeau, missions, niveau, succès
+
+- **🎁 Cadeau quotidien** : une récompense par jour, qui grossit avec les jours consécutifs (10, 15, 20, 30, 40, 50 puis 100 pièces le 7e jour ; ensuite +10 pièces par semaine complète, jusqu’à +50). Un jour manqué remet la série à 1. Le cadeau s’ouvre tout seul à l’arrivée quand il est disponible.
+- **🎯 Missions du jour** : 3 missions tirées chaque jour (les mêmes pour tous les joueurs), avec pièces et XP à la clé, plus un bonus de 30 pièces si les 3 sont terminées. Le mode Zen ne compte pas.
+- **Niveau de joueur** : chaque partie rapporte de l’XP (10 + score ÷ 10), de même que les missions, le cadeau et les succès. Chaque niveau gagné donne des pièces et un titre (Novice, Apprenti, Rapide, Expert, Maître, Virtuose, Légende).
+- **🏅 20 succès** avec récompense en pièces (parties jouées, séries, scores, niveaux du cube, jours d’affilée, missions, skins, places gagnées au classement).
+- **⚔️ Rivalité au classement** : un message indique combien de points il manque pour dépasser le joueur juste devant, prévient quand un joueur te talonne, et félicite quand tu gagnes des places après une partie.
+
+Tout se renouvelle à minuit UTC et se sauvegarde dans le navigateur (`localStorage`), comme le reste. Le message de rivalité demande le classement en ligne (voir plus bas).
+
 ## Publier avec GitHub Pages
 
 1. Décompresse le zip, puis crée un dépôt public sur GitHub.

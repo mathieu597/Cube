@@ -105,6 +105,56 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 #nameIn{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:1rem;user-select:text;-webkit-user-select:text}
 #nameErr{color:#ef4444;font-size:.8rem;min-height:1.2em;margin:6px 0}
 noscript{display:block;margin:20px;text-align:center}
+
+/* --- fidélité : niveau, cadeau, missions, succès, rivalité --- */
+.ret{width:var(--w);display:flex;gap:8px;margin-bottom:8px}
+.lvb{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;row-gap:5px;align-items:center;padding:7px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
+.lvb b{font-size:.85rem}
+.lvb span{font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvb small{font-size:.66rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.xpb{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .4s}
+.fire{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;font-weight:800;font-size:1rem;cursor:pointer;white-space:nowrap}
+.pill.sm{padding:9px 14px;font-size:.85rem;position:relative}
+.dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ef4444;border:2px solid var(--bg)}
+#giftbtn.glow{animation:pulse 2.2s ease-in-out infinite;border-color:var(--ac2)}
+#toasts{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:40;pointer-events:none;width:min(92vw,380px)}
+.toast{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border-radius:14px;padding:9px 14px;font-weight:700;font-size:.85rem;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:toast 3.2s ease forwards}
+@keyframes toast{0%{opacity:0;transform:translateY(-12px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+#giftDays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
+.gd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center}
+.gd small{font-size:.6rem;color:var(--muted);font-weight:700}
+.gd b{font-size:.95rem}
+.gd i{font-style:normal;font-size:.8rem}
+.gd.big b{color:#f59e0b}
+.gd.done{opacity:.55}
+.gd.today{border-color:var(--ac2);box-shadow:0 0 0 2px var(--ac2),0 0 18px var(--glow);transform:scale(1.06)}
+.mi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.mi.done{border-color:#22c55e}
+.mt{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
+.mt span{font-size:.72rem;color:var(--muted);white-space:nowrap}
+.mbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.mi.done .mbar i{background:#22c55e}
+.mi small{font-size:.7rem;color:var(--muted)}
+.plv{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.plv .big{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));flex:none}
+.plv .inf{flex:1;min-width:0}
+.plv .inf b{display:block}
+.plv .inf small{color:var(--muted);font-size:.72rem}
+#achList{display:flex;flex-direction:column;gap:6px}
+.ac{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ac.on{border-color:var(--ac2)}
+.ac>i{font-style:normal;font-size:1.4rem;width:34px;text-align:center}
+.ac:not(.on)>i{filter:grayscale(1);opacity:.6}
+.ac b{display:block;font-size:.85rem}
+.ac span{display:block;font-size:.72rem;color:var(--muted)}
+.ac small{font-size:.68rem;color:var(--muted)}
+.ac em{font-style:normal;font-size:.68rem;font-weight:800;color:#22c55e}
+.rival{margin:8px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(124,58,237,.18),rgba(6,182,212,.18));border:1px solid var(--ac);font-size:.85rem;font-weight:700;text-align:center;line-height:1.4}
+.rival[hidden]{display:none}
+.xpline{font-weight:800;color:var(--ac2);margin:4px 0;min-height:1.2em}
+#rNotes{font-size:.8rem;display:flex;flex-direction:column;gap:3px;margin:6px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,6 +166,14 @@ noscript{display:block;margin:20px;text-align:center}
   <button id="who" aria-label="Changer de pseudo">👤 <span id="whoName">Invité</span></button>
 </div>
 <p class="sub">Fais glisser la rangée désignée par le repère ou la flèche.</p>
+
+<div class="ret">
+  <button id="lvBtn" class="lvb" aria-label="Voir mon profil et mes succès">
+    <b id="lvNum">Niv. 1</b><span id="lvTitle">Novice</span><small id="xpTxt">0 / 100 XP</small>
+    <div class="xpb"><i id="xpFill"></i></div>
+  </button>
+  <button id="fireBtn" class="fire" aria-label="Cadeau du jour et série de jours">🔥 <b id="fireN">0</b></button>
+</div>
 
 <div class="stats">
   <div class="stat"><b id="score">0</b><span>Score</span></div>
@@ -144,10 +202,15 @@ noscript{display:block;margin:20px;text-align:center}
   <button id="shopbtn" class="pill">Boutique</button>
   <button id="snd" class="pill" aria-label="Activer ou couper le son">🔊</button>
 </div>
+<div class="row" style="margin-top:10px">
+  <button id="giftbtn" class="pill sm">🎁 Cadeau<span class="dot" id="giftDot" hidden></span></button>
+  <button id="misbtn" class="pill sm">🎯 Missions <b id="misCount">0/3</b></button>
+  <button id="achbtn" class="pill sm">🏅 Succès</button>
+</div>
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 5) : une flèche, il faut respecter son sens. Niveau 3 (série de 10) : deux flèches à enchaîner. Niveau 4 (série de 15) : trois flèches. Niveau 5 « Piège » (série de 20) : une <b>flèche rouge</b> se joue dans le sens <b>inverse</b>. Niveau 6 « Mémoire » (série de 30) : les repères disparaissent après 1,5 s, retiens la séquence ! Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 à 6 en rendent 1 ou 2. Parfois une pièce dorée apparaît : tourne sa rangée pour gagner 5 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 5) : une flèche, il faut respecter son sens. Niveau 3 (série de 10) : deux flèches à enchaîner. Niveau 4 (série de 15) : trois flèches. Niveau 5 « Piège » (série de 20) : une <b>flèche rouge</b> se joue dans le sens <b>inverse</b>. Niveau 6 « Mémoire » (série de 30) : les repères disparaissent après 1,5 s, retiens la séquence ! Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 à 6 en rendent 1 ou 2. Parfois une pièce dorée apparaît : tourne sa rangée pour gagner 5 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le 🎁 cadeau grossit avec les jours d’affilée, 3 missions te rapportent pièces et XP, et ton niveau de joueur monte avec l’XP. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
 <!-- Boutique -->
@@ -161,9 +224,37 @@ noscript{display:block;margin:20px;text-align:center}
   <div class="sh"><h2>🏆 Classement</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
   <div class="tabs" id="btabs"></div>
   <div class="note" id="bnote"></div>
+  <div class="rival" id="brival" hidden></div>
   <div id="blist"></div>
   <div class="btns"><button class="ghost" id="bref">Actualiser</button><button class="ghost" id="bname">Mon pseudo</button></div>
 </div></div>
+
+<!-- Cadeau du jour -->
+<div class="ov" id="gift" role="dialog" aria-modal="true" aria-label="Cadeau du jour"><div class="panel">
+  <div class="sh"><h2>🎁 Cadeau du jour</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="note" id="giftMsg"></div>
+  <div id="giftDays"></div>
+  <div class="btns"><button class="main" id="giftGo">Récupérer</button></div>
+  <div class="note" id="giftCdLine">Prochain cadeau dans <b id="giftCd"></b></div>
+</div></div>
+
+<!-- Missions -->
+<div class="ov" id="mis" role="dialog" aria-modal="true" aria-label="Missions du jour"><div class="panel">
+  <div class="sh"><h2>🎯 Missions du jour</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div id="misList"></div>
+  <div class="note" id="misBonus"></div>
+  <div class="note">Nouvelles missions dans <b id="misCd"></b></div>
+</div></div>
+
+<!-- Profil et succès -->
+<div class="ov" id="prof" role="dialog" aria-modal="true" aria-label="Profil et succès"><div class="panel">
+  <div class="sh"><h2>🏅 Profil</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="plv"><div class="big" id="pLvl">1</div><div class="inf"><b id="pTitle">Novice</b><div class="xpb"><i id="pFill"></i></div><small id="pXp"></small></div></div>
+  <div class="note" id="pCount"></div>
+  <div id="achList"></div>
+</div></div>
+
+<div id="toasts" aria-live="polite"></div>
 
 <!-- Résultat -->
 <div class="ov" id="result" role="dialog" aria-modal="true" aria-label="Résultat de la partie"><div class="panel">
@@ -176,6 +267,10 @@ noscript{display:block;margin:20px;text-align:center}
     <div><b id="rCoins">0</b><span>Pièces</span></div>
   </div>
   <div class="note" id="rRank"></div>
+  <div class="rival" id="rRival" hidden></div>
+  <div class="xpline" id="rXp"></div>
+  <div id="rNotes"></div>
+  <div class="note" id="rNext"></div>
   <div class="btns">
     <button class="main" id="rAgain">Rejouer</button>
     <button class="ghost" id="rBoard">🏆 Classement</button>
@@ -325,12 +420,17 @@ const SK=[
 
 /* ============ Sauvegarde ============ */
 const newId=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "p"+Math.random().toString(36).slice(2)+Date.now().toString(36)};
-let save={coins:0,owned:["neon"],skin:"neon",bests:{},sound:true,name:"",pid:"",local:{},dailyBest:null};
+let save={coins:0,owned:["neon"],skin:"neon",bests:{},sound:true,name:"",pid:"",local:{},dailyBest:null,xp:0,gift:null,mis:null,ach:{},stats:null,ranks:{}};
 try{const s=JSON.parse(localStorage.getItem("cubefleche-save")||"null");if(s&&Array.isArray(s.owned))save=Object.assign(save,s)}catch(e){}
 if(!save.bests||typeof save.bests!=="object")save.bests={};
 if(!save.local||typeof save.local!=="object")save.local={};
 if(save.bests.chrono===undefined){try{save.bests.chrono=+localStorage.getItem("cubefleche-best")||0}catch(e){save.bests.chrono=0}}
 if(!save.pid||String(save.pid).length<8)save.pid=newId();
+save.xp=Math.max(0,+save.xp||0);
+save.gift=Object.assign({last:"",streak:0,best:0},save.gift&&typeof save.gift==="object"?save.gift:{});
+if(!save.ach||typeof save.ach!=="object")save.ach={};
+if(!save.ranks||typeof save.ranks!=="object")save.ranks={};
+save.stats=Object.assign({games:0,moves:0,bestStreak:0,bestScore:0,maxLv:0,bonusCoins:0,daily:0,missions:0,perfect:0,beaten:0},save.stats&&typeof save.stats==="object"?save.stats:{});
 if(!SK.some(k=>k.id===save.skin&&save.owned.includes(k.id)))save.skin="neon";
 const persist=()=>{try{localStorage.setItem("cubefleche-save",JSON.stringify(save))}catch(e){}};
 persist();
@@ -362,6 +462,236 @@ const showSound=()=>{$("snd").textContent=save.sound?"🔊":"🔇"};
 function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const dayKey=()=>new Date().toISOString().slice(0,10);
+
+/* ============ Fidélité : cadeau quotidien, missions, niveau, succès ============ */
+let noteBuf=null;
+function toast(t){
+  const c=$("toasts"),d=document.createElement("div");d.className="toast";d.textContent=t;c.appendChild(d);
+  while(c.children.length>3)c.firstChild.remove();
+  setTimeout(()=>d.remove(),3300);
+}
+function note(t){toast(t);if(noteBuf)noteBuf.push(t)}
+const dayNum=k=>{const p=k.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5};
+const untilReset=()=>{const n=new Date();return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n.getTime()};
+const fmtCd=ms=>{const s=Math.max(0,Math.floor(ms/1000)),p=n=>String(n).padStart(2,"0");return p(Math.floor(s/3600))+":"+p(Math.floor(s/60)%60)+":"+p(s%60)};
+const pts=n=>n+" point"+(n>1?"s":"");
+
+/* --- niveau de joueur (XP) --- */
+const TITLES=[[1,"Novice"],[3,"Apprenti"],[5,"Rapide"],[8,"Expert"],[12,"Maître"],[16,"Virtuose"],[20,"Légende"]];
+const titleOf=l=>TITLES.filter(t=>t[0]<=l).pop()[1];
+function lvlInfo(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+50*(l-1)}return{l,rem:xp,need}}
+function addXp(n){
+  const b=lvlInfo(save.xp).l;save.xp+=n;const a=lvlInfo(save.xp).l;
+  for(let l=b+1;l<=a;l++){const c=20+5*l;save.coins+=c;note(`⬆️ Niveau ${l} · ${titleOf(l)} ! +${c} pièces`);sfx.up()}
+}
+
+/* --- cadeau quotidien --- */
+const GIFT=[10,15,20,30,40,50,100];
+const giftReward=n=>GIFT[(n-1)%7]+10*Math.min(Math.floor((n-1)/7),5);
+function giftInfo(){
+  const g=save.gift,t=dayKey();
+  if(!g.last)return{avail:true,next:1,streak:0,broken:false};
+  const gap=dayNum(t)-dayNum(g.last);
+  if(gap<=0)return{avail:false,next:g.streak+1,streak:g.streak,broken:false};
+  if(gap===1)return{avail:true,next:g.streak+1,streak:g.streak,broken:false};
+  return{avail:true,next:1,streak:0,broken:g.streak>0,lost:g.streak};
+}
+function giftHint(){
+  const g=giftInfo();
+  return g.avail?"🎁 Ton cadeau du jour t’attend !":`🎁 Reviens demain : +${giftReward(g.streak+1)} pièces (jour ${g.streak+1} d’affilée)`;
+}
+function claimGift(){
+  const g=giftInfo();if(!g.avail)return;
+  const coins=giftReward(g.next);
+  save.gift.last=dayKey();save.gift.streak=g.next;save.gift.best=Math.max(save.gift.best,g.next);
+  save.coins+=coins;addXp(20+5*Math.min(g.next,10));persist();
+  sfx.coin();toast(`🎁 +${coins} pièces · jour ${g.next} d’affilée`);
+  checkAch();updRet();hud();renderGift();
+}
+function renderGift(){
+  const g=giftInfo(),shown=g.avail?g.next:g.streak,pos=(shown-1)%7,wk=Math.floor((shown-1)/7);
+  const box=$("giftDays");box.textContent="";
+  for(let k=0;k<7;k++){
+    const n=wk*7+k+1,d=document.createElement("div"),done=k<pos||(k===pos&&!g.avail),today=k===pos&&g.avail;
+    d.className="gd"+(done?" done":"")+(today?" today":"")+(k===6?" big":"");
+    d.innerHTML=`<small>J${n}</small><b>${giftReward(n)}</b><i>${done?"✓":k===6?"🎁":"🪙"}</i>`;
+    box.appendChild(d);
+  }
+  let m;
+  if(g.avail)m=g.broken?`Tu as manqué un jour : ta série de ${g.lost} jours repart à 1.`:g.next===1?"Commence ta série : reviens chaque jour, le cadeau grossit !":`Série en cours : ${g.streak} jour${g.streak>1?"s":""}. Récupère ton cadeau pour passer à ${g.next} !`;
+  else m=`Cadeau récupéré ! Série : ${g.streak} jour${g.streak>1?"s":""}. Demain : +${giftReward(g.streak+1)} pièces.`;
+  $("giftMsg").textContent=m;
+  $("giftGo").textContent=g.avail?`Récupérer +${giftReward(g.next)} pièces`:"Reviens demain";
+  $("giftGo").disabled=!g.avail;
+  $("giftCdLine").hidden=g.avail;
+  $("giftCd").textContent=fmtCd(untilReset());
+}
+
+/* --- missions du jour (mêmes pour tous les joueurs, tirées avec la date UTC) --- */
+const MT=[
+  {k:"moves",tiers:[15,25,40],sum:1,txt:t=>`Réussis ${t} cibles`},
+  {k:"streak",tiers:[5,8,12],txt:t=>`Atteins une série de ${t}`},
+  {k:"score",tiers:[300,600,1000],txt:t=>`Marque ${t} points en une partie`},
+  {k:"games",tiers:[2,3,4],sum:1,txt:t=>`Termine ${t} parties`},
+  {k:"daily",tiers:[1],sum:1,txt:()=>"Joue le Défi du jour"},
+  {k:"level",tiers:[2,3,4],txt:t=>`Atteins le niveau ${t}`},
+  {k:"coins",tiers:[1,2,3],sum:1,txt:t=>`Récupère ${t} pièce${t>1?"s":""} bonus`}
+];
+const MBONUS={c:30,x:40};
+function ensureMissions(){
+  const d=dayKey();
+  if(save.mis&&save.mis.day===d&&Array.isArray(save.mis.list))return;
+  const R=mulberry32(hashStr("mis:"+d)),idx=MT.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  const list=idx.slice(0,3).map(i=>{
+    const T=MT[i],n=T.tiers.length,ti=Math.floor(R()*n),w=n>1?ti:1;
+    return{k:T.k,t:T.tiers[ti],p:0,d:false,c:15+10*w,x:25+15*w};
+  });
+  save.mis={day:d,list,bonus:false};persist();
+}
+function mEvt(k,v){ // k : moves, streak, score, games, daily, level, coins
+  ensureMissions();
+  const T=MT.find(x=>x.k===k);if(!T)return;
+  let changed=false;
+  save.mis.list.forEach(m=>{
+    if(m.k!==k||m.d)return;
+    m.p=T.sum?m.p+v:Math.max(m.p,v);
+    if(m.p>=m.t){m.d=true;save.coins+=m.c;save.stats.missions++;addXp(m.x);note(`🎯 Mission accomplie : ${T.txt(m.t)} · +${m.c} pièces`);sfx.coin();changed=true}
+  });
+  if(changed&&!save.mis.bonus&&save.mis.list.every(m=>m.d)){
+    save.mis.bonus=true;save.coins+=MBONUS.c;addXp(MBONUS.x);save.stats.perfect++;
+    note(`🌟 Journée parfaite ! +${MBONUS.c} pièces`);
+  }
+  if(changed){persist();updRet();hud()}
+}
+function renderMis(){
+  ensureMissions();
+  const box=$("misList");box.textContent="";
+  save.mis.list.forEach(m=>{
+    const T=MT.find(x=>x.k===m.k),d=document.createElement("div"),pct=Math.min(100,Math.round(m.p/m.t*100));
+    d.className="mi"+(m.d?" done":"");
+    d.innerHTML=`<div class="mt"><b>${T.txt(m.t)}</b><span>${m.d?"✓ Terminée":"+"+m.c+" 🪙 · +"+m.x+" XP"}</span></div><div class="mbar"><i style="width:${pct}%"></i></div><small>${Math.min(m.p,m.t)} / ${m.t}</small>`;
+    box.appendChild(d);
+  });
+  $("misBonus").textContent=save.mis.bonus?"🌟 Journée parfaite : bonus récupéré !":`Termine les 3 missions : +${MBONUS.c} pièces bonus.`;
+  $("misCd").textContent=fmtCd(untilReset());
+}
+
+/* --- succès --- */
+const X=()=>save.stats;
+const ACH=[
+  {id:"first",i:"🎮",n:"Premiers pas",d:"Termine ta première partie",r:10,v:()=>[X().games,1]},
+  {id:"g10",i:"🔁",n:"Habitué",d:"Joue 10 parties",r:30,v:()=>[X().games,10]},
+  {id:"g50",i:"🏟️",n:"Accro",d:"Joue 50 parties",r:100,v:()=>[X().games,50]},
+  {id:"s10",i:"🔥",n:"En feu",d:"Atteins une série de 10",r:25,v:()=>[X().bestStreak,10]},
+  {id:"s30",i:"⚡",n:"Inarrêtable",d:"Atteins une série de 30",r:100,v:()=>[X().bestStreak,30]},
+  {id:"p1000",i:"💯",n:"Millier",d:"1 000 points en une partie",r:40,v:()=>[X().bestScore,1000]},
+  {id:"p3000",i:"🚀",n:"Stratosphère",d:"3 000 points en une partie",r:120,v:()=>[X().bestScore,3000]},
+  {id:"l4",i:"🧩",n:"Triple menace",d:"Atteins le niveau 4",r:30,v:()=>[X().maxLv,4]},
+  {id:"l6",i:"🧠",n:"Mémoire d’éléphant",d:"Atteins le niveau 6",r:80,v:()=>[X().maxLv,6]},
+  {id:"coin",i:"🪙",n:"Chasseur de pièces",d:"Récupère 25 pièces bonus",r:40,v:()=>[X().bonusCoins,25]},
+  {id:"daily",i:"📅",n:"Défi relevé",d:"Joue le Défi du jour",r:20,v:()=>[X().daily,1]},
+  {id:"gift3",i:"🎁",n:"Fidèle",d:"3 jours de cadeau d’affilée",r:30,v:()=>[save.gift.best,3]},
+  {id:"gift7",i:"🗓️",n:"Semaine parfaite",d:"7 jours de cadeau d’affilée",r:100,v:()=>[save.gift.best,7]},
+  {id:"gift30",i:"👑",n:"Légende fidèle",d:"30 jours de cadeau d’affilée",r:500,v:()=>[save.gift.best,30]},
+  {id:"mis10",i:"🎯",n:"Chasseur de missions",d:"Termine 10 missions",r:50,v:()=>[X().missions,10]},
+  {id:"perfect",i:"✅",n:"Journée parfaite",d:"Termine les 3 missions d’un jour",r:40,v:()=>[X().perfect,1]},
+  {id:"skin5",i:"🎨",n:"Collectionneur",d:"Possède 5 skins",r:50,v:()=>[save.owned.length,5]},
+  {id:"lv10",i:"🏅",n:"Vétéran",d:"Atteins le niveau de joueur 10",r:100,v:()=>[lvlInfo(save.xp).l,10]},
+  {id:"rival",i:"⚔️",n:"Chasseur de rivaux",d:"Dépasse un joueur au classement",r:40,v:()=>[X().beaten,1]},
+  {id:"rival10",i:"🗡️",n:"Briseur de rangs",d:"Gagne 10 places au classement en tout",r:100,v:()=>[X().beaten,10]}
+];
+function checkAch(){
+  let again=true,n=0,any=false;
+  while(again&&n++<5){
+    again=false;
+    ACH.forEach(a=>{
+      if(save.ach[a.id])return;
+      const v=a.v();
+      if(v[0]>=v[1]){save.ach[a.id]=Date.now();save.coins+=a.r;addXp(20);note(`🏅 Succès : ${a.n} · +${a.r} pièces`);sfx.up();again=true;any=true}
+    });
+  }
+  if(any){persist();updRet();hud()}
+}
+function renderProfile(){
+  const li=lvlInfo(save.xp),list=$("achList");
+  $("pLvl").textContent=li.l;$("pTitle").textContent="Niveau "+li.l+" · "+titleOf(li.l);
+  $("pFill").style.width=Math.round(li.rem/li.need*100)+"%";
+  $("pXp").textContent=`${li.rem} / ${li.need} XP · ${save.xp} XP au total`;
+  const done=ACH.filter(a=>save.ach[a.id]).length;
+  $("pCount").textContent=`${done} / ${ACH.length} succès débloqués`;
+  list.textContent="";
+  [...ACH].sort((a,b)=>!!save.ach[b.id]-!!save.ach[a.id]).forEach(a=>{
+    const u=!!save.ach[a.id],v=a.v(),d=document.createElement("div");
+    d.className="ac"+(u?" on":"");
+    d.innerHTML=`<i>${a.i}</i><div><b>${a.n}</b><span>${a.d}</span>${u?"<em>Débloqué</em>":`<small>${Math.min(v[0],v[1])} / ${v[1]} · +${a.r} 🪙</small>`}</div>`;
+    list.appendChild(d);
+  });
+}
+
+/* --- affichage permanent (niveau, série, pastilles) --- */
+function updRet(){
+  ensureMissions();
+  const li=lvlInfo(save.xp),g=giftInfo();
+  $("lvNum").textContent="Niv. "+li.l;$("lvTitle").textContent=titleOf(li.l);
+  $("xpFill").style.width=Math.round(li.rem/li.need*100)+"%";$("xpTxt").textContent=li.rem+" / "+li.need+" XP";
+  $("fireN").textContent=g.streak;
+  $("giftDot").hidden=!g.avail;$("giftbtn").classList.toggle("glow",g.avail);
+  $("misCount").textContent=save.mis.list.filter(m=>m.d).length+"/3";
+}
+
+/* --- fin de partie : stats, missions, XP, succès --- */
+function endRun(M){
+  const notes=noteBuf||[];let xp=0;
+  if(!M.zen&&score>0){
+    const s=save.stats;
+    s.games++;s.moves+=nMoves;s.bestStreak=Math.max(s.bestStreak,maxStreak);s.bestScore=Math.max(s.bestScore,score);s.maxLv=Math.max(s.maxLv,cur+1);
+    if(M.daily)s.daily++;
+    mEvt("games",1);if(M.daily)mEvt("daily",1);mEvt("score",score);
+    xp=10+Math.round(score/10);addXp(xp);
+  }
+  checkAch();persist();updRet();
+  noteBuf=null;
+  return{xp,notes};
+}
+
+/* --- rivalité dans le classement --- */
+function rivalText(rows){
+  if(!save.name)return "⚔️ Choisis un pseudo pour défier les autres joueurs.";
+  if(!rows.length)return "⚔️ Personne n’a encore joué : pose le premier score et deviens le rival à battre !";
+  const me=rows.findIndex(r=>r.pid===save.pid);
+  if(me===0){
+    if(rows.length<2)return "👑 Tu es seul en tête. Invite un ami : sans rival, pas de gloire !";
+    return `👑 Tu es n°1 ! ${rows[1].name} te suit à ${pts(rows[0].score-rows[1].score)}. Ne lâche rien !`;
+  }
+  if(me>0){
+    const up=rows[me-1],dn=rows[me+1];
+    let t=`🔥 Plus que ${pts(up.score-rows[me].score+1)} pour dépasser ${up.name} (n°${me}) !`;
+    if(dn&&rows[me].score-dn.score<=Math.max(50,Math.round(rows[me].score*.1)))t+=` ⚠️ ${dn.name} te talonne.`;
+    return t;
+  }
+  if(rows.length>=50)return `⚔️ Il te faut plus de ${pts(rows[rows.length-1].score)} pour entrer dans le top 50.`;
+  return `⚔️ ${rows[0].name} mène avec ${pts(rows[0].score)}. Joue une partie pour entrer dans la course !`;
+}
+function showRival(t){const e=$("brival");e.textContent=t||"";e.hidden=!t}
+function afterRank(run,rows,i){
+  const key=run.mode==="daily"?"daily:"+run.day:run.mode,el=$("rRival");
+  let t="";
+  if(i>=0){
+    const old=save.ranks[key],now=i+1;
+    if(old&&now<old){
+      save.stats.beaten+=old-now;
+      const v=rows[i+1];
+      t=v?`🚀 Tu dépasses ${v.name} ! n°${old} → n°${now}.`:`🚀 Tu grimpes : n°${old} → n°${now} !`;
+      note(`⚔️ +${old-now} place${old-now>1?"s":""} au classement`);
+    }
+    save.ranks[key]=now;
+    Object.keys(save.ranks).forEach(k=>{if(k.startsWith("daily:")&&k!==key)delete save.ranks[k]});
+    persist();checkAch();
+  }
+  const r=rivalText(rows);
+  el.textContent=(t?t+" ":"")+(r||"");el.hidden=!el.textContent;
+}
 
 /* ============ Marqueurs ============ */
 let mk=[];
@@ -481,7 +811,7 @@ function next(){newTarget(rollCoin())}
 function newTarget(coin){
   clearMk();
   const idx=lvIdx(),L=LV[idx],M=MODES[mode];
-  if(idx>cur){$("msg").textContent="Niveau supérieur : "+L.n+" !";sfx.up();punch=1.6;bgFlash=1}
+  if(idx>cur){if(!M.zen)mEvt("level",idx+1);$("msg").textContent="Niveau supérieur : "+L.n+" !";sfx.up();punch=1.6;bgFlash=1}
   cur=idx;
   const R=M.daily?mulberry32(hashStr(runDay+":t:"+targetNo)):Math.random;
   targetNo++;
@@ -506,19 +836,19 @@ function judge(ax,layer,dir){
   const want=s.inv?-s.dir:s.dir;
   const ok=s.any?((ax==="y"&&layer===s.cy)||(ax==="x"&&layer===s.cx)):(ax===s.ax&&layer===s.layer&&dir===want);
   if(tg.coin){
-    if(ok){const g=M.zen?0:5;save.coins+=g;runCoins+=g;score+=10;persist();burst(COINC.c,18);sfx.coin();fx(true,g?"+"+g+" pièces":"+10");$("msg").textContent=g?"Pièce récupérée ! +5 pièces":"Bien joué !"}
+    if(ok){const g=M.zen?0:5;if(!M.zen){mEvt("coins",1);save.stats.bonusCoins++}save.coins+=g;runCoins+=g;score+=10;persist();burst(COINC.c,18);sfx.coin();fx(true,g?"+"+g+" pièces":"+10");$("msg").textContent=g?"Pièce récupérée ! +5 pièces":"Bien joué !"}
     else $("msg").textContent="La pièce a disparu…";
     next();hud();return;
   }
   if(ok){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
     const pts=Math.round((LV[cur].base+bonus)*multOf(streak)),g=M.zen?0:cur+1;
-    streak++;maxStreak=Math.max(maxStreak,streak);score+=pts;save.coins+=g;runCoins+=g;persist();
+    streak++;maxStreak=Math.max(maxStreak,streak);score+=pts;if(!M.zen)mEvt("streak",streak);save.coins+=g;runCoins+=g;persist();
     burst(LV[cur].c,streak>=10?22:12);punch=Math.max(punch,.6);bgFlash=Math.max(bgFlash,.25);sfx.ok();fx(true,"+"+pts);
     let txt=`Bien joué ! +${pts} points`+(g?` · +${g} pièce${g>1?"s":""}`:"");
     if(++tg.i<tg.steps.length){tg.st0=performance.now();setMarks()}
     else{
-      nMoves++;
+      nMoves++;if(!M.zen)mEvt("moves",1);
       const L=LV[cur];
       if(M.bonus&&L.tb){left=Math.min(75,left+L.tb);txt+=` · +${L.tb} s`}
       next();
@@ -557,7 +887,7 @@ function start(){
   const M=MODES[mode];
   closeAll();
   playing=true;score=0;streak=0;maxStreak=0;cur=0;nMoves=0;targetNo=0;runCoins=0;left=M.time;lives=M.lives;
-  runDay=dayKey();lastTick=performance.now();
+  runDay=dayKey();lastTick=performance.now();noteBuf=[];ensureMissions();
   $("go").textContent="Terminer";
   newTarget(false);$("msg").textContent="C’est parti ! Tourne la rangée de la pièce marquée.";hud();
   clearInterval(timer);timer=setInterval(tick,100);
@@ -571,7 +901,8 @@ function stop(){
   if(rec){if(M.daily)save.dailyBest={day:runDay,score};else save.bests[mode]=score}
   persist();best=getBest(mode);
   sfx.end();
-  lastRun={mode,score,streak:maxStreak,moves:nMoves,coins:runCoins,rec,day:runDay,timeUp:!!timeUp};
+  const pr=endRun(M);
+  lastRun={mode,score,streak:maxStreak,moves:nMoves,coins:runCoins,rec,day:runDay,timeUp:!!timeUp,xp:pr.xp,notes:pr.notes};
   $("msg").textContent=`${timeUp?"Temps écoulé":"Partie terminée"} ! Score : ${score}`;
   hud();
   setTimeout(()=>{if(!playing&&lastRun)showResult(lastRun)},450);
@@ -613,7 +944,7 @@ function renderShop(){
     d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b>${k.anim?"<em>Animé</em>":""}<span>${own?(eq?"Équipé":"Possédé"):k.p+" pièces"}</span>`;
     const b=document.createElement("button");
     b.textContent=eq?"✓":own?"Équiper":"Acheter";b.disabled=eq||(!own&&save.coins<k.p);
-    b.onclick=()=>{if(!own){save.coins-=k.p;save.owned.push(k.id)}save.skin=k.id;persist();applySkin(k.id);hud();renderShop()};
+    b.onclick=()=>{if(!own){save.coins-=k.p;save.owned.push(k.id)}save.skin=k.id;persist();applySkin(k.id);checkAch();hud();renderShop()};
     d.appendChild(b);list.appendChild(d);
   });
 }
@@ -689,6 +1020,7 @@ async function sendRun(run){
     const rows=await fetchBoard(run.mode);
     const i=rows.findIndex(r=>r.pid===save.pid);
     el.textContent=i>=0?`🏆 Tu es n°${i+1} du classement ${MODES[run.mode].n}${run.mode==="daily"?" du jour":""} !`:"Score envoyé. Tu n’es pas (encore) dans le top 50.";
+    afterRank(run,rows,i);
   }catch(e){el.textContent="Impossible d’envoyer le score : "+e.message}
 }
 
@@ -720,7 +1052,7 @@ function renderRows(rows,local){
 let boardSeq=0;
 async function loadBoard(){
   const m=bmode,seq=++boardSeq,note=$("bnote");
-  $("blist").textContent="";
+  $("blist").textContent="";showRival(null);
   if(!ONLINE){
     note.textContent=m==="daily"?"Classement en ligne non configuré : le défi du jour n’a pas de score local.":"Classement en ligne non configuré : voici tes meilleurs scores sur cet appareil.";
     renderRows(localRows(m),true);return;
@@ -729,7 +1061,7 @@ async function loadBoard(){
   try{
     const rows=await fetchBoard(m);if(seq!==boardSeq)return;
     note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":"Top 50 · un score par joueur";
-    renderRows(rows,false);
+    renderRows(rows,false);showRival(rivalText(rows));
   }catch(e){
     if(seq!==boardSeq)return;
     note.textContent="Impossible de charger le classement : "+e.message;
@@ -751,6 +1083,12 @@ function showResult(run){
   $("rRec").textContent=run.rec?"🎉 Nouveau record !":"";
   $("rStreak").textContent=run.streak;$("rMoves").textContent=run.moves;$("rCoins").textContent="+"+run.coins;
   $("rRank").textContent="";$("rName").hidden=true;
+  $("rRival").textContent="";$("rRival").hidden=true;
+  const li=lvlInfo(save.xp);
+  $("rXp").textContent=run.xp?`+${run.xp} XP · Niv. ${li.l} (${li.rem} / ${li.need})`:"";
+  const nb=$("rNotes");nb.textContent="";
+  (run.notes||[]).forEach(t=>{const d=document.createElement("div");d.textContent=t;nb.appendChild(d)});
+  $("rNext").textContent=giftHint();
   openOv("result");
   const M=MODES[run.mode];
   if(!M.rank||run.score<=0)return;
@@ -825,6 +1163,22 @@ applySkin(save.skin);
 showSound();
 best=getBest(mode);
 hud();
+ensureMissions();updRet();
+const openGift=()=>{if(blocked())return;renderGift();openOv("gift")};
+$("giftbtn").onclick=openGift;$("fireBtn").onclick=openGift;$("giftGo").onclick=claimGift;
+$("misbtn").onclick=()=>{if(blocked())return;renderMis();openOv("mis")};
+const openProf=()=>{if(blocked())return;renderProfile();openOv("prof")};
+$("achbtn").onclick=openProf;$("lvBtn").onclick=openProf;
+let rolled=dayKey();
+setInterval(()=>{ // compte à rebours et changement de jour (minuit UTC)
+  const l=fmtCd(untilReset());$("giftCd").textContent=l;$("misCd").textContent=l;
+  if(rolled!==dayKey()){
+    rolled=dayKey();updRet();
+    if($("gift").classList.contains("open"))renderGift();
+    if($("mis").classList.contains("open"))renderMis();
+  }
+},1000);
+if(giftInfo().avail)setTimeout(()=>{if(!playing&&!document.querySelector(".ov.open")){renderGift();openOv("gift")}},700);
 requestAnimationFrame(loop);
 </script>
 </body>
