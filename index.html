@@ -98,6 +98,8 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 .lr .rk{font-weight:800;color:var(--muted);text-align:center}
 .lr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lr .sc{font-weight:900;font-variant-numeric:tabular-nums}
+#bme{position:sticky;bottom:0;margin-top:8px;background:var(--card);grid-template-columns:auto 1fr auto}
+#bme .rk{min-width:2.2rem}
 .lr small{color:var(--muted);font-weight:600;margin-left:6px}
 .gold{background:linear-gradient(90deg,#fde047,#f59e0b,#fff3b0,#f59e0b,#fde047);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:goldsh 3s linear infinite;font-weight:800}
 @keyframes goldsh{to{background-position:200% 0}}
@@ -328,7 +330,7 @@ body.playing .tabbar{opacity:.45}
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; la suivante a un cercle plus petit et transparent, et les autres sont plus petites et plus pâles. Le menu permet de couper les animations du cube (rotations de niveau, balancement, secousses, skins animés) ; seule la rotation d’une rangée reste animée. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3 puis ×4 au niveau 5. Le mode Classé t’oppose à un adversaire fantôme de ton niveau : tu gagnes ou perds de l’Elo selon le résultat (Bronze, Argent, Or, Platine, Diamant, Maître). Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; la suivante a un cercle plus petit et transparent, et les autres sont plus petites et plus pâles. Le menu permet de couper les animations du cube (secousses, skins animés, tours de record et de série) ; seules la rotation d’une rangée et l’animation de passage de niveau restent actives. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3 puis ×4 au niveau 5. Le mode Classé t’oppose à un adversaire fantôme de ton niveau : tu gagnes ou perds de l’Elo selon le résultat (Bronze, Argent, Or, Platine, Diamant, Maître). Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
 
@@ -438,6 +440,7 @@ body.playing .tabbar{opacity:.45}
   <div class="note" id="bnote"></div>
   <div class="rival" id="brival" hidden></div>
   <div id="blist"></div>
+  <div class="lr me" id="bme" hidden></div>
   <div class="btns"><button class="ghost" id="bref">Actualiser</button><button class="ghost" id="bname">Mon pseudo</button></div>
 </div></div>
 
@@ -1275,7 +1278,7 @@ function play(type,o){
   const now=performance.now();
   if(anim&&anim.type==="grow"&&!anim.fired&&builtN!==N)buildCube();
   anim=Object.assign({type,t0:now,dur:D[type],fired:false},o||{});
-  if(RM||save.still){boom(anim);anim=null;return true} // sans animation du cube : effets et bandeau, mais le cube ne tourne pas
+  if(RM||(save.still&&type!=="level")){boom(anim);anim=null;return true} // sans animation du cube : seule l’animation de passage de niveau est conservée
   animBlock=now+D[type]*B[type];
   if(type==="level"||type==="grow"||type==="streak")sfx.whoosh();else if(type==="intro")sfx.pop();
   return true;
@@ -1308,10 +1311,9 @@ function loop(t){
   if(!lowQ&&!RM&&(++frame&1)===0){drawBg(Math.min(.1,(t-lastBgT)/1000),streak);lastBgT=t}
   tilt.vx+=(tilt.tx-tilt.x)*.12;tilt.vx*=.72;tilt.x+=tilt.vx;
   tilt.vy+=(tilt.ty-tilt.y)*.12;tilt.vy*=.72;tilt.y+=tilt.vy;
-  const w=(RM||save.still||st||busy)?0:1; // léger balancement du cube au repos
   const af=animFrame(performance.now());
-  holder.rotation.x=(save.still?0:tilt.x)+w*.05*Math.sin(t/1700)+(af?af.rx:0);
-  holder.rotation.y=(save.still?0:tilt.y)+w*.07*Math.sin(t/2100)+(af?af.yaw:0);
+  holder.rotation.x=(save.still?0:tilt.x)+(af?af.rx:0);
+  holder.rotation.y=(save.still?0:tilt.y)+(af?af.yaw:0);
   shake=(RM||save.still)?0:shake*.88;if(shake<.01)shake=0;holder.rotation.z=shake*.2*Math.sin(t/26);
   punch=save.still?0:punch*.88;holder.scale.setScalar((1+punch*.07)*(af?af.s:1));
   const nowP=performance.now();
@@ -1384,9 +1386,10 @@ function rollCoin(){
 function next(){newTarget(rollCoin())}
 function advance(){if(LV[cur].roll)rollNext();else next()} // cible traitée sans faute : la file avance (ou nouvelle cible)
 
-function makeStep(L,coin,used,R){ // une cible sur une case libre de la grille
+function makeStep(L,coin,used,R,f){ // une cible sur une case libre de la grille (f : case imposée)
   let cx,cy,k;
-  do{cx=Math.floor(R()*N);cy=Math.floor(R()*N);k=cx+","+cy}while(used.has(k));
+  if(f&&f.cx<N&&f.cy<N&&!used.has(f.cx+","+f.cy)){cx=f.cx;cy=f.cy;k=cx+","+cy}
+  else do{cx=Math.floor(R()*N);cy=Math.floor(R()*N);k=cx+","+cy}while(used.has(k));
   used.add(k);
   const a=ARROWS[KEYS[Math.floor(R()*4)]],inv=!coin&&!!L.inv&&R()<L.inv;
   return{cx,cy,ax:a.ax,dir:a.dir,rot:a.rot,layer:a.ax==="y"?cy:cx,any:coin||!L.arrow,coin:!!coin,inv,ct:cur};
@@ -1413,14 +1416,20 @@ function rollNext(){ // la 1re flèche est faite : la 2e devient la 1re, une nou
 function newTarget(coin){
   clearMk();
   const idx=lvIdx(),L=LV[idx],M=MODES[mode];
+  // passage de niveau : les flèches déjà à l’écran gardent leur case (la file avance, la case jouée est réutilisée)
+  const carry=(tg&&idx>cur)?(LV[cur].roll?tg.steps.slice(1):tg.steps.slice(-1)):[];
   if(idx>cur){if(!M.zen)mEvt("level",idx+1);$("msg").textContent="Niveau supérieur : "+L.n+" !";bgFlash=1;const pt=L.n.split(" · ");play("level",{color:L.c,title:pt[0],sub:pt[1]||""})}
   cur=idx;
-  const ns=sizeFor(streak);
+  const ns=sizeFor(streak),sameGrid=ns===N;
   if(ns!==N){const up=ns>N;setSize(ns);play("grow",{color:L.c,title:"Cube "+ns+"×"+ns,sub:up?"Nouvelle grille !":(nMoves>0?"Combo perdu":"Nouvelle partie")})}
   const R=M.daily?mulberry32(hashStr(runDay+":t:"+targetNo)):Math.random;
   targetNo++;
   const n=L.steps,used=new Set(),steps=[],ci=coin?Math.floor(R()*n):-1; // la pièce remplace une seule des flèches
-  while(steps.length<n)steps.push(makeStep(L,steps.length===ci,used,R));
+  while(steps.length<n){
+    const c=sameGrid?carry[steps.length]:null;
+    if(c&&!c.coin&&!c.any&&L.arrow&&!used.has(c.cx+","+c.cy)){used.add(c.cx+","+c.cy);steps.push(Object.assign({},c,{ct:cur}))} // flèche conservée telle quelle
+    else steps.push(makeStep(L,steps.length===ci,used,R,c));
+  }
   addMarks(steps);
   const lim=limitFor(L,steps[0].coin);
   const now=performance.now();
@@ -1723,7 +1732,7 @@ async function mkMineUI(L,N){
 }
 $("shopbtn").onclick=()=>{if(blocked())return;renderShop();openOv("shop")};
 $("snd").onclick=()=>{save.sound=!save.sound;persist();showSound();sfx.ok()};
-function showStill(){document.body.classList.toggle("still",!!save.still);$("miAnim").textContent=save.still?"Désactivées : le cube reste fixe (sauf quand tu tournes une rangée)":"Activées : le cube bouge, tourne et brille"}
+function showStill(){document.body.classList.toggle("still",!!save.still);$("miAnim").textContent=save.still?"Désactivées : le cube reste fixe (sauf rangée tournée et passage de niveau)":"Activées : secousses, effets, tours du cube et skins animés"}
 $("animBtn").onclick=()=>{save.still=!save.still;persist();showStill();toast(save.still?"Animations du cube désactivées":"Animations du cube activées")};
 
 /* ============ Pseudo ============ */
@@ -1821,6 +1830,7 @@ function renderRows(rows,local){
     const d=document.createElement("div");d.className="lr"+(r.pid===save.pid?" me":"");
     const rk=document.createElement("span");rk.className="rk";rk.textContent=(i===0&&!local)?"👑":(["","",""][i]||String(i+1));
     const nm=document.createElement("span");nm.className="nm"+((i===0&&!local)?" gold":"");nm.textContent=r.name;
+    if(bmode==="ranked"&&!(i===0&&!local))nm.style.color=tierOf(r.score)[2];
     const sc=document.createElement("span");sc.className="sc";sc.textContent=r.score;
     if(bmode==="ranked"&&!local){const sm=document.createElement("small");sm.textContent=tierOf(r.score)[1];sm.style.color=tierOf(r.score)[2];sc.appendChild(sm)}
     else if(r.streak){const sm=document.createElement("small");sm.textContent="série "+r.streak;sc.appendChild(sm)}
@@ -1833,19 +1843,31 @@ function renderRows(rows,local){
     d.append(rk,nm,sc,fv);list.appendChild(d);
   });
 }
+function showMeElo(rows,local){ // ligne fixe en bas : ton Elo et ta division, pseudo à la couleur du rang
+  const e=$("bme");
+  if(bmode!=="ranked"){e.hidden=true;return}
+  const t=tierOf(save.elo.r),i=(!local&&rows)?rows.findIndex(r=>r.pid===save.pid):-1;
+  e.textContent="";
+  const rk=document.createElement("span");rk.className="rk";rk.textContent=i>=0?"n°"+(i+1):"—";
+  const nm=document.createElement("span");nm.className="nm"+(i===0?" gold":"");nm.textContent=(save.name||"Moi")+" (toi)";
+  if(i!==0)nm.style.color=t[2];
+  const sc=document.createElement("span");sc.className="sc";sc.textContent=save.elo.n?save.elo.r+" Elo":"Pas classé";
+  const sm=document.createElement("small");sm.textContent=t[1];sm.style.color=t[2];if(save.elo.n)sc.appendChild(sm);
+  e.append(rk,nm,sc);e.hidden=false;
+}
 let boardSeq=0;
 async function loadBoard(){
   const m=bmode,seq=++boardSeq,note=$("bnote");
-  $("blist").textContent="";showRival(null);
+  $("blist").textContent="";showRival(null);showMeElo(null,true);
   if(!ONLINE){
     note.textContent=m==="daily"?"Classement en ligne non configuré : le défi du jour n’a pas de score local.":"Classement en ligne non configuré : voici tes meilleurs scores sur cet appareil.";
-    renderRows(localRows(m),true);return;
+    renderRows(localRows(m),true);showMeElo(null,true);return;
   }
   note.textContent="Chargement…";
   try{
     const rows=await fetchBoard(m);if(seq!==boardSeq)return;
     note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":m==="ranked"?"Top 50 · meilleur Elo de chaque joueur":"Top 50 · un score par joueur";
-    renderRows(rows,false);showRival(rivalText(rows,m));crownCheck(m,rows);
+    renderRows(rows,false);showMeElo(rows,false);showRival(rivalText(rows,m));crownCheck(m,rows);
   }catch(e){
     if(seq!==boardSeq)return;
     note.textContent="Impossible de charger le classement : "+e.message;
