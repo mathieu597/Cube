@@ -7,12 +7,12 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 ## Fonctionnalités
 
 - Cube 3D avec relief (Three.js), contrôle au doigt ou à la souris
-- 6 niveaux qui montent avec ta série (7, 15, 24, 34 puis 48) : repère, flèche, double, triple, **Piège** (les flèches rouges se jouent à l'envers) et **Mémoire** (les repères disparaissent après 1,5 s)
+- 5 niveaux qui montent avec ta série (7, 15, 24 puis 34) : repère, flèche, **file de 2**, **file de 3** (des flèches toujours visibles en transparence : quand tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît) puis **Piège** (les flèches rouges se jouent à l'envers)
 - Fond animé derrière le cube qui s'accélère avec ta série, secousses, étincelles et lueur qui change à chaque niveau
 - 5 modes : Chrono, Survie, Mort subite, Zen et **Défi du jour** (mêmes cibles pour tous les joueurs)
 - **Classement en ligne** par mode, avec pseudo (optionnel, voir plus bas)
-- Points, bonus de rapidité, multiplicateur de série ; en Chrono, une erreur coûte 2 s et les niveaux 4 à 6 rendent du temps
-- Pièces à gagner, pièces bonus dorées, boutique de 15 skins dont des skins animés
+- Points, bonus de rapidité, multiplicateur de série ; en Chrono, une erreur coûte 2 s et les niveaux 4 et 5 rendent du temps
+- Pièces à gagner ; les pièces bonus apparaissent **à la place d'une flèche** et changent de couleur (donc de valeur) avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 ; boutique de 15 skins dont des skins animés
 - Écran de résultat avec partage du score
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
 - **Menu ☰** (surtout pensé pour le téléphone) : choix du mode de jeu, profil et pseudo, **amis**, compte et sauvegarde

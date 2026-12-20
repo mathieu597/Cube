@@ -282,7 +282,7 @@ body.playing .tabbar{opacity:.45}
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches à enchaîner, les suivantes sont transparentes et l’une d’elles peut être rouge. Niveau 4 (série de 24) : trois flèches, rouges possibles aussi. Niveau 5 « Piège » (série de 34) : une <b>flèche rouge</b> se joue dans le sens <b>inverse</b>. Niveau 6 « Mémoire » (série de 48) : les repères disparaissent après 1,5 s, retiens la séquence ! Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 à 6 en rendent 1 ou 2. Parfois une pièce dorée apparaît : tourne sa rangée pour gagner 5 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau grossit avec les jours d’affilée, 3 missions te rapportent pièces et XP, et ton niveau de joueur monte avec l’XP. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série) et des pièces. En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Parfois une pièce apparaît à la place d’une flèche : tourne sa rangée (dans le sens que tu veux) pour la récupérer. Sa couleur indique sa valeur et change avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 pièces. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau grossit avec les jours d’affilée, 3 missions te rapportent pièces et XP, et ton niveau de joueur monte avec l’XP. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
 
@@ -505,17 +505,23 @@ const KEYS=Object.keys(ARROWS);
 const LV=[
   {n:"Niveau 1 · Repère",steps:1,arrow:false,base:30,time:5,c:"#22d3ee",g:"rgba(34,211,238,.45)"},
   {n:"Niveau 2 · Flèche",steps:1,arrow:true,base:50,time:4,c:"#a78bfa",g:"rgba(167,139,250,.5)"},
-  {n:"Niveau 3 · Double",steps:2,arrow:true,inv:.3,base:60,time:6,c:"#f472b6",g:"rgba(244,114,182,.5)"},
-  {n:"Niveau 4 · Triple",steps:3,arrow:true,inv:.35,base:70,time:7,tb:1,c:"#fb923c",g:"rgba(251,146,60,.55)"},
-  {n:"Niveau 5 · Piège",steps:2,arrow:true,inv:.5,base:90,time:7,tb:1,c:"#ef4444",g:"rgba(239,68,68,.55)"},
-  {n:"Niveau 6 · Mémoire",steps:3,arrow:true,inv:.4,hide:1500,base:120,time:9,tb:2,c:"#34d399",g:"rgba(52,211,153,.55)"}
+  {n:"Niveau 3 · File de 2",steps:2,roll:true,arrow:true,inv:.3,base:60,time:3.4,c:"#f472b6",g:"rgba(244,114,182,.5)"},
+  {n:"Niveau 4 · File de 3",steps:3,roll:true,arrow:true,inv:.35,base:70,time:3,tb:.5,c:"#fb923c",g:"rgba(251,146,60,.55)"},
+  {n:"Niveau 5 · Piège",steps:2,roll:true,arrow:true,inv:.5,base:90,time:3,tb:1,c:"#ef4444",g:"rgba(239,68,68,.55)"}
 ];
-const COINC={c:"#fbbf24",g:"rgba(251,191,36,.6)"};
-const TIERS=[7,15,24,34,48]; // série nécessaire pour les niveaux 2 à 6
-const lvIdx=()=>streak>=TIERS[4]?5:streak>=TIERS[3]?4:streak>=TIERS[2]?3:streak>=TIERS[1]?2:streak>=TIERS[0]?1:0;
+// pièce bonus : sa couleur et sa valeur dépendent du niveau en cours
+const COINS=[
+  {v:5,a:"#ffe0b8",b:"#cd7f32",e:"#6b3a0a",c:"#cd7f32"},   // bronze
+  {v:8,a:"#ffffff",b:"#b8c4d4",e:"#4b5563",c:"#cbd5e1"},   // argent
+  {v:12,a:"#fff3b0",b:"#f5b301",e:"#8a5a00",c:"#fbbf24"},  // or
+  {v:18,a:"#fecdd3",b:"#e11d48",e:"#7f1230",c:"#fb7185"},  // rubis
+  {v:25,a:"#ecfeff",b:"#22d3ee",e:"#0e5a73",c:"#67e8f9"}   // diamant
+];
+const TIERS=[7,15,24,34]; // série nécessaire pour les niveaux 2 à 5
+const lvIdx=()=>streak>=TIERS[3]?4:streak>=TIERS[2]?3:streak>=TIERS[1]?2:streak>=TIERS[0]?1:0;
 
 const MODES={
-  chrono:{n:"Chrono",d:"60 secondes, un maximum de points. Une erreur coûte 2 s, les niveaux 4 à 6 rendent du temps.",time:60,lives:0,lim:true,rank:true,bonus:true},
+  chrono:{n:"Chrono",d:"60 secondes, un maximum de points. Une erreur coûte 2 s, les niveaux 4 et 5 rendent du temps.",time:60,lives:0,lim:true,rank:true,bonus:true},
   survie:{n:"Survie",d:"3 vies, aucune limite de temps. Une erreur coûte une vie.",time:0,lives:3,lim:false,rank:true},
   subite:{n:"Mort subite",d:"1 seule vie, et le temps par cible diminue.",time:0,lives:1,lim:true,shrink:true,rank:true},
   daily:{n:"Défi du jour",d:"Comme le Chrono, mais avec les mêmes cibles pour tout le monde. Un classement par jour.",time:60,lives:0,lim:true,rank:true,bonus:true,daily:true},
@@ -726,7 +732,7 @@ const ACH=[
   {id:"p1000",i:"",n:"Millier",d:"1 000 points en une partie",r:40,v:()=>[X().bestScore,1000]},
   {id:"p3000",i:"",n:"Stratosphère",d:"3 000 points en une partie",r:120,v:()=>[X().bestScore,3000]},
   {id:"l4",i:"",n:"Triple menace",d:"Atteins le niveau 4",r:30,v:()=>[X().maxLv,4]},
-  {id:"l6",i:"",n:"Mémoire d’éléphant",d:"Atteins le niveau 6",r:80,v:()=>[X().maxLv,6]},
+  {id:"l5",i:"",n:"Maître du piège",d:"Atteins le niveau 5",r:80,v:()=>[X().maxLv,5]},
   {id:"coin",i:"",n:"Chasseur de pièces",d:"Récupère 25 pièces bonus",r:40,v:()=>[X().bonusCoins,25]},
   {id:"daily",i:"",n:"Défi relevé",d:"Joue le Défi du jour",r:20,v:()=>[X().daily,1]},
   {id:"gift3",i:"",n:"Fidèle",d:"3 jours de cadeau d’affilée",r:30,v:()=>[save.gift.best,3]},
@@ -838,8 +844,9 @@ function makeMk(s,num){
   x.lineJoin="round";x.strokeStyle="rgba(0,0,0,.6)";x.fillStyle="#fff";x.lineWidth=7;
   x.save();x.translate(64,64);
   if(s.coin){
-    const g=x.createRadialGradient(-6,-6,2,0,0,28);g.addColorStop(0,"#fff3b0");g.addColorStop(1,"#f5b301");
-    x.fillStyle=g;x.strokeStyle="#8a5a00";x.lineWidth=5;x.beginPath();x.arc(0,0,28,0,7);x.fill();x.stroke();
+    const k=COINS[s.ct||0];
+    const g=x.createRadialGradient(-6,-6,2,0,0,28);g.addColorStop(0,k.a);g.addColorStop(1,k.b);
+    x.fillStyle=g;x.strokeStyle=k.e;x.lineWidth=5;x.beginPath();x.arc(0,0,28,0,7);x.fill();x.stroke();
     x.lineWidth=3;x.beginPath();x.arc(0,0,17,0,7);x.stroke();
   }else if(s.any){x.beginPath();x.arc(0,0,20,0,7);x.stroke();x.fill()}
   else{if(s.inv)x.fillStyle="#ef4444";x.rotate(-s.rot);x.beginPath();x.moveTo(-28,-9);x.lineTo(2,-9);x.lineTo(2,-23);x.lineTo(32,0);x.lineTo(2,23);x.lineTo(2,9);x.lineTo(-28,9);x.closePath();x.stroke();x.fill()}
@@ -849,7 +856,7 @@ function makeMk(s,num){
   m.renderOrder=10;return m;
 }
 function clearMk(){mk.forEach(m=>{holder.remove(m.mesh);m.mesh.material.map.dispose();m.mesh.material.dispose();m.mesh.geometry.dispose()});mk=[]}
-function setMarks(){mk.forEach((m,j)=>{m.mesh.visible=j>=tg.i;m.mesh.material.opacity=j===tg.i?1:(m.s.inv?.72:.4)})}
+function setMarks(){mk.forEach((m,j)=>{m.mesh.visible=j>=tg.i;m.mesh.material.opacity=j===tg.i?1:(m.s.coin?.7:m.s.inv?.72:.4)})}
 
 function burst(color,n){
   if(RM||!mk.length||!tg)return;
@@ -961,7 +968,7 @@ function loop(t){
   punch*=.88;holder.scale.setScalar((1+punch*.07)*(af?af.s:1));
   const nowP=performance.now();
   mk.forEach((m,j)=>{
-    m.mesh.visible=!!tg&&j>=tg.i&&!(tg.hide&&nowP-tg.t0>tg.hide)&&!(anim&&anim.type==="grow"&&!anim.fired);
+    m.mesh.visible=!!tg&&j>=tg.i&&!(anim&&anim.type==="grow"&&!anim.fired);
     m.mesh.scale.setScalar(SC*(tg&&j===tg.i?1+.02*Math.sin(t/260):1));
   });
   if(AN){const T=t/1000;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)})}
@@ -1013,11 +1020,38 @@ function fx(ok,t){
 }
 
 function rollCoin(){
-  if(!(nMoves>1&&!(tg&&tg.coin)))return false;
+  if(!(nMoves>1&&!(tg&&tg.steps.some(x=>x.coin))))return false;
   const r=MODES[mode].daily?mulberry32(hashStr(runDay+":c:"+targetNo))():Math.random();
   return r<.18;
 }
 function next(){newTarget(rollCoin())}
+function advance(){if(LV[cur].roll)rollNext();else next()} // cible traitée sans faute : la file avance (ou nouvelle cible)
+
+function makeStep(L,coin,used,R){ // une cible sur une case libre de la grille
+  let cx,cy,k;
+  do{cx=Math.floor(R()*N);cy=Math.floor(R()*N);k=cx+","+cy}while(used.has(k));
+  used.add(k);
+  const a=ARROWS[KEYS[Math.floor(R()*4)]],inv=!coin&&!!L.inv&&R()<L.inv;
+  return{cx,cy,ax:a.ax,dir:a.dir,rot:a.rot,layer:a.ax==="y"?cy:cx,any:coin||!L.arrow,coin:!!coin,inv,ct:cur};
+}
+function addMarks(steps){
+  const n=steps.length;
+  steps.forEach((s,i)=>{const mesh=makeMk(s,n>1?i+1:0);mesh.position.set((s.cx-OFF)*SC,(s.cy-OFF)*SC,1.62);holder.add(mesh);mk.push({mesh,s})});
+}
+function limitFor(L,coin){
+  const M=MODES[mode];if(!M.lim)return 0;
+  let lim=(coin?4:L.time)*1000;if(M.shrink&&!coin)lim=Math.max(1800,lim-nMoves*120);return lim;
+}
+function rollNext(){ // la 1re flèche est faite : la 2e devient la 1re, une nouvelle arrive en dernière position
+  const L=LV[cur],M=MODES[mode];
+  const R=M.daily?mulberry32(hashStr(runDay+":r:"+targetNo)):Math.random;targetNo++;
+  tg.steps.shift();
+  const coin=rollCoin(); // une pièce prend la place de la nouvelle flèche, les autres flèches restent
+  tg.steps.push(makeStep(L,coin,new Set(tg.steps.map(x=>x.cx+","+x.cy)),R));
+  clearMk();addMarks(tg.steps);
+  const now=performance.now();tg.i=0;tg.t0=now;tg.st0=now;tg.limit=limitFor(L,tg.steps[0].coin);
+  setMarks();
+}
 
 function newTarget(coin){
   clearMk();
@@ -1028,19 +1062,13 @@ function newTarget(coin){
   if(ns!==N){setSize(ns);play("grow",{color:L.c,title:"Cube "+ns+"×"+ns,sub:"Nouvelle grille !"})}
   const R=M.daily?mulberry32(hashStr(runDay+":t:"+targetNo)):Math.random;
   targetNo++;
-  const n=coin?1:L.steps,used=new Set(),steps=[];
-  while(steps.length<n){
-    const cx=Math.floor(R()*N),cy=Math.floor(R()*N),k=cx+","+cy;
-    if(used.has(k))continue;used.add(k);
-    const a=ARROWS[KEYS[Math.floor(R()*4)]],inv=!coin&&!!L.inv&&R()<L.inv;
-    steps.push({cx,cy,ax:a.ax,dir:a.dir,rot:a.rot,layer:a.ax==="y"?cy:cx,any:coin||!L.arrow,coin:!!coin,inv});
-  }
-  steps.forEach((s,i)=>{const mesh=makeMk(s,n>1?i+1:0);mesh.position.set((s.cx-OFF)*SC,(s.cy-OFF)*SC,1.62);holder.add(mesh);mk.push({mesh,s})});
-  let lim=0;
-  if(M.lim){lim=(coin?4:L.time)*1000;if(M.shrink&&!coin)lim=Math.max(1800,lim-nMoves*120)}
+  const n=L.steps,used=new Set(),steps=[],ci=coin?Math.floor(R()*n):-1; // la pièce remplace une seule des flèches
+  while(steps.length<n)steps.push(makeStep(L,steps.length===ci,used,R));
+  addMarks(steps);
+  const lim=limitFor(L,steps[0].coin);
   const now=performance.now();
-  tg={steps,i:0,t0:now,st0:now,limit:lim,coin:!!coin,hide:coin?0:(L.hide||0)};
-  setMarks();setLevelLook(coin?COINC:L);$("lvl").textContent=(coin?"Pièce bonus !":L.n)+(N>3?" · "+N+"×"+N:"");
+  tg={steps,i:0,t0:now,st0:now,limit:lim};
+  setMarks();setLevelLook(L);$("lvl").textContent=L.n+(N>3?" · "+N+"×"+N:"");
 }
 
 function judge(ax,layer,dir){
@@ -1048,10 +1076,10 @@ function judge(ax,layer,dir){
   const s=tg.steps[tg.i],M=MODES[mode];
   const want=s.inv?-s.dir:s.dir;
   const ok=s.any?((ax==="y"&&layer===s.cy)||(ax==="x"&&layer===s.cx)):(ax===s.ax&&layer===s.layer&&dir===want);
-  if(tg.coin){
-    if(ok){const g=M.zen?0:5;if(!M.zen){mEvt("coins",1);save.stats.bonusCoins++}save.coins+=g;runCoins+=g;score+=10;persist();burst(COINC.c,18);sfx.coin();fx(true,g?"+"+g+" pièces":"+10");$("msg").textContent=g?"Pièce récupérée ! +5 pièces":"Bien joué !"}
+  if(s.coin){
+    if(ok){const k=COINS[s.ct||0],g=M.zen?0:k.v;if(!M.zen){mEvt("coins",1);save.stats.bonusCoins++}save.coins+=g;runCoins+=g;score+=10;persist();burst(k.c,18);sfx.coin();fx(true,g?"+"+g+" pièces":"+10");$("msg").textContent=g?"Pièce récupérée ! +"+g+" pièces":"Bien joué !"}
     else $("msg").textContent="La pièce a disparu…";
-    next();hud();return;
+    advance();hud();return;
   }
   if(ok){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
@@ -1059,7 +1087,14 @@ function judge(ax,layer,dir){
     streak++;maxStreak=Math.max(maxStreak,streak);score+=pts;if(!M.zen)mEvt("streak",streak);save.coins+=g;runCoins+=g;persist();
     burst(LV[cur].c,streak>=10?22:12);punch=Math.max(punch,.6);bgFlash=Math.max(bgFlash,.25);sfx.ok();fx(true,"+"+pts);
     let txt=`Bien joué ! +${pts} points`+(g?` · +${g} pièce${g>1?"s":""}`:"");
-    if(++tg.i<tg.steps.length){tg.st0=performance.now();setMarks()}
+    if(LV[cur].roll){ // file qui avance : chaque flèche validée compte comme un coup
+      nMoves++;if(!M.zen)mEvt("moves",1);
+      const Lr=LV[cur];
+      if(M.bonus&&Lr.tb){left=Math.min(75,left+Lr.tb);txt+=` · +${String(Lr.tb).replace(".",",")} s`}
+      if(lvIdx()!==cur||sizeFor(maxStreak)!==N)newTarget(rollCoin()); // changement de niveau ou de grille : nouvelle file
+      else rollNext();
+    }
+    else if(++tg.i<tg.steps.length){tg.st0=performance.now();setMarks()}
     else{
       nMoves++;if(!M.zen)mEvt("moves",1);
       const L=LV[cur];
@@ -1090,7 +1125,7 @@ function tick(){
   const M=MODES[mode],el=now-tg.t0;
   $("bar").style.width=tg.limit?Math.max(0,100-el/tg.limit*100)+"%":"0";
   if(tg.limit&&el>tg.limit){
-    if(tg.coin){$("msg").textContent="La pièce a disparu…";next()}
+    if(tg.steps[tg.i].coin){$("msg").textContent="La pièce a disparu…";advance()}
     else{
       streak=0;sfx.ko();$("msg").textContent="Trop lent !";
       if(M.lives){lives--;fx(false,"♥ −1");$("msg").textContent="Trop lent ! Une vie en moins.";if(lives<=0){stop();return}}
