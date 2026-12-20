@@ -32,6 +32,7 @@ h1{margin:2px 0;font-size:1.35rem;font-weight:800;letter-spacing:.04em;text-tran
 #wrap.ok{box-shadow:0 0 0 2px #22c55e,0 0 24px #22c55e66}
 #wrap.ko{box-shadow:0 0 0 2px #ef4444,0 0 24px #ef444466;animation:shake .28s}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+body.still #wrap.ko{animation:none}
 .lowq #wrap{transition:none}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-touch-callout:none}
 #fxcv,#bgcv{position:absolute;inset:0;pointer-events:none;cursor:default}
@@ -327,7 +328,7 @@ body.playing .tabbar{opacity:.45}
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; la suivante a un triangle transparent autour d’elle, et les autres sont plus petites et plus pâles. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3 puis ×4 au niveau 5. Le mode Classé t’oppose à un adversaire fantôme de ton niveau : tu gagnes ou perds de l’Elo selon le résultat (Bronze, Argent, Or, Platine, Diamant, Maître). Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; la suivante a un cercle plus petit et transparent, et les autres sont plus petites et plus pâles. Le menu permet de couper les animations du cube (rotations de niveau, balancement, secousses, skins animés) ; seule la rotation d’une rangée reste animée. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3 puis ×4 au niveau 5. Le mode Classé t’oppose à un adversaire fantôme de ton niveau : tu gagnes ou perds de l’Elo selon le résultat (Bronze, Argent, Or, Platine, Diamant, Maître). Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
 
@@ -348,6 +349,7 @@ body.playing .tabbar{opacity:.45}
         <button class="mitem" data-page="market"><div class="mt"><b>Marché</b><span>Vendre et acheter des skins</span></div><i>›</i></button>
         <button class="mitem" data-page="gift" id="giftbtn"><div class="mt"><b>Cadeau</b><span id="miGift"></span></div><em class="nb" id="giftDot" hidden>1</em><i>›</i></button>
         <button class="mitem" data-page="friends"><div class="mt"><b>Amis</b><span>Ajouter un joueur et voir ses scores</span></div><i>›</i></button>
+        <button class="mitem" id="animBtn"><div class="mt"><b>Animations du cube</b><span id="miAnim"></span></div><i>⟳</i></button>
         <button class="mitem" data-page="account"><div class="mt"><b>Compte et sauvegarde</b><span>Code pour retrouver ta progression</span></div><i>›</i></button>
       </div>
 </div>
@@ -527,15 +529,8 @@ const haloTex=(()=>{const c=document.createElement("canvas");c.width=c.height=12
   x.lineWidth=13;x.strokeStyle="rgba(0,0,0,.55)";x.beginPath();x.arc(64,64,52,0,7);x.stroke();
   x.lineWidth=7;x.strokeStyle="#fff";x.beginPath();x.arc(64,64,52,0,7);x.stroke();
   return new THREE.CanvasTexture(c)})();
-const triTex=(()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
-  const cx=128,cy=128,r=56,pts=[[cx,cy-2*r],[cx+r*Math.sqrt(3),cy+r],[cx-r*Math.sqrt(3),cy+r]];
-  const path=()=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()};
-  x.lineJoin="round";x.fillStyle="rgba(255,255,255,.07)";path();x.fill();
-  x.lineWidth=14;x.strokeStyle="rgba(0,0,0,.55)";path();x.stroke();
-  x.lineWidth=7;x.strokeStyle="#fff";path();x.stroke();
-  return new THREE.CanvasTexture(c)})();
-// cercle blanc autour de la 1re flèche, triangle transparent autour de la 2e
-const halos=[haloTex,triTex].map((tx,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(k?1.6:.9,k?1.6:.9),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));
+// cercle blanc autour de la 1re flèche, cercle plus petit et transparent autour de la 2e
+const halos=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:haloTex,transparent:true,depthTest:false,depthWrite:false}));
   m.renderOrder=9;m.visible=false;holder.add(m);return m});
 function buildCube(){
   cubies.forEach(c=>{c.children.forEach(s=>{if(s.material!==stM)s.material.dispose()});cube.remove(c)});
@@ -1248,7 +1243,7 @@ function boom(a){ // l’instant « bang » de chaque animation
   buzz(a.type==="intro"?[15]:[30,30,80]);
   if(RM){if(a.title)toast(a.title+(a.sub?" · "+a.sub:""));return}
   if(a.type==="intro")return;
-  bgFlash=1;punch=(a.type==="level"||a.type==="grow")?1.6:1;
+  bgFlash=1;punch=save.still?0:((a.type==="level"||a.type==="grow")?1.6:1);
   burstC(c,(a.type==="level"||a.type==="grow")?80:46,7.5);burstC("#ffffff",22,4.5);
   if(a.type==="record")confetti(90);
   cls($("flash"),"go");cls($("ring"),"go");cls($("wrap"),"boom");
@@ -1259,7 +1254,7 @@ function play(type,o){
   const now=performance.now();
   if(anim&&anim.type==="grow"&&!anim.fired&&builtN!==N)buildCube();
   anim=Object.assign({type,t0:now,dur:D[type],fired:false},o||{});
-  if(RM){boom(anim);anim=null;return true}
+  if(RM||save.still){boom(anim);anim=null;return true} // sans animation du cube : effets et bandeau, mais le cube ne tourne pas
   animBlock=now+D[type]*B[type];
   if(type==="level"||type==="grow"||type==="streak")sfx.whoosh();else if(type==="intro")sfx.pop();
   return true;
@@ -1292,12 +1287,12 @@ function loop(t){
   if(!lowQ&&!RM&&(++frame&1)===0){drawBg(Math.min(.1,(t-lastBgT)/1000),streak);lastBgT=t}
   tilt.vx+=(tilt.tx-tilt.x)*.12;tilt.vx*=.72;tilt.x+=tilt.vx;
   tilt.vy+=(tilt.ty-tilt.y)*.12;tilt.vy*=.72;tilt.y+=tilt.vy;
-  const w=(RM||st||busy)?0:1; // léger balancement du cube au repos
+  const w=(RM||save.still||st||busy)?0:1; // léger balancement du cube au repos
   const af=animFrame(performance.now());
   holder.rotation.x=tilt.x+w*.05*Math.sin(t/1700)+(af?af.rx:0);
   holder.rotation.y=tilt.y+w*.07*Math.sin(t/2100)+(af?af.yaw:0);
-  shake=RM?0:shake*.88;if(shake<.01)shake=0;holder.rotation.z=shake*.2*Math.sin(t/26);
-  punch*=.88;holder.scale.setScalar((1+punch*.07)*(af?af.s:1));
+  shake=(RM||save.still)?0:shake*.88;if(shake<.01)shake=0;holder.rotation.z=shake*.2*Math.sin(t/26);
+  punch=save.still?0:punch*.88;holder.scale.setScalar((1+punch*.07)*(af?af.s:1));
   const nowP=performance.now();
   mk.forEach((m,j)=>{
     m.mesh.visible=!!tg&&j>=tg.i&&!(anim&&anim.type==="grow"&&!anim.fired);
@@ -1307,9 +1302,9 @@ function loop(t){
   halos.forEach((h,k)=>{
     const m=tg&&mk[tg.i+k];h.visible=!!m&&m.mesh.visible;
     if(h.visible){h.position.set(m.mesh.position.x,m.mesh.position.y,1.6);
-      h.scale.setScalar(SC*(k===0?1+.05*Math.sin(t/200):.78));h.material.opacity=k===0?1:.45}
+      h.scale.setScalar(SC*(k===0?1+.05*Math.sin(t/200):.78));h.material.opacity=k===0?1:.4}
   });
-  if(AN){const T=t/1000;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)})}
+  if(AN){const T=save.still?0:t/1000;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)})}
   renderer.render(scene,camera);
   if(parts.length||fxDirty){
     fxx.clearRect(0,0,fxS,fxS);
@@ -1704,6 +1699,8 @@ async function mkMineUI(L,N){
 }
 $("shopbtn").onclick=()=>{if(blocked())return;renderShop();openOv("shop")};
 $("snd").onclick=()=>{save.sound=!save.sound;persist();showSound();sfx.ok()};
+function showStill(){document.body.classList.toggle("still",!!save.still);$("miAnim").textContent=save.still?"Désactivées : le cube reste fixe (sauf quand tu tournes une rangée)":"Activées : le cube bouge, tourne et brille"}
+$("animBtn").onclick=()=>{save.still=!save.still;persist();showStill();toast(save.still?"Animations du cube désactivées":"Animations du cube activées")};
 
 /* ============ Pseudo ============ */
 let pending=null;
@@ -2083,7 +2080,7 @@ cv.addEventListener("pointerup",release);cv.addEventListener("pointercancel",rel
 /* ============ Démarrage ============ */
 applySkin(save.skin);applyBg(save.bg);
 packTick();packUI();
-showSound();
+showSound();showStill();
 best=getBest(mode);
 hud();
 ensureMissions();updRet();
