@@ -12,10 +12,10 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - 5 modes : Chrono, Survie, Mort subite, Zen et **Défi du jour** (mêmes cibles pour tous les joueurs)
 - **Classement en ligne** par mode, avec pseudo (optionnel, voir plus bas)
 - Points, bonus de rapidité, multiplicateur de série ; en Chrono, une erreur coûte 2 s et les niveaux 4 et 5 rendent du temps
-- Pièces à gagner ; les pièces bonus apparaissent **à la place d'une flèche** et changent de couleur (donc de valeur) avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 ; boutique de 15 skins dont des skins animés
+- Pièces à gagner ; les pièces bonus apparaissent **à la place d'une flèche** et changent de couleur (donc de valeur) avec le niveau : bronze 5, argent 8, or 12, rubis 18, diamant 25 ; boutique de 15 skins dont des skins animés et 9 fonds d'écran (grille néon, espace, pluie digitale, aurore, vagues, bulles, neige, braises, synthwave)
 - Écran de résultat avec partage du score
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
-- **Menu** (bouton dans la barre du bas) : une liste de pages (mode de jeu, profil, cadeau, amis, compte et sauvegarde) ; chaque page remplace l'écran principal, avec un bouton retour
+- **Menu** (bouton dans la barre du bas) : un mini onglet s'ouvre avec tous les choix (mode de jeu, profil, cadeau, amis, compte et sauvegarde) ; chaque choix ouvre une page qui remplace l'écran principal, avec un bouton retour
 - **Amis** : ajoute un joueur par son pseudo ou avec l'étoile ☆ du classement, et vois ses meilleurs scores (classement en ligne requis)
 - **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, pièces, skins et progression sur un autre appareil (pas de mot de passe ni d'e-mail : il n'y a pas de serveur de comptes)
 - Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus ; il revient en 3×3 dès que la série est perdue
