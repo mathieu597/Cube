@@ -860,10 +860,34 @@ const tierOf=r=>{let t=ELO_T[0];for(const x of ELO_T)if(r>=x[0])t=x;return t};
 const eloMean=r=>Math.max(150,Math.round(900+1.5*(r-1000))); // score moyen d’un adversaire de ce niveau
 const GHOSTS=["Nova","Pixel","Blitz","Écho","Zéphyr","Rafale","Cobalt","Lynx","Orion","Vega","Titan","Mirage"];
 let ghost=null,duel=null,mmSearch=null;
+const BOT_HANDICAP=.7; // le bot marque 30 % de moins qu’un vrai joueur du même niveau (règle ce chiffre pour le rendre plus faible ou plus fort)
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+function botTimeline(target,r){ // coups du bot : rythme, série, bonus de niveau, erreurs (−10 et −2 s) ; le total final est ramené à « target »
+  const bases=[30,50,60,70,90,110],tiers=[7,15,24,34,48];
+  const mean=Math.max(.9,Math.min(2.4,2.1-(r-1000)/700)),miss=Math.max(.03,Math.min(.14,.09-(r-1000)/9000));
+  const ev=[];let t=0,st=0,raw=0;
+  for(;;){
+    t+=Math.max(.5,mean*(1+.28*gauss()));
+    if(t>=60)break;
+    if(Math.random()<miss){st=0;raw=Math.max(0,raw-10);t+=2}
+    else{let lv=0;while(lv<5&&st>=tiers[lv])lv++;const sec=Math.max(.4,mean*(.5+Math.random()*.6));raw+=Math.round((bases[lv]+Math.max(0,25*(1-sec/3)))*multOf(st));st++}
+    ev.push({t,raw});
+  }
+  const f=raw>0?target/raw:1,tl=ev.map(e=>({t:e.t,s:Math.max(0,Math.round(e.raw*f))}));
+  if(tl.length)tl[tl.length-1].s=target;else tl.push({t:59,s:target});
+  return tl;
+}
 function pickGhost(){
   const r=Math.max(100,Math.round(save.elo.r+Math.random()*160-80));
-  const g=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
-  return{name:GHOSTS[Math.floor(Math.random()*GHOSTS.length)],r,target:Math.max(60,Math.round(eloMean(r)*(1+.15*Math.max(-2,Math.min(2,g)))))};
+  const g=gauss();
+  const target=Math.max(40,Math.round(eloMean(r)*BOT_HANDICAP*(1+.15*Math.max(-2,Math.min(2,g)))));
+  return{name:GHOSTS[Math.floor(Math.random()*GHOSTS.length)],r,target,tl:botTimeline(target,r),passed:false};
+}
+function ghostNow(){ // score du bot à cet instant de la partie
+  if(!ghost)return 0;
+  const el=MODES[mode].time-left;let sc=0;
+  for(const e of ghost.tl){if(e.t>el)break;sc=e.s}
+  return sc;
 }
 function eloPlay(sc,g,forced){ // formule Elo classique : variation = K × (résultat − attendu)
   const o=save.elo.r,E=1/(1+Math.pow(10,(g.r-o)/400));
@@ -1376,7 +1400,7 @@ function hud(){
   $("streak").textContent=streak;
   if(M.elo){const t=tierOf(save.elo.r);$("best").textContent=save.elo.r;$("best").style.color=t[2];$("bestLbl").textContent="Elo · "+t[1]}
   else{$("best").textContent=best;$("best").style.color="";$("bestLbl").textContent="Record"}
-  if(duel&&M.elo){$("coins").textContent=duel.oppScore;$("coinsLbl").textContent=duel.opp.name.slice(0,9)}else{$("coins").textContent=save.packs.n+"/"+PK_MAX;$("coinsLbl").textContent="Packs"}
+  if(duel&&M.elo){$("coins").textContent=duel.oppScore;$("coinsLbl").textContent=duel.opp.name.slice(0,9)}else if(ghost&&M.elo&&playing){$("coins").textContent=ghostNow();$("coinsLbl").textContent=ghost.name.slice(0,9)}else{$("coins").textContent=save.packs.n+"/"+PK_MAX;$("coinsLbl").textContent="Packs"}
   $("modes").classList.toggle("lock",playing);document.body.classList.toggle("playing",playing);
   const cb=$("combo");cb.textContent=(streak>=10?"":"")+"×"+multOf(streak).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
   $("go").classList.toggle("idle",!playing);
@@ -1465,7 +1489,7 @@ function judge(ax,layer,dir){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
     const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*(1+.25*(N-3))),g=0;
     streak++;maxStreak=Math.max(maxStreak,streak);score+=pts;if(!M.zen)mEvt("streak",streak);
-    if(ghost&&!ghost.passed&&score>ghost.target){ghost.passed=true;toast("Tu passes devant "+ghost.name+" !")}save.coins+=g;runCoins+=g;persist();
+    if(ghost&&!ghost.passed&&score>ghostNow()){ghost.passed=true;toast("Tu passes devant "+ghost.name+" !")}save.coins+=g;runCoins+=g;persist();
     burst(LV[cur].c,streak>=10?22:12);punch=Math.max(punch,.6);bgFlash=Math.max(bgFlash,.25);sfx.ok();fx(true,"+"+pts);
     let txt=`Bien joué ! +${pts} points`+(g?` · +${g} pièce${g>1?"s":""}`:"");
     if(LV[cur].roll){ // file qui avance : chaque flèche validée compte comme un coup
@@ -1528,7 +1552,7 @@ function start(){
   newTarget(false);play("intro");$("msg").textContent="C’est parti ! Tourne la rangée de la pièce marquée.";
   ghost=(M.elo&&!duel)?pickGhost():null;
   if(duel){left=Math.max(0,(duel.endAt-performance.now())/1000);$("msg").textContent=`Duel Classé contre ${duel.opp.name} (${duel.opp.r} Elo) : fais plus de points en 60 secondes !`;clearInterval(duel.syncT);duel.syncT=setInterval(duelSync,1500)}
-  if(ghost)$("msg").textContent=`Classé · ${tierOf(save.elo.r)[1]} ${save.elo.r} Elo. Adversaire : ${ghost.name} (${ghost.r}), ${ghost.target} points à battre !`;
+  if(ghost)$("msg").textContent=`Classé · ${tierOf(save.elo.r)[1]} ${save.elo.r} Elo. Adversaire : ${ghost.name} (${ghost.r} Elo). Son score s’affiche en direct !`;
   hud();
   clearInterval(timer);timer=setInterval(tick,100);
 }
