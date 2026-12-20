@@ -7,7 +7,7 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 ## Fonctionnalités
 
 - Cube 3D avec relief (Three.js), contrôle au doigt ou à la souris
-- 6 niveaux qui montent avec ta série : repère, flèche, double, triple, **Piège** (les flèches rouges se jouent à l'envers) et **Mémoire** (les repères disparaissent après 1,5 s)
+- 6 niveaux qui montent avec ta série (7, 15, 24, 34 puis 48) : repère, flèche, double, triple, **Piège** (les flèches rouges se jouent à l'envers) et **Mémoire** (les repères disparaissent après 1,5 s)
 - Fond animé derrière le cube qui s'accélère avec ta série, secousses, étincelles et lueur qui change à chaque niveau
 - 5 modes : Chrono, Survie, Mort subite, Zen et **Défi du jour** (mêmes cibles pour tous les joueurs)
 - **Classement en ligne** par mode, avec pseudo (optionnel, voir plus bas)
@@ -15,6 +15,11 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - Pièces à gagner, pièces bonus dorées, boutique de 15 skins dont des skins animés
 - Écran de résultat avec partage du score
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
+- **Menu ☰** (surtout pensé pour le téléphone) : choix du mode de jeu, profil et pseudo, **amis**, compte et sauvegarde
+- **Amis** : ajoute un joueur par son pseudo ou avec l'étoile ☆ du classement, et vois ses meilleurs scores (classement en ligne requis)
+- **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, pièces, skins et progression sur un autre appareil (pas de mot de passe ni d'e-mail : il n'y a pas de serveur de comptes)
+- Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus
+- Animations de passage de niveau, de record et de série
 - Records et boutique sauvegardés dans le navigateur (`localStorage`)
 
 ## Revenir chaque jour : cadeau, missions, niveau, succès
