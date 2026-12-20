@@ -819,35 +819,31 @@ save.gift=Object.assign({last:"",streak:0,best:0},save.gift&&typeof save.gift===
 if(!save.ach||typeof save.ach!=="object")save.ach={};
 if(!save.ranks||typeof save.ranks!=="object")save.ranks={};
 if(!save.crowns||typeof save.crowns!=="object")save.crowns={};
+if(!save.crownPrev||typeof save.crownPrev!=="object")save.crownPrev={};
 const goldOn=()=>Object.values(save.crowns).some(Boolean); // pseudo en or tant qu’on est n°1 d’un classement
 const crownSkin=m=>SK.find(k=>k.crown===m);
-function crownCheck(m,rows){ // n°1 d’un classement : pseudo en or + skin Couronne de ce mode (gardé pour toujours)
-  const top=rows&&rows[0],held=!!top&&top.pid===save.pid&&top.score>0,was=!!save.crowns[m];
-  save.crowns[m]=held;
-  const k=crownSkin(m);let nw=false;
-  if(held&&k&&!save.owned.includes(k.id)){save.owned.push(k.id);nw=true;toast("👑 N°1 "+MODES[m].n+" ! Skin « "+k.n+" » débloqué");sfx.rec()}
-  if(held!==was||nw){persist();hud();if(curPage==="prof")renderProfile();if($("shop").classList.contains("open"))renderShop()}
-}
-/* --- Elo du mode Classé : chaque partie est un duel contre un adversaire fantôme de niveau proche --- */
-if(!save.elo||typeof save.elo!=="object")save.elo={r:1000,n:0,peak:1000};
-save.elo.r=Math.max(100,Math.round(+save.elo.r||1000));save.elo.n=Math.max(0,Math.round(+save.elo.n||0));save.elo.peak=Math.max(save.elo.r,Math.round(+save.elo.peak||0));
-const ELO_T=[[0,"Bronze","#cd7f32"],[800,"Argent","#cbd5e1"],[1100,"Or","#fbbf24"],[1400,"Platine","#5eead4"],[1700,"Diamant","#60a5fa"],[2000,"Maître","#c084fc"]];
-const tierOf=r=>{let t=ELO_T[0];for(const x of ELO_T)if(r>=x[0])t=x;return t};
-const eloMean=r=>Math.max(150,Math.round(900+1.5*(r-1000))); // score moyen d’un adversaire de ce niveau
-const GHOSTS=["Nova","Pixel","Blitz","Écho","Zéphyr","Rafale","Cobalt","Lynx","Orion","Vega","Titan","Mirage"];
-let ghost=null;
-function pickGhost(){
-  const r=Math.max(100,Math.round(save.elo.r+Math.random()*160-80));
-  const g=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
-  return{name:GHOSTS[Math.floor(Math.random()*GHOSTS.length)],r,target:Math.max(60,Math.round(eloMean(r)*(1+.15*Math.max(-2,Math.min(2,g)))))};
-}
-function eloPlay(sc,g){ // formule Elo classique : variation = K × (résultat − attendu)
-  const o=save.elo.r,E=1/(1+Math.pow(10,(g.r-o)/400));
-  const res=Math.abs(sc-g.target)<=g.target*.02?.5:(sc>g.target?1:0);
-  const K=save.elo.n<10?40:24,nr=Math.max(100,o+Math.round(K*(res-E)));
-  const promo=nr>o&&tierOf(nr)[1]!==tierOf(o)[1];
-  save.elo.r=nr;save.elo.n++;save.elo.peak=Math.max(save.elo.peak,nr);persist();
-  return{g,res,o,nr,d:nr-o,promo,tier:tierOf(nr)[1]};
+const crownOf=id=>{const k=SK.find(x=>x.id===id);return k&&k.crown};
+function crownCheck(m,rows){ // n°1 : pseudo en or + skin Couronne du mode (équipé tout de suite) ; dépassé : tout est retiré et le skin précédent revient
+  if(!rows||!rows.length)return; // classement vide : on ne change rien
+  const top=rows[0],held=top.pid===save.pid&&top.score>0,was=!!save.crowns[m],k=crownSkin(m);
+  save.crowns[m]=held;let changed=held!==was;
+  if(held&&k&&!save.owned.includes(k.id)){
+    save.owned.push(k.id);changed=true;
+    if(save.skin!==k.id){save.crownPrev[m]=save.skin;save.skin=k.id;applySkin(k.id)}
+    toast("👑 N°1 "+MODES[m].n+" ! Skin « "+k.n+" » débloqué et équipé");sfx.rec();
+  }else if(!held&&k&&save.owned.includes(k.id)){
+    save.owned=save.owned.filter(x=>x!==k.id);changed=true;
+    let back=false;
+    if(save.skin===k.id){ // on remet le skin d’avant (ou le plus proche encore possédé)
+      let c=save.crownPrev[m];
+      for(let g=0;g<6&&c&&!save.owned.includes(c);g++){const cm=crownOf(c);c=cm?save.crownPrev[cm]:null}
+      if(!c||!save.owned.includes(c))c="neon";
+      save.skin=c;applySkin(c);back=true;
+    }
+    delete save.crownPrev[m];
+    toast("Tu as perdu la 1re place en "+MODES[m].n+" : le skin « "+k.n+" » est retiré"+(back?", ton skin précédent est remis.":"."));
+  }
+  if(changed){persist();hud();if(curPage==="prof")renderProfile();if($("shop").classList.contains("open"))renderShop()}
 }
 async function refreshCrowns(){
   if(!ONLINE)return;
@@ -1551,7 +1547,7 @@ function renderShop(){
   const T=$("shopTabs");T.textContent="";
   [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;renderShop()};T.appendChild(b)});
   const arr=shopTab==="c"?SK:BGS,own=ownArr(shopTab),eqId=eqOf(shopTab);
-  $("shopNote").textContent=`Collection : ${new Set(own).size} / ${arr.length} · les skins se trouvent dans les packs · les skins Couronne se gagnent en finissant n°1 d’un classement`;
+  $("shopNote").textContent=`Collection : ${new Set(own).size} / ${arr.length} · les skins se trouvent dans les packs · les skins Couronne se gagnent en étant n°1 d’un classement et se perdent si on te dépasse`;
   const list=$("skins");list.innerHTML="";
   [...arr].sort((a,b)=>RK.indexOf(a.r)-RK.indexOf(b.r)).forEach(k=>{
     const n=cnt(shopTab,k.id),eq=eqId===k.id,R=RAR[k.r],d=document.createElement("div");
@@ -1650,9 +1646,14 @@ async function listItem(t,id,price){
     const r=await sb("market",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({seller_pid:save.pid,seller_name:save.name,kind:t,item:id,price})});
     if(!r.ok)throw new Error(await errText(r));
     toast(`${info(t,id).n} en vente pour ${price} éclats`);mkTab="mine";
-  }catch(e){ownArr(t).push(id);persist();toast("Mise en vente impossible : "+e.message)}
+  }catch(e){ownArr(t).push(id);persist();toast("Mise en vente impossible : "+mkMsg(e))}
   mkSel=null;renderMarket();
 }
+const mkMsg=e=>{const m=String(e&&e.message||e);
+  if(/404|PGRST205|42P01|schema cache|relation/i.test(m))return "la table du marché n’existe pas encore dans Supabase : colle supabase.sql dans SQL Editor puis Run, et réessaie. ("+m.slice(0,60)+")";
+  if(/401|403|42501|row-level|permission/i.test(m))return "accès refusé par Supabase : relance supabase.sql (règles du marché) dans SQL Editor. ("+m.slice(0,60)+")";
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return "connexion à Supabase impossible : vérifie ta connexion et que le projet n’est pas en pause.";
+  return m};
 async function mkBuyUI(L,N){
   try{
     const r=await sb("market?select=id,seller_pid,seller_name,kind,item,price&sold=eq.false&order=created_at.desc&limit=60");
@@ -1664,7 +1665,7 @@ async function mkBuyUI(L,N){
       sp.textContent=m.price+" éclats · "+(mine?"ton annonce":"par "+m.seller_name);d.appendChild(sp);
       const b=document.createElement("button");b.textContent="Acheter";b.disabled=mine||save.gems<m.price;b.onclick=()=>buyItem(m);d.appendChild(b);L.appendChild(d);
     });
-  }catch(e){if(mkTab==="buy")N.textContent="Marché indisponible : "+e.message}
+  }catch(e){if(mkTab==="buy")N.textContent="Marché indisponible : "+mkMsg(e)}
 }
 async function buyItem(m){
   if(m.seller_pid===save.pid||save.gems<m.price){toast("Pas assez d’éclats");return}
@@ -1673,7 +1674,7 @@ async function buyItem(m){
     if(!r.ok)throw new Error(await errText(r));
     if(!(await r.json()).length)toast("Trop tard, déjà vendu !");
     else{save.gems-=m.price;ownArr(m.kind).push(m.item);persist();sfx.coin();toast(info(m.kind,m.item).n+" acheté !");checkAch()}
-  }catch(e){toast("Achat impossible : "+e.message)}
+  }catch(e){toast("Achat impossible : "+mkMsg(e))}
   renderMarket();
 }
 async function mkMineUI(L,N){
@@ -1695,11 +1696,11 @@ async function mkMineUI(L,N){
         try{const x=await sb("market?id=eq."+m.id+"&sold=eq.false",{method:"DELETE",headers:{Prefer:"return=representation"}});
           if(!x.ok)throw new Error(await errText(x));
           if((await x.json()).length){ownArr(m.kind).push(m.item);persist();toast("Annonce retirée")}else toast("Déjà vendu !");
-        }catch(e){toast("Retrait impossible : "+e.message)}
+        }catch(e){toast("Retrait impossible : "+mkMsg(e))}
         renderMarket()};d.appendChild(b)}
       L.appendChild(d);
     });
-  }catch(e){if(mkTab==="mine")N.textContent="Marché indisponible : "+e.message}
+  }catch(e){if(mkTab==="mine")N.textContent="Marché indisponible : "+mkMsg(e)}
 }
 $("shopbtn").onclick=()=>{if(blocked())return;renderShop();openOv("shop")};
 $("snd").onclick=()=>{save.sound=!save.sound;persist();showSound();sfx.ok()};
