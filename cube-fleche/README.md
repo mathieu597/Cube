@@ -17,6 +17,8 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - Points, bonus de rapidité et multiplicateur de série
 - Pièces gagnées en jouant, pièces bonus dorées
 - Boutique de skins, dont des skins animés
+- Effets sonores (activables/désactivables) et vibration sur mobile
+- Pause automatique quand tu quittes l'onglet
 - Records par mode et boutique sauvegardés dans le navigateur (`localStorage`)
 
 ## Publier avec GitHub Pages
