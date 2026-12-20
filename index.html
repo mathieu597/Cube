@@ -840,6 +840,27 @@ function crownCheck(m,rows){ // n°1 : pseudo en or + skin Couronne du mode (éq
   }
   if(changed){persist();hud();if(curPage==="prof")renderProfile();if($("shop").classList.contains("open"))renderShop()}
 }
+/* --- Elo du mode Classé : chaque partie est un duel contre un adversaire fantôme de niveau proche --- */
+if(!save.elo||typeof save.elo!=="object")save.elo={r:1000,n:0,peak:1000};
+save.elo.r=Math.max(100,Math.round(+save.elo.r||1000));save.elo.n=Math.max(0,Math.round(+save.elo.n||0));save.elo.peak=Math.max(save.elo.r,Math.round(+save.elo.peak||0));
+const ELO_T=[[0,"Bronze","#cd7f32"],[800,"Argent","#cbd5e1"],[1100,"Or","#fbbf24"],[1400,"Platine","#5eead4"],[1700,"Diamant","#60a5fa"],[2000,"Maître","#c084fc"]];
+const tierOf=r=>{let t=ELO_T[0];for(const x of ELO_T)if(r>=x[0])t=x;return t};
+const eloMean=r=>Math.max(150,Math.round(900+1.5*(r-1000))); // score moyen d’un adversaire de ce niveau
+const GHOSTS=["Nova","Pixel","Blitz","Écho","Zéphyr","Rafale","Cobalt","Lynx","Orion","Vega","Titan","Mirage"];
+let ghost=null;
+function pickGhost(){
+  const r=Math.max(100,Math.round(save.elo.r+Math.random()*160-80));
+  const g=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+  return{name:GHOSTS[Math.floor(Math.random()*GHOSTS.length)],r,target:Math.max(60,Math.round(eloMean(r)*(1+.15*Math.max(-2,Math.min(2,g)))))};
+}
+function eloPlay(sc,g){ // formule Elo classique : variation = K × (résultat − attendu)
+  const o=save.elo.r,E=1/(1+Math.pow(10,(g.r-o)/400));
+  const res=Math.abs(sc-g.target)<=g.target*.02?.5:(sc>g.target?1:0);
+  const K=save.elo.n<10?40:24,nr=Math.max(100,o+Math.round(K*(res-E)));
+  const promo=nr>o&&tierOf(nr)[1]!==tierOf(o)[1];
+  save.elo.r=nr;save.elo.n++;save.elo.peak=Math.max(save.elo.peak,nr);persist();
+  return{g,res,o,nr,d:nr-o,promo,tier:tierOf(nr)[1]};
+}
 async function refreshCrowns(){
   if(!ONLINE)return;
   for(const m of rankedModes()){try{crownCheck(m,await fetchBoard(m))}catch(e){}}
@@ -1289,8 +1310,8 @@ function loop(t){
   tilt.vy+=(tilt.ty-tilt.y)*.12;tilt.vy*=.72;tilt.y+=tilt.vy;
   const w=(RM||save.still||st||busy)?0:1; // léger balancement du cube au repos
   const af=animFrame(performance.now());
-  holder.rotation.x=tilt.x+w*.05*Math.sin(t/1700)+(af?af.rx:0);
-  holder.rotation.y=tilt.y+w*.07*Math.sin(t/2100)+(af?af.yaw:0);
+  holder.rotation.x=(save.still?0:tilt.x)+w*.05*Math.sin(t/1700)+(af?af.rx:0);
+  holder.rotation.y=(save.still?0:tilt.y)+w*.07*Math.sin(t/2100)+(af?af.yaw:0);
   shake=(RM||save.still)?0:shake*.88;if(shake<.01)shake=0;holder.rotation.z=shake*.2*Math.sin(t/26);
   punch=save.still?0:punch*.88;holder.scale.setScalar((1+punch*.07)*(af?af.s:1));
   const nowP=performance.now();
