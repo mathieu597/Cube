@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cube Flèche – jeu de points</title>
+<meta name="claude:search" content="Cube 3D vu de face avec une seule face visible et du relief. Une flèche posée sur une pièce indique quelle rangée faire glisser et dans quel sens. Manche de 60 secondes avec points, bonus de rapidité et série de réussites. Quatre niveaux de difficulté montent avec la série : un simple repère, puis une flèche, puis deux ou trois flèches à enchaîner. Plusieurs modes de jeu existent : chrono, survie à trois vies, mort subite et zen. Des skins animés sont proposés. Une boutique permet d’acheter des skins de cube avec les pièces gagnées.">
+<style>
+:root{--bg:#f1f3f5;--fg:#1d2127;--card:#fff;--muted:#6b7480;--ac:#14b8a6;--warn:#ffb703;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--fg:#eef1f4;--card:#1e2329;--muted:#8d97a3}}
+:root[data-theme="dark"]{--bg:#14171b;--fg:#eef1f4;--card:#1e2329;--muted:#8d97a3}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px;user-select:none;-webkit-user-select:none}
+h1{margin:2px 0;font-size:1.4rem}
+.sub{margin:0 0 10px;color:var(--muted);font-size:.85rem;text-align:center;max-width:400px}
+.stats{display:flex;gap:8px;margin-bottom:8px}
+.stat{background:var(--card);border-radius:12px;padding:6px 12px;text-align:center;min-width:68px}
+.stat b{display:block;font-size:1.3rem}
+.stat span{font-size:.65rem;color:var(--muted);text-transform:uppercase}
+#wrap{width:min(94vw,440px);aspect-ratio:1;background:var(--card);border-radius:18px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#barw{width:min(94vw,440px);height:8px;background:var(--card);border-radius:4px;margin-top:10px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--warn)}
+#msg{min-height:1.5rem;margin:8px 0;font-weight:600;text-align:center}
+#go{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 24px;font-size:1rem;cursor:pointer}
+#go:disabled{opacity:.5}
+.hint{color:var(--muted);font-size:.75rem;margin-top:10px;text-align:center;max-width:400px}
+:root{--bg:#eef2ff;--fg:#1b1f3b;--card:rgba(255,255,255,.7);--muted:#5b6285;--ac:#7c3aed;--ac2:#06b6d4;--warn:#ffb703;--glow:rgba(124,58,237,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--fg:#eaf0ff;--card:rgba(255,255,255,.07);--muted:#8f9bc4;--glow:rgba(6,182,212,.35)}}
+:root[data-theme="dark"]{--bg:#0b1020;--fg:#eaf0ff;--card:rgba(255,255,255,.07);--muted:#8f9bc4;--glow:rgba(6,182,212,.35)}
+body{background:radial-gradient(1000px 520px at 50% -8%,var(--glow),transparent 62%),var(--bg);min-height:100vh}
+h1{font-size:2.1rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat{border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 16px rgba(0,0,0,.12);backdrop-filter:blur(8px)}
+.stat b{font-variant-numeric:tabular-nums}
+#wrap{position:relative;background:radial-gradient(circle at 50% 42%,rgba(124,58,237,.28),transparent 70%),var(--card);border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 40px var(--glow);transition:box-shadow .2s}
+#wrap.ok{box-shadow:0 0 0 3px #22c55e,0 0 44px #22c55e99}
+#wrap.ko{box-shadow:0 0 0 3px #ef4444,0 0 44px #ef444499;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#barw{background:var(--card)}
+#bar{background:linear-gradient(90deg,var(--warn),#ff6b6b)}
+#msg{font-size:1.05rem}
+#go{background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:999px;font-weight:800;letter-spacing:.04em;padding:12px 30px;box-shadow:0 6px 22px var(--glow)}
+.pop{position:absolute;left:50%;top:16%;font-weight:900;font-size:2rem;text-shadow:0 2px 14px rgba(0,0,0,.65);pointer-events:none;animation:up .9s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-70px)}}
+#wrap.ok{box-shadow:0 0 0 2px #22c55e,0 0 20px #22c55e66}
+#wrap.ko{animation:none;box-shadow:0 0 0 2px #ef4444,0 0 20px #ef444466}
+.pop{font-size:1.5rem;animation:up .7s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-34px)}}
+.stats{width:min(94vw,440px)}
+.stats .stat{min-width:0;flex:1;padding:6px 8px}
+#shopbtn{background:var(--card);color:var(--fg);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer}
+#shop{position:fixed;inset:0;background:rgba(5,8,20,.6);display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+#shop.open{display:flex}
+#panel{background:var(--bg);color:var(--fg);border:1px solid rgba(255,255,255,.2);border-radius:20px;width:min(100%,420px);max-height:100%;overflow-y:auto;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sh h2{margin:0;font-size:1.2rem}
+#close{border:0;background:var(--card);color:var(--fg);border-radius:999px;width:34px;height:34px;font-size:1.1rem;cursor:pointer}
+#skins{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sk{background:var(--card);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.sk.eq{border-color:var(--ac2);box-shadow:0 0 0 1px var(--ac2)}
+.sk i{width:44px;height:44px;border-radius:12px;display:block;box-shadow:inset 0 -4px 8px rgba(0,0,0,.25)}
+.sk span{font-size:.75rem;color:var(--muted)}
+.sk button{margin-top:4px;border:0;border-radius:999px;padding:7px 14px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font-weight:700;cursor:pointer}
+.sk button:disabled{opacity:.45;cursor:default}
+body{font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:46vmax;height:46vmax;border-radius:50%;filter:blur(90px);opacity:.22;pointer-events:none}
+body::before{background:var(--ac);top:-18vmax;left:-14vmax;animation:drift 30s ease-in-out infinite alternate}
+body::after{background:var(--ac2);bottom:-20vmax;right:-14vmax;animation:drift 36s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(8vmax,6vmax)}}
+.stat{position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+#bar{transition:width .1s linear}
+#wrap{border-radius:22px}
+details.hint{background:var(--card);border-radius:14px;padding:10px 14px;width:min(94vw,440px);box-sizing:border-box;text-align:left}
+details.hint summary{cursor:pointer;font-weight:800;font-size:.85rem;color:var(--fg)}
+details.hint p{margin:8px 0 0;line-height:1.5}
+.sk em{font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac2)}
+.sk i.hue{animation:hue 6s linear infinite}
+.sk i.glow{animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes glow{from{filter:brightness(.75)}to{filter:brightness(1.3)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#modes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;width:min(94vw,440px)}
+.chip{border:1px solid rgba(255,255,255,.25);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer}
+.chip.on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+#mdesc{font-size:.78rem;color:var(--muted);text-align:center;margin:6px 0 10px}
+#lvl{margin-top:8px;min-height:1rem;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ac2)}
+</style>
+</head>
+<body>
+<h1>Cube Flèche</h1>
+<p class="sub">Fais glisser la rangée que la flèche désigne, dans le sens qu’elle indique.</p>
+<div class="stats">
+<div class="stat"><b id="score">0</b><span>Score</span></div>
+<div class="stat"><b id="time">60</b><span>Secondes</span></div>
+<div class="stat"><b id="streak">0</b><span>Série</span></div>
+<div class="stat"><b id="best">0</b><span>Record</span></div>
+</div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<div id="barw"><div id="bar"></div></div>
+<div id="msg">Appuie sur Jouer pour voir la première flèche.</div>
+<button id="go">Jouer (60 s)</button>
+<div class="hint">La flèche est posée sur une pièce : la rangée (ou la colonne) de cette pièce doit glisser dans le sens de la flèche. Bon coup : 100 points, plus jusqu’à 50 de bonus de rapidité, multipliés par ta série (jusqu’à x3). Mauvais coup : −20 points et la série retombe à zéro. Tu as 5 secondes par flèche.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$("cv"),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.1,100);
+camera.position.set(0,0,7.6);camera.lookAt(0,0,0);
+scene.add(new THREE.AmbientLight(0xffffff,.5));
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(-3,5,8);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,.3);dl2.position.set(5,-3,4);scene.add(dl2);
+// halo en arrière-plan pour la profondeur
+(function(){
+  const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  const g=x.createRadialGradient(64,64,6,64,64,62);g.addColorStop(0,"rgba(20,184,166,.35)");g.addColorStop(1,"rgba(20,184,166,0)");
+  x.fillStyle=g;x.fillRect(0,0,128,128);
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+  p.position.z=-3;scene.add(p);
+})();
+const holder=new THREE.Group();scene.add(holder);const cube=new THREE.Group();holder.add(cube);
+const tilt={x:0,y:0,vx:0,vy:0,tx:0,ty:0};
+const rr=(s,r)=>{const sh=new THREE.Shape(),h=s/2;
+  sh.moveTo(-h+r,-h);sh.lineTo(h-r,-h);sh.quadraticCurveTo(h,-h,h,-h+r);sh.lineTo(h,h-r);sh.quadraticCurveTo(h,h,h-r,h);
+  sh.lineTo(-h+r,h);sh.quadraticCurveTo(-h,h,-h,h-r);sh.lineTo(-h,-h+r);sh.quadraticCurveTo(-h,-h,-h+r,-h);return sh};
+const bodyG=new THREE.BoxGeometry(.97,.97,.97);
+const stG=new THREE.ExtrudeGeometry(rr(.74,.12),{depth:.03,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:3});
+const bodyM=new THREE.MeshLambertMaterial({color:0x0b1020}),stM=new THREE.MeshLambertMaterial({color:0x22d3ee,emissive:0x0a3d52});
+const DIRS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const cubies=[];
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+  if(!x&&!y&&!z)continue;
+  const m=new THREE.Mesh(bodyG,bodyM);m.position.set(x,y,z);
+  const p=[x,y,z];
+  DIRS.forEach(d=>{const i=d.findIndex(v=>v!==0);if(p[i]!==d[i])return;
+    const s=new THREE.Mesh(stG,stM),n=new THREE.Vector3(...d);
+    s.position.copy(n).multiplyScalar(.485);s.lookAt(n.clone().multiplyScalar(2));m.add(s)});
+  cube.add(m);cubies.push(m);
+}
+// flèche guide
+const arrow=(function(){
+  const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  x.fillStyle="rgba(255,183,3,.95)";x.beginPath();x.arc(64,64,58,0,7);x.fill();
+  x.fillStyle="#1a1a1a";x.beginPath();x.moveTo(22,52);x.lineTo(64,52);x.lineTo(64,30);x.lineTo(106,64);x.lineTo(64,98);x.lineTo(64,76);x.lineTo(22,76);x.closePath();x.fill();
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.85,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  m.renderOrder=10;m.visible=false;m.position.z=1.7;holder.add(m);return m;
+})();
+function resize(){const s=$("wrap").clientWidth;renderer.setSize(s,s,false)}
+addEventListener("resize",resize);resize();
+(function loop(t){
+  arrow.scale.setScalar(1+.08*Math.sin(t/180));
+  tilt.vx+=(tilt.tx-tilt.x)*.12;tilt.vx*=.72;tilt.x+=tilt.vx;
+  tilt.vy+=(tilt.ty-tilt.y)*.12;tilt.vy*=.72;tilt.y+=tilt.vy;
+  holder.rotation.x=tilt.x;holder.rotation.y=tilt.y;
+  renderer.render(scene,camera);requestAnimationFrame(loop);
+})(0);
+function snap(c){
+  c.position.set(Math.round(c.position.x),Math.round(c.position.y),Math.round(c.position.z));
+  const m=new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion),e=m.elements;
+  for(let i=0;i<16;i++)e[i]=Math.round(e[i]);
+  c.quaternion.setFromRotationMatrix(m);
+}
+// --- jeu ---
+const ARROWS={right:{ax:"y",dir:1,rot:0},left:{ax:"y",dir:-1,rot:Math.PI},up:{ax:"x",dir:-1,rot:Math.PI/2},down:{ax:"x",dir:1,rot:-Math.PI/2}};
+const KEYS=Object.keys(ARROWS);
+let playing=false,score=0,left=60,streak=0,tg=null,best=0,timer=null;
+try{best=+localStorage.getItem("cubefleche-best")||0}catch(e){}
+function hud(){$("score").textContent=score;$("time").textContent=Math.ceil(left);$("streak").textContent=streak;$("best").textContent=best}
+function newTarget(){
+  const a=ARROWS[KEYS[Math.floor(Math.random()*4)]],cx=Math.floor(Math.random()*3)-1,cy=Math.floor(Math.random()*3)-1;
+  tg={ax:a.ax,dir:a.dir,layer:a.ax==="y"?cy:cx,t0:performance.now()};
+  arrow.position.set(cx,cy,1.7);arrow.rotation.z=a.rot;arrow.visible=true;
+}
+function judge(ax,layer,dir){
+  if(!playing||!tg)return;
+  let txt;
+  if(ax===tg.ax&&layer===tg.layer&&dir===tg.dir){
+    const sec=(performance.now()-tg.t0)/1000,bonus=Math.round(Math.max(0,50*(1-sec/3))),mult=1+.25*Math.min(streak,8);
+    const pts=Math.round((100+bonus)*mult);streak++;score+=pts;fx(true,"+"+pts);
+    txt=`Bien joué ! +${pts} points`+(bonus?` (dont ${bonus} de rapidité)`:"");
+  }else{
+    txt=(ax===tg.ax&&layer===tg.layer)?"Bonne rangée, mauvais sens ! −20":"Ce n’était pas la bonne rangée ! −20";
+    streak=0;score=Math.max(0,score-20);fx(false,"−20");
+  }
+  $("msg").textContent=txt;hud();newTarget();
+}
+function fx(ok,t){
+  const w=$("wrap");w.classList.remove("ok","ko");void w.offsetWidth;w.classList.add(ok?"ok":"ko");setTimeout(()=>w.classList.remove("ok","ko"),400);
+  const p=document.createElement("div");p.className="pop";p.textContent=t;p.style.color=ok?"#86efac":"#fca5a5";w.appendChild(p);setTimeout(()=>p.remove(),900);
+}
+function start(){
+  playing=true;score=0;left=60;streak=0;
+  $("go").disabled=true;$("msg").textContent="C’est parti !";newTarget();hud();
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    left-=.1;
+    const el=performance.now()-tg.t0;
+    $("bar").style.width=Math.max(0,100-el/50)+"%";
+    if(el>5000){streak=0;$("msg").textContent="Trop lent ! Nouvelle flèche.";newTarget()}
+    if(left<=0){left=0;stop()}
+    hud();
+  },100);
+}
+function stop(){
+  playing=false;tg=null;clearInterval(timer);arrow.visible=false;$("bar").style.width="0";
+  $("go").disabled=false;$("go").textContent="Rejouer";
+  const rec=score>best;if(rec){best=score;try{localStorage.setItem("cubefleche-best",best)}catch(e){}}
+  $("msg").textContent=`Temps écoulé ! Score : ${score}`+(rec?" (nouveau record !)":"");hud();
+}
+$("go").onclick=start;
+
+// --- interaction ---
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+let st=null,busy=false;
+const PX=110,HALF=Math.PI/2;
+cv.addEventListener("pointerdown",e=>{
+  if(busy)return;
+  const r=cv.getBoundingClientRect();
+  mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse,camera);
+  const h=ray.intersectObjects(cubies,false)[0];
+  if(!h)return;
+  st={obj:h.object,x0:e.clientX,y0:e.clientY,ax:null,ang:0};
+  cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";
+});
+cv.addEventListener("pointermove",e=>{
+  if(!st)return;
+  const dx=e.clientX-st.x0,dy=e.clientY-st.y0;
+  if(!st.ax){
+    if(Math.hypot(dx,dy)<8)return;
+    st.ax=Math.abs(dx)>=Math.abs(dy)?"y":"x";
+    st.layer=Math.round(st.obj.position[st.ax]);
+    st.cs=cubies.filter(c=>Math.round(c.position[st.ax])===st.layer);
+    st.piv=new THREE.Group();cube.add(st.piv);cube.updateMatrixWorld(true);
+    st.cs.forEach(c=>st.piv.add(c));
+  }
+  const comp=st.ax==="y"?dx:dy;
+  st.ang=Math.max(-HALF,Math.min(HALF,comp/PX*HALF));
+  st.piv.rotation[st.ax]=st.ang;tilt["t"+st.ax]=st.ang*.06;
+});
+function release(){
+  cv.style.cursor="grab";
+  if(!st)return;
+  const s=st;st=null;
+  if(!s.ax)return;
+  busy=true;
+  const k=Math.abs(s.ang)/HALF<.35?0:Math.sign(s.ang),target=k*HALF,from=s.ang,t0=performance.now();
+  tilt["t"+s.ax]=k*HALF*.06;
+  (function step(now){
+    const f=Math.max(0,Math.min(1,(now-t0)/160));
+    s.piv.rotation[s.ax]=from+(target-from)*(1-Math.pow(1-f,3));
+    if(f<1)return requestAnimationFrame(step);
+    s.piv.updateMatrixWorld(true);
+    s.piv.updateMatrix();s.cs.forEach(c=>{c.applyMatrix4(s.piv.matrix);cube.add(c);snap(c)});cube.remove(s.piv);busy=false;
+    tilt.tx=0;tilt.ty=0;if(k){tilt["v"+s.ax]+=k*.015;judge(s.ax,s.layer,k)}
+  })(t0);
+}
+cv.addEventListener("pointerup",release);cv.addEventListener("pointercancel",release);
+
+// --- niveaux de difficulté (remplacent la logique de cible précédente) ---
+const LV=[
+  {n:"Niveau 1 · Repère",steps:1,arrow:false,base:60,time:6},
+  {n:"Niveau 2 · Flèche",steps:1,arrow:true,base:100,time:5},
+  {n:"Niveau 3 · Double",steps:2,arrow:true,base:100,time:8},
+  {n:"Niveau 4 · Triple",steps:3,arrow:true,base:100,time:10}
+];
+let mk=[],cur=0;
+const lvIdx=()=>streak>=15?3:streak>=10?2:streak>=5?1:0;
+const lvEl=document.createElement("div");lvEl.id="lvl";$("barw").after(lvEl);
+document.querySelector(".sub").textContent="Fais glisser la rangée désignée par le repère ou la flèche.";
+document.querySelector(".hint").textContent="Un repère ou une flèche est posé sur une pièce. Niveau 1 : tourne la rangée ou la colonne de la pièce marquée, dans le sens que tu veux. Niveau 2 (série de 5) : suis le sens de la flèche. Niveau 3 (série de 10) : deux flèches à enchaîner dans l’ordre. Niveau 4 (série de 15) : trois flèches ! Chaque bon coup rapporte des points, avec un bonus de rapidité et un multiplicateur de série. Une erreur fait perdre 20 points et ramène la série, donc le niveau, à zéro.";
+$("msg").textContent="Appuie sur Jouer pour commencer.";
+function makeMk(s,num){
+  const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  x.lineJoin="round";x.strokeStyle="rgba(0,0,0,.6)";x.fillStyle="#fff";x.lineWidth=7;
+  x.save();x.translate(64,64);
+  if(s.any){x.beginPath();x.arc(0,0,20,0,7);x.stroke();x.fill()}
+  else{x.rotate(-s.rot);x.beginPath();x.moveTo(-28,-9);x.lineTo(2,-9);x.lineTo(2,-23);x.lineTo(32,0);x.lineTo(2,23);x.lineTo(2,9);x.lineTo(-28,9);x.closePath();x.stroke();x.fill()}
+  x.restore();
+  if(num){x.font="bold 30px system-ui,sans-serif";x.textAlign="center";x.lineWidth=5;x.strokeText(num,108,28);x.fillText(num,108,28)}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.65,.65),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  m.renderOrder=10;return m;
+}
+function clearMk(){mk.forEach(m=>{holder.remove(m.mesh);m.mesh.material.map.dispose();m.mesh.material.dispose();m.mesh.geometry.dispose()});mk=[]}
+function setMarks(){mk.forEach((m,j)=>{m.mesh.visible=j>=tg.i;m.mesh.material.opacity=j===tg.i?1:.4})}
+(function pl(t){mk.forEach((m,j)=>m.mesh.scale.setScalar(tg&&j===tg.i?1+.02*Math.sin(t/260):1));requestAnimationFrame(pl)})(0);
+function newTarget(){
+  clearMk();
+  const idx=lvIdx(),L=LV[idx];
+  if(idx>cur)$("msg").textContent="Niveau supérieur : "+L.n+" !";
+  cur=idx;
+  const used=new Set(),steps=[];
+  while(steps.length<L.steps){
+    const cx=Math.floor(Math.random()*3)-1,cy=Math.floor(Math.random()*3)-1,k=cx+","+cy;
+    if(used.has(k))continue;used.add(k);
+    const a=ARROWS[KEYS[Math.floor(Math.random()*4)]];
+    steps.push({cx,cy,ax:a.ax,dir:a.dir,rot:a.rot,layer:a.ax==="y"?cy:cx,any:!L.arrow});
+  }
+  steps.forEach((s,i)=>{
+    const mesh=makeMk(s,L.steps>1?i+1:0);mesh.position.set(s.cx,s.cy,1.62);holder.add(mesh);mk.push({mesh,s});
+  });
+  const now=performance.now();
+  tg={steps,i:0,t0:now,st0:now,limit:L.time*1000};
+  setMarks();lvEl.textContent=L.n;
+}
+function judge(ax,layer,dir){
+  if(!playing||!tg)return;
+  const s=tg.steps[tg.i];
+  const ok=s.any?((ax==="y"&&layer===s.cy)||(ax==="x"&&layer===s.cx)):(ax===s.ax&&layer===s.layer&&dir===s.dir);
+  if(ok){
+    const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,50*(1-sec/3))),mult=1+.25*Math.min(streak,8);
+    const pts=Math.round((LV[cur].base+bonus)*mult);
+    streak++;score+=pts;fx(true,"+"+pts);
+    $("msg").textContent=`Bien joué ! +${pts} points`+(bonus?` (dont ${bonus} de rapidité)`:"");
+    if(++tg.i<tg.steps.length){tg.st0=performance.now();setMarks()}else newTarget();
+  }else{
+    $("msg").textContent=s.any?"Ce n’est pas la bonne pièce ! −20":(ax===s.ax&&layer===s.layer?"Bonne rangée, mauvais sens ! −20":"Ce n’était pas la bonne rangée ! −20");
+    streak=0;score=Math.max(0,score-20);fx(false,"−20");newTarget();
+  }
+  hud();
+}
+function start(){
+  playing=true;score=0;left=60;streak=0;cur=0;
+  $("go").disabled=true;newTarget();$("msg").textContent="C’est parti ! Tourne la rangée de la pièce marquée.";hud();
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    left-=.1;
+    const el=performance.now()-tg.t0;
+    $("bar").style.width=Math.max(0,100-el/tg.limit*100)+"%";
+    if(el>tg.limit){streak=0;$("msg").textContent="Trop lent ! Nouvelle cible.";newTarget()}
+    if(left<=0){left=0;stop()}
+    hud();
+  },100);
+}
+function stop(){
+  playing=false;tg=null;clearInterval(timer);clearMk();$("bar").style.width="0";lvEl.textContent="";
+  $("go").disabled=false;$("go").textContent="Rejouer";
+  const rec=score>best;if(rec){best=score;try{localStorage.setItem("cubefleche-best",best)}catch(e){}}
+  $("msg").textContent=`Temps écoulé ! Score : ${score}`+(rec?" (nouveau record !)":"");hud();
+}
+// --- boutique de skins ---
+const SK=[
+  {id:"neon",n:"Néon",p:0,c:0x22d3ee,e:0x0a3d52,body:0x0b1020,sw:"#22d3ee"},
+  {id:"rose",n:"Bonbon",p:400,c:0xf472b6,e:0x4a1230,body:0x1a0b17,sw:"#f472b6"},
+  {id:"lime",n:"Matrix",p:800,c:0x4ade80,e:0x0b3d1c,body:0x04120a,sw:"#4ade80"},
+  {id:"or",n:"Or massif",p:1500,c:0xfbbf24,e:0x4a3300,body:0x1a1305,sw:"#fbbf24"},
+  {id:"lave",n:"Lave",p:2000,c:0xf97316,e:0x5a1a00,body:0x1c0a06,sw:"#f97316"},
+  {id:"glace",n:"Glace",p:2500,c:0xe0f2fe,e:0x1b3350,body:0x0f2744,sw:"#e0f2fe"},
+  {id:"arc",n:"Arc-en-ciel",p:4000,rainbow:true,body:0x0b1020,sw:"linear-gradient(135deg,#f43f5e,#f59e0b,#22c55e,#3b82f6,#a855f7)"}
+];
+let save={coins:0,owned:["neon"],skin:"neon"};
+try{const s=JSON.parse(localStorage.getItem("cubefleche-save")||"null");if(s&&Array.isArray(s.owned))save=Object.assign(save,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem("cubefleche-save",JSON.stringify(save))}catch(e){}};
+function applySkin(id){
+  const k=SK.find(s=>s.id===id)||SK[0];let n=0;
+  bodyM.color.set(k.body);if(!k.rainbow){stM.color.set(k.c);stM.emissive.set(k.e)}
+  cubies.forEach(c=>c.children.forEach(s=>{
+    if(s.material!==stM)s.material.dispose();
+    const h=(n*37%360)/360;
+    s.material=k.rainbow?new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(h,.75,.55),emissive:new THREE.Color().setHSL(h,.8,.15)}):stM;n++;
+  }));
+}
+const cs=document.createElement("div");cs.className="stat";cs.innerHTML='<b id="coins">0</b><span>Pièces</span>';document.querySelector(".stats").appendChild(cs);
+const hud0=hud;hud=function(){hud0();$("coins").textContent=save.coins};
+const stop0=stop;
+stop=function(){const was=playing;stop0();if(false){save.coins+=score;persist();$("msg").textContent+=` · +${score} pièces`;hud()}};
+const shopBtn=document.createElement("button");shopBtn.id="shopbtn";shopBtn.textContent="Boutique";
+const row=document.createElement("div");row.style.cssText="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px";
+$("go").before(row);row.append($("go"),shopBtn);
+const shop=document.createElement("div");shop.id="shop";
+shop.innerHTML='<div id="panel"><div class="sh"><h2>Boutique</h2><span>Pièces : <b id="coinsShop">0</b></span><button id="close" aria-label="Fermer">✕</button></div><div id="skins"></div></div>';
+document.body.appendChild(shop);
+function renderShop(){
+  $("coinsShop").textContent=save.coins;
+  const list=$("skins");list.innerHTML="";
+  SK.forEach(k=>{
+    const own=save.owned.includes(k.id),eq=save.skin===k.id;
+    const d=document.createElement("div");d.className="sk"+(eq?" eq":"");
+    d.innerHTML=`<i style="background:${k.sw}"></i><b>${k.n}</b><span>${own?(eq?"Équipé":"Possédé"):k.p+" pièces"}</span>`;
+    const b=document.createElement("button");
+    b.textContent=eq?"✓":own?"Équiper":"Acheter";b.disabled=eq||(!own&&save.coins<k.p);
+    b.onclick=()=>{if(!own){save.coins-=k.p;save.owned.push(k.id)}save.skin=k.id;persist();applySkin(k.id);hud();renderShop()};
+    d.appendChild(b);list.appendChild(d);
+  });
+}
+shopBtn.onclick=()=>{if(playing){$("msg").textContent="Termine la manche avant d’ouvrir la boutique.";return}renderShop();shop.classList.add("open")};
+$("close").onclick=()=>shop.classList.remove("open");
+shop.addEventListener("click",e=>{if(e.target===shop)shop.classList.remove("open")});
+if(!save.owned.includes(save.skin))save.skin="neon";
+applySkin(save.skin);
+// --- modes de jeu, pièces gagnées en jouant, points plus lents ---
+const MODES={
+  chrono:{n:"Chrono",d:"60 secondes, un maximum de points. Pas de vies.",time:60,lives:0,lim:true},
+  survie:{n:"Survie",d:"3 vies, aucune limite de temps. Une erreur coûte une vie.",time:0,lives:3,lim:false},
+  subite:{n:"Mort subite",d:"1 seule vie, et le temps par cible diminue.",time:0,lives:1,lim:true,shrink:true},
+  zen:{n:"Zen",d:"Sans temps ni vies, pour s’entraîner. Pas de pièces gagnées.",time:0,lives:0,lim:false,zen:true}
+};
+let mode="chrono",lives=0,nMoves=0;
+[30,50,50,50].forEach((b,i)=>LV[i].base=b);
+[0,40,80,150,200,250,400].forEach((p,i)=>SK[i].p=p);
+if(!save.bests)save.bests={};
+if(save.bests.chrono===undefined)save.bests.chrono=best;
+best=save.bests[mode]||0;
+document.querySelector(".hint").textContent="Choisis un mode, puis tourne la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 5) : une flèche. Niveau 3 (série de 10) : deux flèches à enchaîner. Niveau 4 (série de 15) : trois flèches. Chaque bon coup rapporte des points (avec un petit bonus de rapidité et de série) et des pièces : 1 au niveau 1, 2 au niveau 2, et ainsi de suite. Parfois une pièce dorée remplace la flèche : tourne sa rangée ou sa colonne pour gagner 5 pièces. Une erreur remet la série à zéro.";
+function makeMk(s,num){
+  const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  x.lineJoin="round";x.strokeStyle="rgba(0,0,0,.6)";x.fillStyle="#fff";x.lineWidth=7;
+  x.save();x.translate(64,64);
+  if(s.coin){
+    const g=x.createRadialGradient(-6,-6,2,0,0,28);g.addColorStop(0,"#fff3b0");g.addColorStop(1,"#f5b301");
+    x.fillStyle=g;x.strokeStyle="#8a5a00";x.lineWidth=5;x.beginPath();x.arc(0,0,28,0,7);x.fill();x.stroke();
+    x.lineWidth=3;x.beginPath();x.arc(0,0,17,0,7);x.stroke();
+  }else if(s.any){x.beginPath();x.arc(0,0,20,0,7);x.stroke();x.fill()}
+  else{x.rotate(-s.rot);x.beginPath();x.moveTo(-28,-9);x.lineTo(2,-9);x.lineTo(2,-23);x.lineTo(32,0);x.lineTo(2,23);x.lineTo(2,9);x.lineTo(-28,9);x.closePath();x.stroke();x.fill()}
+  x.restore();
+  if(num){x.font="bold 30px system-ui,sans-serif";x.textAlign="center";x.lineWidth=5;x.strokeText(num,108,28);x.fillText(num,108,28)}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.65,.65),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
+  m.renderOrder=10;return m;
+}
+function hud(){
+  const M=MODES[mode];
+  $("score").textContent=score;
+  $("time").textContent=M.time?Math.ceil(left):M.lives?"♥".repeat(Math.max(0,lives)):"∞";
+  $("time").nextElementSibling.textContent=M.time?"Secondes":M.lives>1?"Vies":M.lives?"Vie":"Libre";
+  $("streak").textContent=streak;$("best").textContent=best;
+  $("modes").style.opacity=playing?.45:1;
+}
+function next(){newTarget(nMoves>1&&!(tg&&tg.coin)&&Math.random()<.18)}
+function newTarget(coin){
+  clearMk();
+  const idx=lvIdx(),L=LV[idx],M=MODES[mode];
+  if(idx>cur)$("msg").textContent="Niveau supérieur : "+L.n+" !";
+  cur=idx;
+  const n=coin?1:L.steps,used=new Set(),steps=[];
+  while(steps.length<n){
+    const cx=Math.floor(Math.random()*3)-1,cy=Math.floor(Math.random()*3)-1,k=cx+","+cy;
+    if(used.has(k))continue;used.add(k);
+    const a=ARROWS[KEYS[Math.floor(Math.random()*4)]];
+    steps.push({cx,cy,ax:a.ax,dir:a.dir,rot:a.rot,layer:a.ax==="y"?cy:cx,any:coin||!L.arrow,coin:!!coin});
+  }
+  steps.forEach((s,i)=>{const mesh=makeMk(s,n>1?i+1:0);mesh.position.set(s.cx,s.cy,1.62);holder.add(mesh);mk.push({mesh,s})});
+  let lim=0;
+  if(M.lim){lim=(coin?4:L.time)*1000;if(M.shrink&&!coin)lim=Math.max(1800,lim-nMoves*120)}
+  const now=performance.now();
+  tg={steps,i:0,t0:now,st0:now,limit:lim,coin:!!coin};
+  setMarks();lvEl.textContent=coin?"Pièce bonus !":L.n;
+}
+function judge(ax,layer,dir){
+  if(!playing||!tg)return;
+  const s=tg.steps[tg.i],M=MODES[mode];
+  const ok=s.any?((ax==="y"&&layer===s.cy)||(ax==="x"&&layer===s.cx)):(ax===s.ax&&layer===s.layer&&dir===s.dir);
+  if(tg.coin){
+    if(ok){const g=M.zen?0:5;save.coins+=g;score+=10;persist();fx(true,g?"+"+g+" pièces":"+10");$("msg").textContent=g?"Pièce récupérée ! +5 pièces":"Bien joué !"}
+    else $("msg").textContent="La pièce a disparu…";
+    next();hud();return;
+  }
+  if(ok){
+    const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3))),mult=1+.1*Math.min(streak,10);
+    const pts=Math.round((LV[cur].base+bonus)*mult),g=M.zen?0:cur+1;
+    streak++;score+=pts;save.coins+=g;persist();fx(true,"+"+pts);
+    $("msg").textContent=`Bien joué ! +${pts} points`+(g?` · +${g} pièce${g>1?"s":""}`:"");
+    if(++tg.i<tg.steps.length){tg.st0=performance.now();setMarks()}else{nMoves++;next()}
+  }else{
+    streak=0;
+    const why=s.any?"Ce n’est pas la bonne pièce !":(ax===s.ax&&layer===s.layer?"Bonne rangée, mauvais sens !":"Ce n’était pas la bonne rangée !");
+    if(M.lives){lives--;fx(false,"♥ −1");$("msg").textContent=why+" Une vie en moins.";if(lives<=0){stop();return}}
+    else if(M.zen){fx(false,"Raté");$("msg").textContent=why}
+    else{score=Math.max(0,score-10);fx(false,"−10");$("msg").textContent=why+" −10"}
+    next();
+  }
+  hud();
+}
+function tick(){
+  const M=MODES[mode];
+  if(!tg)return;
+  const el=performance.now()-tg.t0;
+  $("bar").style.width=tg.limit?Math.max(0,100-el/tg.limit*100)+"%":"0";
+  if(tg.limit&&el>tg.limit){
+    if(tg.coin){$("msg").textContent="La pièce a disparu…";next()}
+    else{
+      streak=0;$("msg").textContent="Trop lent !";
+      if(M.lives){lives--;fx(false,"♥ −1");if(lives<=0){stop();return}}
+      next();
+    }
+  }
+  if(M.time){left-=.1;if(left<=0){left=0;stop();return}}
+  hud();
+}
+function start(){
+  const M=MODES[mode];
+  playing=true;score=0;streak=0;cur=0;nMoves=0;left=M.time;lives=M.lives;
+  $("go").textContent="Terminer";
+  newTarget(false);$("msg").textContent="C’est parti ! Tourne la rangée de la pièce marquée.";hud();
+  clearInterval(timer);timer=setInterval(tick,100);
+}
+function stop(){
+  const M=MODES[mode];
+  playing=false;tg=null;clearInterval(timer);clearMk();$("bar").style.width="0";lvEl.textContent="";
+  $("go").disabled=false;$("go").textContent="Rejouer";
+  const rec=score>(save.bests[mode]||0);
+  if(rec)save.bests[mode]=score;persist();best=save.bests[mode]||0;
+  $("msg").textContent=`${M.time?"Temps écoulé":"Partie terminée"} ! Score : ${score}`+(rec?" (nouveau record !)":"");
+  hud();
+}
+$("go").onclick=()=>playing?stop():start();
+const mo=document.createElement("div");mo.id="modes";
+const md=document.createElement("div");md.id="mdesc";md.textContent=MODES[mode].d;
+Object.keys(MODES).forEach(k=>{
+  const b=document.createElement("button");b.className="chip"+(k===mode?" on":"");b.textContent=MODES[k].n;
+  b.onclick=()=>{
+    if(playing)return;
+    mode=k;best=save.bests[k]||0;
+    [...mo.children].forEach(c=>c.classList.toggle("on",c===b));
+    md.textContent=MODES[k].d;$("msg").textContent="Mode "+MODES[k].n+" : appuie sur Jouer.";hud();
+  };
+  mo.appendChild(b);
+});
+row.before(mo,md);
+// --- style, animations plus sûres, skins animés ---
+{const lk=document.createElement("link");lk.rel="stylesheet";lk.href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap";document.head.appendChild(lk)}
+{const h=document.querySelector(".hint"),d=document.createElement("details"),sm=document.createElement("summary"),p=document.createElement("p");
+ d.className="hint";sm.textContent="Comment jouer ?";p.textContent=h.textContent;d.append(sm,p);h.replaceWith(d)}
+var fxT=0;
+function fx(ok,t){
+  const w=$("wrap");w.classList.remove("ok","ko");void w.offsetWidth;w.classList.add(ok?"ok":"ko");
+  clearTimeout(fxT);fxT=setTimeout(()=>w.classList.remove("ok","ko"),400);
+  w.querySelectorAll(".pop").forEach(e=>e.remove());
+  const p=document.createElement("div");p.className="pop";p.textContent=t;p.style.color=ok?"#86efac":"#fca5a5";w.appendChild(p);setTimeout(()=>p.remove(),700);
+}
+SK.push(
+  {id:"violet",n:"Violet",p:60,c:0xa78bfa,e:0x2a1a5e,body:0x120c24,sw:"#a78bfa"},
+  {id:"menthe",n:"Menthe",p:100,c:0x5eead4,e:0x0b3b36,body:0x0a1f1d,sw:"#5eead4"},
+  {id:"chrome",n:"Chrome",p:300,c:0xcbd5e1,e:0x1e293b,body:0x111827,sw:"#cbd5e1"},
+  {id:"aurore",n:"Aurore",p:300,body:0x0b1020,sw:"linear-gradient(135deg,#22d3ee,#a855f7)",an:"hue",anim:(s,i,T)=>[.5+.18*Math.sin(T*.7+s*.8),.8,.5+.08*Math.sin(T*1.2+s)]},
+  {id:"pulsar",n:"Pulsar",p:350,body:0x06141a,sw:"#22d3ee",an:"glow",anim:(s,i,T)=>[.52,.9,.4+.16*Math.sin(T*2.2+i*.05)]},
+  {id:"braise",n:"Braise",p:450,body:0x1a0a06,sw:"linear-gradient(135deg,#ef4444,#f59e0b)",an:"glow",anim:(s,i,T)=>[.02+.05*(.5+.5*Math.sin(T*3+i*1.7)),1,.45+.12*Math.sin(T*5+i*2.3)]},
+  {id:"galaxie",n:"Galaxie",p:600,body:0x070a1c,sw:"linear-gradient(135deg,#312e81,#7c3aed)",an:"glow",anim:(s,i,T)=>[.72+.06*Math.sin(i),.7,.3+Math.max(0,Math.sin(T*1.3+i*7.7)-.85)*3*.5]},
+  {id:"prisme",n:"Prisme",p:800,body:0x0b1020,sw:"linear-gradient(135deg,#f43f5e,#f59e0b,#22c55e,#3b82f6,#a855f7)",an:"hue",anim:(s,i,T)=>[T*.1+i*.03,.85,.55]}
+);
+var AM=[],AN=null;
+function applySkin(id){
+  const k=SK.find(s=>s.id===id)||SK[0];let n=0;
+  bodyM.color.set(k.body);if(k.c!==undefined){stM.color.set(k.c);stM.emissive.set(k.e)}
+  AM=[];AN=k.anim||null;
+  cubies.forEach(c=>c.children.forEach(s=>{
+    if(s.material!==stM)s.material.dispose();
+    if(k.rainbow||k.anim){
+      const h=(n*37%360)/360,m=new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(h,.75,.55),emissive:new THREE.Color().setHSL(h,.8,.15)});
+      s.material=m;AM.push({m,s,i:n});
+    }else s.material=stM;
+    n++;
+  }));
+}
+(function an(t){
+  if(AN){const T=t/1000;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)})}
+  requestAnimationFrame(an);
+})(0);
+function renderShop(){
+  $("coinsShop").textContent=save.coins;
+  const list=$("skins");list.innerHTML="";
+  [...SK].sort((a,b)=>a.p-b.p).forEach(k=>{
+    const own=save.owned.includes(k.id),eq=save.skin===k.id;
+    const d=document.createElement("div");d.className="sk"+(eq?" eq":"");
+    d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b>${k.anim?"<em>Animé</em>":""}<span>${own?(eq?"Équipé":"Possédé"):k.p+" pièces"}</span>`;
+    const b=document.createElement("button");
+    b.textContent=eq?"✓":own?"Équiper":"Acheter";b.disabled=eq||(!own&&save.coins<k.p);
+    b.onclick=()=>{if(!own){save.coins-=k.p;save.owned.push(k.id)}save.skin=k.id;persist();applySkin(k.id);hud();renderShop()};
+    d.appendChild(b);list.appendChild(d);
+  });
+}
+applySkin(save.skin);
+hud();
+</script>
+</body>
+</html>
