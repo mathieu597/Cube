@@ -74,3 +74,9 @@ create policy "marche retrait" on public.market for delete to anon, authenticate
 
 grant select, insert, delete on public.market to anon, authenticated;
 grant update (sold, buyer_pid, claimed) on public.market to anon, authenticated;
+
+-- ============ Mode Classé (Elo) : à coller aussi dans « SQL Editor » ============
+-- Autorise le mode 'ranked' dans la table des scores (le score envoyé est alors l'Elo du joueur).
+alter table public.scores drop constraint if exists scores_mode_check;
+alter table public.scores add constraint scores_mode_check
+  check (mode in ('chrono','survie','subite','daily','ranked'));

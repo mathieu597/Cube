@@ -9,10 +9,12 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - Cube 3D avec relief (Three.js), contrôle au doigt ou à la souris
 - 5 niveaux qui montent avec ta série (7, 15, 24 puis 34) : repère, flèche, **file de 2**, **file de 3** (des flèches toujours visibles en transparence : quand tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît) puis **Piège** (les flèches rouges se jouent à l'envers)
 - Fond animé derrière le cube qui s'accélère avec ta série, secousses, étincelles et lueur qui change à chaque niveau
-- 5 modes : Chrono, Survie, Mort subite, Zen et **Défi du jour** (mêmes cibles pour tous les joueurs)
+- 6 modes : Chrono, Survie, Mort subite, Zen, **Défi du jour** et **Classé (Elo)** (mêmes cibles pour tous les joueurs)
 - **Classement en ligne** par mode, avec pseudo (optionnel, voir plus bas)
+- **Mode Classé (Elo)** : 60 secondes face à un adversaire fantôme dont le niveau est proche du tien. Tu bats son score pour gagner de l’Elo, sinon tu en perds (formule Elo classique, K = 40 pour les 10 premières parties puis 24). Divisions : Bronze, Argent (800), Or (1100), Platine (1400), Diamant (1700), Maître (2000). Classement en ligne par meilleur Elo (colle à nouveau `supabase.sql` pour autoriser ce mode). Le n°1 gagne le skin Couronne Classée
+- **Flèches** : un cercle blanc entoure la flèche 1, un triangle transparent entoure la flèche 2
 - **Bonus de case** : toucher (sans glisser) la case de la flèche à jouer rapporte des points, une fois par cible, avec un multiplicateur qui monte avec la difficulté (×1, ×1,5, ×2, ×3, ×4 du niveau 1 au niveau 5)
-- **Récompenses des n°1** : le premier de chaque classement (Chrono, Survie, Mort subite, Défi du jour) a son **pseudo en or** tant qu’il tient la place, et gagne pour toujours un **skin Couronne** propre à ce mode (jamais dans les packs)
+- **Récompenses des n°1** : le premier de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son **pseudo en or** tant qu’il tient la place, et gagne pour toujours un **skin Couronne** propre à ce mode (jamais dans les packs)
 - Points, bonus de rapidité, multiplicateur de série ; en Chrono, une erreur coûte 2 s et les niveaux 4 et 5 rendent du temps
 - **Packs et collection** : plus de pièces ni d’achat. Tu reçois **1 pack toutes les 10 minutes** (même hors ligne, 10 en stock maximum) ; chaque pack contient 3 skins (cubes ou fonds, le dernier au moins Rare). 4 raretés (Commun, Rare, Épique, Légendaire), **26 skins de cube** dont 14 animés et **19 fonds d’écran** animés. La **Boutique** a 2 onglets (Cubes, Fonds) pour équiper tes skins ; les skins verrouillés se trouvent dans les packs
 - Écran de résultat avec partage du score

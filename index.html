@@ -327,7 +327,7 @@ body.playing .tabbar{opacity:.45}
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
-  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, seule entourée d’un cercle blanc ; les suivantes sont plus petites et plus pâles. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3 puis ×4 au niveau 5. Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
+  <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; la suivante a un triangle transparent autour d’elle, et les autres sont plus petites et plus pâles. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3 puis ×4 au niveau 5. Le mode Classé t’oppose à un adversaire fantôme de ton niveau : tu gagnes ou perds de l’Elo selon le résultat (Bronze, Argent, Or, Platine, Diamant, Maître). Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4 et 5 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
 
@@ -527,7 +527,15 @@ const haloTex=(()=>{const c=document.createElement("canvas");c.width=c.height=12
   x.lineWidth=13;x.strokeStyle="rgba(0,0,0,.55)";x.beginPath();x.arc(64,64,52,0,7);x.stroke();
   x.lineWidth=7;x.strokeStyle="#fff";x.beginPath();x.arc(64,64,52,0,7);x.stroke();
   return new THREE.CanvasTexture(c)})();
-const halos=[0].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:haloTex,transparent:true,depthTest:false,depthWrite:false}));
+const triTex=(()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+  const cx=128,cy=128,r=56,pts=[[cx,cy-2*r],[cx+r*Math.sqrt(3),cy+r],[cx-r*Math.sqrt(3),cy+r]];
+  const path=()=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()};
+  x.lineJoin="round";x.fillStyle="rgba(255,255,255,.07)";path();x.fill();
+  x.lineWidth=14;x.strokeStyle="rgba(0,0,0,.55)";path();x.stroke();
+  x.lineWidth=7;x.strokeStyle="#fff";path();x.stroke();
+  return new THREE.CanvasTexture(c)})();
+// cercle blanc autour de la 1re flèche, triangle transparent autour de la 2e
+const halos=[haloTex,triTex].map((tx,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(k?1.6:.9,k?1.6:.9),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));
   m.renderOrder=9;m.visible=false;holder.add(m);return m});
 function buildCube(){
   cubies.forEach(c=>{c.children.forEach(s=>{if(s.material!==stM)s.material.dispose()});cube.remove(c)});
@@ -741,6 +749,7 @@ const MODES={
   survie:{n:"Survie",d:"3 vies, aucune limite de temps. Une erreur coûte une vie.",time:0,lives:3,lim:false,rank:true},
   subite:{n:"Mort subite",d:"1 seule vie, et le temps par cible diminue.",time:0,lives:1,lim:true,shrink:true,rank:true},
   daily:{n:"Défi du jour",d:"Comme le Chrono, mais avec les mêmes cibles pour tout le monde. Un classement par jour.",time:60,lives:0,lim:true,rank:true,bonus:true,daily:true},
+  ranked:{n:"Classé",d:"60 secondes face à un adversaire de ton niveau. Bats son score pour gagner de l’Elo, sinon tu en perds. Divisions de Bronze à Maître, classement par Elo.",time:60,lives:0,lim:true,rank:true,bonus:true,elo:true},
   zen:{n:"Zen",d:"Sans temps ni vies, pour s’entraîner. Pas de progression gagnée.",time:0,lives:0,lim:false,zen:true}
 };
 
@@ -780,6 +789,7 @@ SK.push( // skins réservés aux n°1 de chaque classement (jamais dans les pack
   {id:"cr_chrono",n:"Couronne Chrono",r:"k",crown:"chrono",body:0x1a1305,sw:"linear-gradient(135deg,#f59e0b,#fde047)",an:"glow",anim:(s,i,T)=>[.12+.03*Math.sin(T*1.5+s),.95,.45+.15*Math.sin(T*2.4+i*.2)]},
   {id:"cr_survie",n:"Roi de la Survie",r:"k",crown:"survie",body:0x04140a,sw:"linear-gradient(135deg,#16a34a,#fde047)",an:"hue",anim:(s,i,T)=>[.3-.17*(.5+.5*Math.sin(T*.9+s*.6)),.9,.46+.1*Math.sin(T*1.8+i*.15)]},
   {id:"cr_subite",n:"Éclair Royal",r:"k",crown:"subite",body:0x14060a,sw:"linear-gradient(135deg,#7f1d1d,#f43f5e)",an:"glow",anim:(s,i,T)=>[.99+.02*Math.sin(T*6+i),1,.34+.22*Math.max(0,Math.sin(T*4+i*3.1))]},
+  {id:"cr_ranked",n:"Couronne Classée",r:"k",crown:"ranked",body:0x080c1f,sw:"linear-gradient(135deg,#60a5fa,#c084fc)",an:"hue",anim:(s,i,T)=>[.6+.16*(.5+.5*Math.sin(T*.7+s*.5)),.85,.55+.08*Math.sin(T*2.1+i*.25)]},
   {id:"cr_daily",n:"Couronne du Jour",r:"k",crown:"daily",body:0x061420,sw:"linear-gradient(135deg,#fde047,#22d3ee)",an:"hue",anim:(s,i,T)=>[.14+.38*(.5+.5*Math.sin(T*.8+s*.7)),.9,.52+.08*Math.sin(T*2+i*.3)]}
 );
 const RAR={k:{n:"Couronne",col:"#fde047",w:0,v:0},c:{n:"Commun",col:"#94a3b8",w:60,v:1},r:{n:"Rare",col:"#38bdf8",w:28,v:3},e:{n:"Épique",col:"#a855f7",w:9,v:8},l:{n:"Légendaire",col:"#fbbf24",w:3,v:25}},RK=["c","r","e","l","k"];
@@ -817,6 +827,27 @@ function crownCheck(m,rows){ // n°1 d’un classement : pseudo en or + skin Cou
   const k=crownSkin(m);let nw=false;
   if(held&&k&&!save.owned.includes(k.id)){save.owned.push(k.id);nw=true;toast("👑 N°1 "+MODES[m].n+" ! Skin « "+k.n+" » débloqué");sfx.rec()}
   if(held!==was||nw){persist();hud();if(curPage==="prof")renderProfile();if($("shop").classList.contains("open"))renderShop()}
+}
+/* --- Elo du mode Classé : chaque partie est un duel contre un adversaire fantôme de niveau proche --- */
+if(!save.elo||typeof save.elo!=="object")save.elo={r:1000,n:0,peak:1000};
+save.elo.r=Math.max(100,Math.round(+save.elo.r||1000));save.elo.n=Math.max(0,Math.round(+save.elo.n||0));save.elo.peak=Math.max(save.elo.r,Math.round(+save.elo.peak||0));
+const ELO_T=[[0,"Bronze","#cd7f32"],[800,"Argent","#cbd5e1"],[1100,"Or","#fbbf24"],[1400,"Platine","#5eead4"],[1700,"Diamant","#60a5fa"],[2000,"Maître","#c084fc"]];
+const tierOf=r=>{let t=ELO_T[0];for(const x of ELO_T)if(r>=x[0])t=x;return t};
+const eloMean=r=>Math.max(150,Math.round(900+1.5*(r-1000))); // score moyen d’un adversaire de ce niveau
+const GHOSTS=["Nova","Pixel","Blitz","Écho","Zéphyr","Rafale","Cobalt","Lynx","Orion","Vega","Titan","Mirage"];
+let ghost=null;
+function pickGhost(){
+  const r=Math.max(100,Math.round(save.elo.r+Math.random()*160-80));
+  const g=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
+  return{name:GHOSTS[Math.floor(Math.random()*GHOSTS.length)],r,target:Math.max(60,Math.round(eloMean(r)*(1+.15*Math.max(-2,Math.min(2,g)))))};
+}
+function eloPlay(sc,g){ // formule Elo classique : variation = K × (résultat − attendu)
+  const o=save.elo.r,E=1/(1+Math.pow(10,(g.r-o)/400));
+  const res=Math.abs(sc-g.target)<=g.target*.02?.5:(sc>g.target?1:0);
+  const K=save.elo.n<10?40:24,nr=Math.max(100,o+Math.round(K*(res-E)));
+  const promo=nr>o&&tierOf(nr)[1]!==tierOf(o)[1];
+  save.elo.r=nr;save.elo.n++;save.elo.peak=Math.max(save.elo.peak,nr);persist();
+  return{g,res,o,nr,d:nr-o,promo,tier:tierOf(nr)[1]};
 }
 async function refreshCrowns(){
   if(!ONLINE)return;
@@ -1049,6 +1080,7 @@ function renderProfile(){
   const bs=$("pBests");bs.textContent="";
   [["chrono","Chrono"],["survie","Survie"],["subite","Mort subite"]].forEach(([k,n])=>bs.appendChild(kvRow(n,save.bests[k]||0)));
   if(save.dailyBest&&save.dailyBest.day===dayKey())bs.appendChild(kvRow("Défi du jour",save.dailyBest.score));
+  bs.appendChild(kvRow("Classé",save.elo.n?tierOf(save.elo.r)[1]+" · "+save.elo.r+" Elo (max "+save.elo.peak+")":"Pas encore classé"));
   const co=$("pColl");co.textContent="";
   RK.forEach(r=>{
     const R=RAR[r],tot=SK.filter(x=>x.r===r).length+BGS.filter(x=>x.r===r).length,got=SK.filter(x=>x.r===r&&save.owned.includes(x.id)).length+BGS.filter(x=>x.r===r&&save.bgOwned.includes(x.id)).length,d=document.createElement("div");
@@ -1103,7 +1135,8 @@ function endRun(M){
 }
 
 /* --- rivalité dans le classement --- */
-function rivalText(rows){
+function rivalText(rows,m){
+  m=m||bmode;const pts=n=>m==="ranked"?n+" Elo":(n+" point"+(n>1?"s":""));
   if(!save.name)return "Choisis un pseudo pour défier les autres joueurs.";
   if(!rows.length)return "Personne n’a encore joué : pose le premier score et deviens le rival à battre !";
   const me=rows.findIndex(r=>r.pid===save.pid);
@@ -1136,7 +1169,7 @@ function afterRank(run,rows,i){
     Object.keys(save.ranks).forEach(k=>{if(k.startsWith("daily:")&&k!==key)delete save.ranks[k]});
     persist();checkAch();
   }
-  const r=rivalText(rows);
+  const r=rivalText(rows,run.mode);
   el.textContent=(t?t+" ":"")+(r||"");el.hidden=!el.textContent;
 }
 
@@ -1278,7 +1311,7 @@ function loop(t){
   halos.forEach((h,k)=>{
     const m=tg&&mk[tg.i+k];h.visible=!!m&&m.mesh.visible;
     if(h.visible){h.position.set(m.mesh.position.x,m.mesh.position.y,1.6);
-      h.scale.setScalar(SC*(k===0?1+.05*Math.sin(t/200):.78));h.material.opacity=k===0?1:.4}
+      h.scale.setScalar(SC*(k===0?1+.05*Math.sin(t/200):.78));h.material.opacity=k===0?1:.45}
   });
   if(AN){const T=t/1000;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)})}
   renderer.render(scene,camera);
@@ -1393,7 +1426,8 @@ function judge(ax,layer,dir){
   if(ok){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
     const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*(1+.25*(N-3))),g=0;
-    streak++;maxStreak=Math.max(maxStreak,streak);score+=pts;if(!M.zen)mEvt("streak",streak);save.coins+=g;runCoins+=g;persist();
+    streak++;maxStreak=Math.max(maxStreak,streak);score+=pts;if(!M.zen)mEvt("streak",streak);
+    if(ghost&&!ghost.passed&&score>ghost.target){ghost.passed=true;toast("Tu passes devant "+ghost.name+" !")}save.coins+=g;runCoins+=g;persist();
     burst(LV[cur].c,streak>=10?22:12);punch=Math.max(punch,.6);bgFlash=Math.max(bgFlash,.25);sfx.ok();fx(true,"+"+pts);
     let txt=`Bien joué ! +${pts} points`+(g?` · +${g} pièce${g>1?"s":""}`:"");
     if(LV[cur].roll){ // file qui avance : chaque flèche validée compte comme un coup
@@ -1452,7 +1486,10 @@ function start(){
   runDay=dayKey();lastTick=performance.now();noteBuf=[];ensureMissions();
   $("go").textContent="Terminer";anim=null;animBlock=0;recFired=false;runBest=getBest(mode);
   if(N!==3||builtN!==3){setSize(3);buildCube()}
-  newTarget(false);play("intro");$("msg").textContent="C’est parti ! Tourne la rangée de la pièce marquée.";hud();
+  newTarget(false);play("intro");$("msg").textContent="C’est parti ! Tourne la rangée de la pièce marquée.";
+  ghost=M.elo?pickGhost():null;
+  if(ghost)$("msg").textContent=`Classé · ${tierOf(save.elo.r)[1]} ${save.elo.r} Elo. Adversaire : ${ghost.name} (${ghost.r}), ${ghost.target} points à battre !`;
+  hud();
   clearInterval(timer);timer=setInterval(tick,100);
 }
 
@@ -1466,7 +1503,8 @@ function stop(){
   anim=null;animBlock=0;if(builtN!==N)buildCube();
   if(rec&&!MODES[mode].zen){play("record",{color:"#fbbf24",title:"Record battu !",sub:score+" points"})}else sfx.end();
   const pr=endRun(M);
-  lastRun={mode,score,streak:maxStreak,moves:nMoves,coins:runCoins,rec,day:runDay,timeUp:!!timeUp,xp:pr.xp,notes:pr.notes};
+  const elo=(M.elo&&ghost)?eloPlay(score,ghost):null;ghost=null;
+  lastRun={mode,score,streak:maxStreak,moves:nMoves,coins:runCoins,rec,day:runDay,timeUp:!!timeUp,xp:pr.xp,notes:pr.notes,elo};
   $("msg").textContent=`${timeUp?"Temps écoulé":"Partie terminée"} ! Score : ${score}`;
   hud();
   setTimeout(()=>{if(!playing&&lastRun)showResult(lastRun)},rec&&!RM?1500:450);
@@ -1717,14 +1755,14 @@ async function fetchBoard(m){
   return out;
 }
 async function postScore(run){
-  const body={mode:run.mode,pid:save.pid,name:save.name,score:run.score,streak:run.streak};
+  const body={mode:run.mode,pid:save.pid,name:save.name,score:run.elo?run.elo.nr:run.score,streak:run.streak};
   if(run.mode==="daily")body.day=run.day;
   const r=await sb("scores",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});
   if(!r.ok)throw new Error(await errText(r));
 }
 function addLocal(run){
   const a=save.local[run.mode]||[];
-  a.push({s:run.score,t:run.streak,d:Date.now()});
+  a.push({s:run.elo?run.elo.nr:run.score,t:run.streak,d:Date.now()});
   a.sort((x,y)=>y.s-x.s);save.local[run.mode]=a.slice(0,10);persist();
 }
 async function sendRun(run){
@@ -1762,7 +1800,8 @@ function renderRows(rows,local){
     const rk=document.createElement("span");rk.className="rk";rk.textContent=(i===0&&!local)?"👑":(["","",""][i]||String(i+1));
     const nm=document.createElement("span");nm.className="nm"+((i===0&&!local)?" gold":"");nm.textContent=r.name;
     const sc=document.createElement("span");sc.className="sc";sc.textContent=r.score;
-    if(r.streak){const sm=document.createElement("small");sm.textContent="série "+r.streak;sc.appendChild(sm)}
+    if(bmode==="ranked"&&!local){const sm=document.createElement("small");sm.textContent=tierOf(r.score)[1];sm.style.color=tierOf(r.score)[2];sc.appendChild(sm)}
+    else if(r.streak){const sm=document.createElement("small");sm.textContent="série "+r.streak;sc.appendChild(sm)}
     const fv=document.createElement("button");fv.className="fv";
     if(r.pid&&r.pid!==save.pid&&!local){
       const sync=()=>{const f=isFriend(r.pid);d.classList.toggle("fri",f);fv.textContent=f?"★":"☆";fv.setAttribute("aria-label",(f?"Retirer ":"Ajouter ")+r.name+(f?" de mes amis":" à mes amis"))};
@@ -1783,8 +1822,8 @@ async function loadBoard(){
   note.textContent="Chargement…";
   try{
     const rows=await fetchBoard(m);if(seq!==boardSeq)return;
-    note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":"Top 50 · un score par joueur";
-    renderRows(rows,false);showRival(rivalText(rows));crownCheck(m,rows);
+    note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":m==="ranked"?"Top 50 · meilleur Elo de chaque joueur":"Top 50 · un score par joueur";
+    renderRows(rows,false);showRival(rivalText(rows,m));crownCheck(m,rows);
   }catch(e){
     if(seq!==boardSeq)return;
     note.textContent="Impossible de charger le classement : "+e.message;
@@ -1951,16 +1990,16 @@ $("pShop").onclick=()=>{closePages();renderShop();openOv("shop")};
 
 /* ============ Résultat ============ */
 function showResult(run){
-  $("rTitle").textContent=run.timeUp?"Temps écoulé !":"Partie terminée";
+  $("rTitle").textContent=run.elo?(run.elo.res===1?"Victoire !":run.elo.res===.5?"Égalité":"Défaite"):(run.timeUp?"Temps écoulé !":"Partie terminée");
   $("rScore").textContent=run.score;
-  $("rRec").textContent=run.rec?"Nouveau record !":"";
+  $("rRec").textContent=run.elo?`${run.elo.tier} · ${run.elo.nr} Elo (${run.elo.d>=0?"+":""}${run.elo.d})`:(run.rec?"Nouveau record !":"");
   $("rStreak").textContent=run.streak;$("rMoves").textContent=run.moves;$("rCoins").textContent="+"+run.xp;
   $("rRank").textContent="";$("rName").hidden=true;
   $("rRival").textContent="";$("rRival").hidden=true;
   const li=lvlInfo(save.xp);
   $("rXp").textContent=run.xp?`+${run.xp} XP · Niv. ${li.l} (${li.rem} / ${li.need})`:"";
   const nb=$("rNotes");nb.textContent="";
-  (run.notes||[]).forEach(t=>{const d=document.createElement("div");d.textContent=t;nb.appendChild(d)});
+  (run.elo?[`Face à ${run.elo.g.name} (${run.elo.g.r} Elo) : ${run.score} contre ${run.elo.g.target}.`+(run.elo.promo?` Promotion en ${run.elo.tier} !`:"")]:[]).concat(run.notes||[]).forEach(t=>{const d=document.createElement("div");d.textContent=t;nb.appendChild(d)});
   $("rNext").textContent=giftHint();
   openOv("result");
   const M=MODES[run.mode];
