@@ -671,18 +671,15 @@ i.cvsw.face.face{width:64px;height:64px}
   <div id="nameErr"></div>
   <div class="btns"><button class="main" id="nameOk">Valider</button></div>
 </div></div>
-<!-- Tutoriel -->
-<div class="ov" id="tuto" role="dialog" aria-modal="true" aria-label="Tutoriel"><div class="panel" style="text-align:center">
-  <h2 id="tuT"></h2>
-  <div id="tuG" aria-hidden="true"></div>
-  <p id="tuP" style="min-height:5.5em"></p>
-  <div class="note" id="tuN"></div>
-  <div class="btns" style="justify-content:center"><button class="ghost" id="tuSkip">Passer le tuto</button><button class="main" id="tuNext">Suivant</button></div>
-</div></div>
+<!-- Tutoriel interactif + aides des menus -->
+<div id="tuBox" role="status" hidden><p id="tuP"></p><div><span id="tuN"></span><button class="ghost" id="tuSkip">Passer le tuto</button></div></div>
+<div id="tip" role="dialog" aria-modal="true" aria-labelledby="tipT" hidden><div class="panel"><h2 id="tipT"></h2><p id="tipP"></p>
+  <div class="btns"><button class="ghost" id="tipOff">Ne plus afficher les aides</button><button class="main" id="tipOk">Compris</button></div></div></div>
 <style>
-#tuG{display:grid;grid-template-columns:repeat(3,48px);gap:6px;justify-content:center;margin:14px auto}
-#tuG i{height:48px;border-radius:12px;background:var(--line);display:flex;align-items:center;justify-content:center;font:800 1.7rem/1 sans-serif;font-style:normal;color:#fff}
-#tuG i.on{background:var(--ac)}#tuG i.red{background:#e11d48}
+#tuBox{position:fixed;z-index:15;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;background:var(--card);color:var(--fg);border:2px solid var(--ac);border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#tuBox p{margin:0 0 8px;font-weight:700}#tuBox div{display:flex;justify-content:space-between;align-items:center}
+#tip{position:fixed;inset:0;z-index:30;background:rgba(5,8,20,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+#tuBox[hidden],#tip[hidden]{display:none}
 </style>
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 
@@ -1777,6 +1774,7 @@ function newTarget(coin){
 
 function judge(ax,layer,dir){
   if(!playing||!tg)return;
+  if(tuto){tutoJudge(ax,layer,dir);return}
   const s=tg.steps[tg.i],M=MODES[mode];
   const want=s.inv?-s.dir:s.dir;
   const ok=s.any?((ax==="y"&&layer===s.cy)||(ax==="x"&&layer===s.cx)):(ax===s.ax&&layer===s.layer&&dir===want);
@@ -1867,6 +1865,7 @@ function start(){
 }
 
 function stop(){
+  if(tuto){tutoStop("Tuto passé. Appuie sur Jouer.");return}
   const M=MODES[mode],timeUp=M.time&&left<=0;
   playing=false;tg=null;clearInterval(timer);clearMk();$("bar").style.width="0";$("lvl").textContent="";setLevelLook(LV[0]);
   $("go").disabled=false;$("go").textContent="Rejouer";
@@ -3120,7 +3119,7 @@ function showPage(id,from){ // from : page où revient le bouton retour (null = 
   document.querySelectorAll("#pages .pg").forEach(x=>x.hidden=x.id!=="pg-"+id);
   $("pgTitle").textContent=PAGES[id].t;
   curPage=id;pageFrom=from===undefined?(PAGES[id].up||null):from;
-  $("pages").hidden=false;$("pgBody").scrollTop=0;syncTab();
+  $("pages").hidden=false;$("pgBody").scrollTop=0;syncTab();showTip(id);
 }
 function syncTab(){
   const pop=!$("menuPop").hidden,ov=document.querySelector(".ov.open"),id=ov?ov.id:null;
@@ -3260,27 +3259,68 @@ setInterval(()=>{ // compte à rebours et changement de jour (minuit UTC)
     if($("mis").classList.contains("open"))renderMis();
   }
 },1000);
-/* ---------- tutoriel des nouveaux joueurs ---------- */
-const TUTO=[ // titre, texte, rangée du milieu (symbole), rouge ?
-  ["Bienvenue !","Le but : marquer un maximum de points en faisant glisser les bonnes rangées du cube.",null],
-  ["Suis le repère","Un repère désigne une rangée ou une colonne. Fais-la glisser avec ton doigt ou la souris, dans le sens que tu veux.",["●","●","●"]],
-  ["Suis la flèche","À partir d’une série de 7, une flèche apparaît : glisse dans son sens.",["→","→","→"]],
-  ["Attention au rouge","Plus loin, certaines flèches sont rouges : glisse dans le sens inverse. Ici, vers la gauche.",["→","→","→"],true]
+/* ---------- tutoriel interactif : une vraie manche guidée, sans score ni progression ---------- */
+const TUTO=[ // consigne, cibles [colonne, ligne, axe, sens, libre, rouge]
+  ["Fais glisser la rangée ou la colonne qui porte le repère, dans le sens que tu veux.",[[1,1,"y",1,true]]],
+  ["Une flèche : glisse sa rangée vers la droite.",[[1,2,"y",1]]],
+  ["La flèche peut aussi viser une colonne. Glisse-la vers le bas.",[[0,1,"x",1]]],
+  ["Flèche rouge : fais le contraire ! Glisse vers la gauche.",[[1,0,"y",1,false,true]]],
+  ["Deux flèches : joue d’abord la 1, puis la 2.",[[0,2,"y",-1],[2,0,"x",-1]]]
 ];
-let tuI=0;
-function tuShow(i){
-  tuI=i;const [t,p,row,red]=TUTO[i],g=$("tuG");
-  $("tuT").textContent=t;$("tuP").textContent=p;$("tuN").textContent=(i+1)+" / "+TUTO.length;
-  $("tuNext").textContent=i===TUTO.length-1?"C’est parti !":"Suivant";
-  g.textContent="";
-  for(let n=0;n<9;n++){const c=document.createElement("i");if(row&&n>=3&&n<6){c.className=red?"red":"on";c.textContent=row[n-3]}g.appendChild(c)}
+let tuto=null;
+function tutoTarget(){
+  const steps=TUTO[tuto.i][1].map(([cx,cy,ax,dir,any,inv])=>{
+    const a=KEYS.map(k=>ARROWS[k]).find(a=>a.ax===ax&&a.dir===dir);
+    return{cx,cy,ax,dir,rot:a.rot,layer:ax==="y"?cy:cx,any:!!any,coin:false,inv:!!inv,ct:0};
+  });
+  clearMk();addMarks(steps);const now=performance.now();tg={steps,i:0,t0:now,st0:now,limit:0};setMarks();
+  $("tuP").textContent=TUTO[tuto.i][0];$("tuN").textContent=(tuto.i+1)+" / "+TUTO.length;
 }
-function startTuto(){if(blocked())return;tuShow(0);openOv("tuto")}
-const endTuto=()=>{$("tuto").classList.remove("open");persist()}; // enregistré : il ne revient plus
-$("tuNext").onclick=()=>tuI<TUTO.length-1?tuShow(tuI+1):endTuto();
-$("tuSkip").onclick=endTuto;
-$("tuAgain").onclick=startTuto;
-if(isNew){startTuto();persist()}
+function tutoJudge(ax,layer,dir){
+  const s=tg.steps[tg.i],ok=s.any?((ax==="y"&&layer===s.cy)||(ax==="x"&&layer===s.cx)):(ax===s.ax&&layer===s.layer&&dir===(s.inv?-s.dir:s.dir));
+  if(!ok){sfx.ko();shake=1;$("tuP").textContent="Pas tout à fait. "+TUTO[tuto.i][0];return}
+  sfx.ok();fx(true,"Bravo !");
+  if(++tg.i<tg.steps.length){setMarks();return}
+  if(++tuto.i<TUTO.length){tutoTarget();return}
+  tutoStop("Bravo, tu sais jouer ! Appuie sur Jouer.");
+}
+function tutoStop(msg){
+  const back=tuto.back;tuto=null;playing=false;tg=null;clearInterval(timer);clearMk();
+  $("tuBox").hidden=true;$("bar").style.width="0";$("lvl").textContent="";$("go").textContent="Jouer";
+  setMode(back);setLevelLook(LV[0]);$("msg").textContent=msg;hud();persist();
+}
+function startTuto(){
+  if(blocked())return;
+  const back=mode;setMode("zen");tuto={i:0,back};start();
+  $("go").textContent="Passer le tuto";$("tuBox").hidden=false;tutoTarget();
+}
+$("tuSkip").onclick=()=>tutoStop("Tuto passé. Appuie sur Jouer.");
+$("tuAgain").onclick=()=>{closeAll();closePages();startTuto()};
+
+/* ---------- aide affichée à la première visite de chaque menu ---------- */
+const TIPS={
+  board:["Classement","Choisis un mode en haut. Tu vois les 5 premiers et ta place. L’étoile ☆ ajoute un joueur à tes amis."],
+  shop:["Collection","Tes skins de cube et tes fonds. Touche « Équiper » pour en changer."],
+  mis:["Missions du jour","Remplis les missions en jouant pour gagner des récompenses. Elles changent chaque jour."],
+  market:["Marché","Vends tes doubles contre des éclats, achète les skins qui te manquent, enchéris et consulte les cours. Ton skin équipé reste avec toi."],
+  packs:["Packs","Un pack toutes les 10 minutes, 10 en stock au maximum. Chaque pack contient 3 skins."],
+  gift:["Cadeau","Reviens chaque jour pour récupérer ton cadeau."],
+  trophy:["Succès","Chaque objectif atteint te rapporte une récompense."],
+  friends:["Amis","Cherche un joueur par son pseudo pour l’ajouter, puis échange des skins avec lui."],
+  prof:["Profil","Ton niveau, tes statistiques et ton équipement."],
+  account:["Compte","Note ton code de sauvegarde : il permet de retrouver ta progression sur un autre appareil."],
+  modes:["Modes","Chaque mode a ses règles. Commence par Zen pour t’entraîner sans temps ni vies."]
+};
+let tipId=null;
+function showTip(id){
+  save.seen=save.seen||{};
+  if(!TIPS[id]||save.seen.off||save.seen[id])return;
+  tipId=id;$("tipT").textContent=TIPS[id][0];$("tipP").textContent=TIPS[id][1];$("tip").hidden=false;
+}
+const hideTip=k=>{save.seen[k]=1;persist();$("tip").hidden=true};
+$("tipOk").onclick=()=>hideTip(tipId);$("tipOff").onclick=()=>hideTip("off");
+["board","shop","mis"].forEach(id=>new MutationObserver(()=>{if($(id).classList.contains("open"))showTip(id)}).observe($(id),{attributes:true,attributeFilter:["class"]}));
+if(isNew)startTuto();
 if(giftInfo().avail)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
 setTimeout(refreshCrowns,1500);setInterval(refreshCrowns,300000);
 requestAnimationFrame(loop);
