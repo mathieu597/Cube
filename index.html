@@ -1692,17 +1692,61 @@ function skinFx(id){
     dot(col[1],0,-52,17);poly("#fde047",[[-7,-50],[7,-50],[0,-31]]);dot("#fff",-7,-56,3.5);dot("#fff",7,-56,3.5);
     x.restore();
   }
+  function iceHand(p){ // Zéro absolu : une main touche le cube, gèle d’un coup puis explose en éclats de glace
+    const A=.28,F=.36,X=.5,TX=200,TY=196,ang=-.05,ca=Math.cos(ang),sa=Math.sin(ang),R=(i,a,b)=>a+fxRnd(i)*(b-a),
+      u=easeOut(fxRamp(p,0,A)),fade=1-fxRamp(p,.86,1),CX=TX,CY=TY+110;
+    x.globalAlpha=.2*easeOut(fxRamp(p,A,.6))*fade;x.fillStyle="#bae6fd";x.fillRect(48,48,304,304); // la face se refroidit
+    if(p>A){const g=easeOut(fxRamp(p,A,.62)),r=Math.max(1,g*110),rg=x.createRadialGradient(TX,TY,0,TX,TY,r); // givre au point de contact
+      rg.addColorStop(0,"rgba(255,255,255,.8)");rg.addColorStop(.6,"rgba(186,230,253,.45)");rg.addColorStop(1,"rgba(186,230,253,0)");
+      x.globalAlpha=fade;x.fillStyle=rg;x.beginPath();x.arc(TX,TY,r,0,TAU);x.fill();
+      for(let i=0;i<few(26);i++){const a=R(i+40,0,TAU),l=g*(30+fxRnd(i+60)*85);x.globalAlpha=.9*fade;
+        leaf(i%2?"#f0f9ff":"#7dd3fc",TX,TY,TX+Math.cos(a)*l,TY+Math.sin(a)*l,5+fxRnd(i)*4)}}
+    if(p<X){
+      const f=easeIO(fxRamp(p,A,F))*540,tr=Math.sin(p*520)*2*fxRamp(p,F,X); // le gel court des doigts jusqu’à la manche
+      const paint=(ice,skin)=>{if(f<=0)return skin;if(f>=540)return ice;const g=x.createLinearGradient(0,0,0,540);
+        g.addColorStop(0,ice);g.addColorStop(fxCl((f-60)/540),ice);g.addColorStop(fxCl(f/540),skin);g.addColorStop(1,skin);return g};
+      const fillS=paint("#d9f2ff","#f1c7a5"),edgeS=paint("#4aa8e0","#b07a55"),slF=paint("#a5d8f3","#3b4a63"),slE=paint("#e8f8ff","#26324a");
+      x.save();x.globalAlpha=fxRamp(p,0,.06);x.translate(TX+(1-u)*120+tr,TY+(1-u)*250);x.rotate(ang-.4*(1-u));
+      x.lineCap=x.lineJoin="round";
+      const ln=(w,pts)=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));
+        x.strokeStyle=edgeS;x.lineWidth=w+5;x.stroke();x.strokeStyle=fillS;x.lineWidth=w;x.stroke()};
+      ln(22,[[-40,118],[-70,90]]);ln(20,[[33,74],[33,40]]);ln(22,[[11,70],[11,14]]);ln(22,[[-11,70],[-11,8]]);ln(22,[[-33,70],[-33,18]]);
+      ln(70,[[-20,112],[20,112]]);ln(62,[[0,150],[0,240]]);
+      x.lineCap="butt";x.fillStyle=slE;x.fillRect(-47,213,94,400);x.fillStyle=slF;x.fillRect(-43,217,86,400);
+      if(f>0){const a=fxRamp(p,F-.03,F+.03);x.lineCap="round";x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=3;x.globalAlpha=a; // reflets de glace
+        [[-39,[22,60]],[-17,[12,60]],[5,[18,60]],[27,[44,66]]].forEach(q=>{x.beginPath();x.moveTo(q[0],q[1][0]);x.lineTo(q[0],q[1][1]);x.stroke()});
+        for(let i=0;i<few(30);i++){const ry=R(i+200,0,200),rx=R(i+220,-55,55),k=fxCl((f-ry-20)/80);if(k<=0)continue;
+          const a2=-Math.PI/2+R(i+240,-1.2,1.2),l=(10+fxRnd(i+260)*14)*k;x.globalAlpha=k;leaf("#f0f9ff",rx,ry,rx+Math.cos(a2)*l,ry+Math.sin(a2)*l,3.5)}}
+      if(p>F){const c=fxRamp(p,F+.01,X)*4;x.globalAlpha=1; // fissures juste avant l’explosion
+        for(let i=0;i<7;i++){let a=R(i+100,-26,26),b=R(i+120,10,110),pa=a,pb=b;const seg=[];
+          for(let j=0;j<4;j++){a+=R(i*9+j+300,-12,12);b+=R(i*9+j+330,6,22);seg.push([a,b])}
+          [[4,"rgba(40,120,190,.55)"],[1.6,"#fff"]].forEach(([w,c2])=>{x.strokeStyle=c2;x.lineWidth=w;x.beginPath();x.moveTo(pa,pb);let qa=pa,qb=pb;
+            seg.forEach((q,j)=>{const k=fxCl(c-j);if(k>0){x.lineTo(qa+(q[0]-qa)*k,qb+(q[1]-qb)*k)}qa=q[0];qb=q[1]});x.stroke()})}}
+      x.restore();
+    }else{
+      const t=fxRamp(p,X,1),e=1-(1-t)*(1-t),fl=1-fxRamp(p,X,X+.08);
+      if(fl>0){const rg=x.createRadialGradient(CX,CY,0,CX,CY,150);rg.addColorStop(0,"rgba(255,255,255,1)");rg.addColorStop(.5,"rgba(186,230,253,.6)");rg.addColorStop(1,"rgba(186,230,253,0)");
+        x.globalAlpha=fl;x.fillStyle=rg;x.beginPath();x.arc(CX,CY,150,0,TAU);x.fill()}
+      const sw=fxRamp(p,X,X+.3);x.globalAlpha=(1-sw)*.9;x.strokeStyle="#e0f7ff";x.lineWidth=2+9*(1-sw);x.beginPath();x.arc(CX,CY,easeOut(sw)*210,0,TAU);x.stroke(); // onde de choc
+      const pal=["#ffffff","#e0f2fe","#bae6fd","#7dd3fc",col[2]];
+      for(let i=0;i<few(60);i++){const k=i%5,lx=k<2?R(i+1,-45,45):k<4?R(i+1,-55,55):R(i+1,-30,30),ly=k<2?R(i+2,0,70):k<4?R(i+2,75,148):R(i+2,150,260);
+        const sx=TX+lx*ca-ly*sa,sy=TY+lx*sa+ly*ca,dir=Math.atan2(sy-CY,sx-CX)+R(i+3,-.6,.6),v=R(i+4,200,560),
+          px2=sx+Math.cos(dir)*v*e*.8,py2=sy+Math.sin(dir)*v*e*.8+300*t*t,sz=(k<4?9:7)+fxRnd(i+5)*(k<4?15:9),r0=fxRnd(i+6)*TAU+(fxRnd(i+7)-.5)*t*14;
+        x.globalAlpha=1-fxRamp(t,.6,1);
+        const pts=[0,1,2,3].slice(0,3+i%2).map((j,_,arr)=>{const a=r0+j*TAU/arr.length+R(i*5+j+400,-.4,.4),rr=sz*R(i*5+j+440,.55,1.1);return[px2+Math.cos(a)*rr,py2+Math.sin(a)*rr]});
+        poly(pal[i%5],pts);x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=1.3;x.stroke()}
+      for(let i=0;i<few(70);i++){const dir=R(i+500,0,TAU),v=R(i+520,300,720);x.globalAlpha=(1-fxRamp(t,.25,.8))*.9;
+        dot(i%3?"#e0f2fe":"#fff",CX+R(i+540,-35,35)+Math.cos(dir)*v*e*.8,CY+R(i+560,-80,80)+Math.sin(dir)*v*e*.8+120*t*t,(1-t)*(1.5+fxRnd(i+580)*3))}
+    }
+    x.globalAlpha=1;
+  }
   function draw(p){
     const env=fxRamp(p,0,.18)*(1-fxRamp(p,.82,1));
     x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,px,px);x.setTransform(px/400,0,0,px/400,0,0);
     if(id==="phenix"){phoenix(p);return}
+    if(id==="zero"){iceHand(p);return}
     x.save();x.beginPath();x.rect(48,48,304,304);x.clip(); // la face du cube
     x.globalAlpha=env;
-    if(id==="zero"){const g=easeOut(fxRamp(p,.05,.45)),br=fxRamp(p,.75,1);
-      x.globalAlpha=.4*g*(1-br);x.fillStyle="#bae6fd";x.fillRect(0,0,400,400);x.globalAlpha=.9*(1-br);
-      for(let i=0;i<48;i++){const s=i%4,u=48+fxRnd(i)*304,P=s<2?[u,s?352:48]:[s===2?48:352,u];
-        leaf(i%2?"#e0f2fe":"#7dd3fc",P[0],P[1]+br*br*260,P[0]+(200-P[0])*g*(.3+fxRnd(i+5)*.5),P[1]+(200-P[1])*g*(.3+fxRnd(i+5)*.5)+br*br*260,13)}
-      if(p>.45&&p<.75){x.globalAlpha=1;txt("GELÉ",34,"#0c4a6e")}}
     if(id==="abysses"){const y=352-env*304;x.globalAlpha=.6;x.fillStyle="#0369a1";x.beginPath();x.moveTo(48,352);
       for(let a=48;a<=360;a+=8)x.lineTo(a,y+Math.sin(a/24+p*25)*7);x.lineTo(352,352);x.fill();x.globalAlpha=env;x.strokeStyle="#bae6fd";x.lineWidth=2;
       for(let i=0;i<few(36);i++){x.beginPath();x.arc(48+fxRnd(i)*304,352-((fxRnd(i+4)*304+p*500)%304),2+fxRnd(i+8)*7,0,TAU);x.stroke()}
@@ -1717,7 +1761,7 @@ function skinFx(id){
   }
   let raf=0,t0=null;
   fxStop=()=>{cancelAnimationFrame(raf);cv.remove();fxStop=null};
-  const step=t=>{if(t0===null)t0=t;const p=(t-t0)/(id==="phenix"?3200:FX_D);if(p>=1){fxStop();return}draw(p);raf=requestAnimationFrame(step)};
+  const step=t=>{if(t0===null)t0=t;const p=(t-t0)/({phenix:3200,zero:3400}[id]||FX_D);if(p>=1){fxStop();return}draw(p);raf=requestAnimationFrame(step)};
   raf=requestAnimationFrame(step);
 }
 function previewFx(id){ // ferme les fenêtres et joue l’effet sur le cube
@@ -1793,7 +1837,7 @@ function play(type,o){
   if(anim.bb)anim.dur=BB_D*1000;
   const sk=SK.find(s=>s.id===(anim.skin||save.skin));
   anim.fx=sk&&sk.fx&&(type==="level"||(type==="grow"&&!!anim.up))?sk.id:null;
-  if(anim.fx)anim.dur={origami:3800,phenix:3200}[anim.fx]||FX_D;
+  if(anim.fx)anim.dur={origami:3800,phenix:3200,zero:3400}[anim.fx]||FX_D;
   if(RM||(save.still&&type!=="level")){boom(anim);anim=null;return true} // sans animation du cube : seule l’animation de passage de niveau est conservée
   animBlock=now+anim.dur*B[type];
   if(anim.fx)skinFx(anim.fx);
