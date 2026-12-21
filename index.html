@@ -1636,7 +1636,7 @@ function bigBang(s){ // renvoie la liste des positions à remettre après le ren
 }
 
 /* ============ Effets plein écran des skins payants ============ */
-const FX_D=2800,FX_HIDE={portail:1}; // seul le portail aspire le cube
+const FX_D=2800,FX_HIDE={};
 const fxCl=v=>Math.max(0,Math.min(1,v)),fxRamp=(p,a,b)=>fxCl((p-a)/(b-a)),fxRnd=i=>{const v=Math.sin(i*91.7)*43758.5;return v-Math.floor(v)};
 let fxStop=null;
 /* Origami : le vrai cube se déplie en patron de papier puis se replie, face par face */
@@ -1665,13 +1665,12 @@ function oriFrame(p){ // p de 0 à 1, ou null hors animation
   if(!ori||ori.id!==anim.t0){oriFree();const p0=anim.p0||0;ori=oriBuild(p0,(p0+1)%ORI_PAL.length);ori.id=anim.t0}
   cube.visible=false;ori.g.visible=true;mk.forEach(m=>m.mesh.visible=false);halos.forEach(h=>h.visible=false);
   const op=easeIO(fxRamp(p,.46,.62));ori.fades.forEach(m=>m.opacity=op); // la feuille change de couleur quand elle est à plat
-  const flap=p>.42&&p<.66?Math.sin((p-.42)/.24*TAU*2)*.28:0;
-  const a=d=>1-easeIO(fxRamp(p,.04+d,.26+d))+easeIO(fxRamp(p,.66+(.16-d)*.6,.84+(.16-d)*.6))-flap;
+  const a=d=>1-easeIO(fxRamp(p,.04+d,.26+d))+easeIO(fxRamp(p,.66+(.16-d)*.6,.84+(.16-d)*.6));
   const v=[0,.04,.08,.12,.16].map(a),Q=Math.PI/2;
   ori.R.rotation.y=v[1]*Q;ori.L.rotation.y=-v[2]*Q;ori.T.rotation.x=-v[3]*Q;ori.B.rotation.x=v[4]*Q;ori.K.rotation.x=-v[0]*Q;
-  const u=fxCl(1-(v[0]+v[3])/2); // la feuille reste de face : plus de bascule ni de rotation
-  ori.g.scale.setScalar(1-.62*u);ori.g.position.set(0,-.55*u,1.5*(1-u));
-  ori.g.rotation.set(0,0,0);
+  const u=fxCl(1-(v[0]+v[3])/2); // la feuille reste de face, à profondeur fixe : elle tourne seulement sur elle-même
+  ori.g.scale.setScalar(1-.62*u);ori.g.position.set(0,-.55*u,1.5);
+  ori.g.rotation.set(0,0,-TAU*easeIO(fxRamp(p,.04,.92)));
 }
 function skinFx(id){
   const k=SK.find(s=>s.id===id);if(!k||!k.fx||RM)return;
@@ -1793,6 +1792,28 @@ function skinFx(id){
         x.globalAlpha=Math.max(0,1-t/1.2);dot(i%4?"#bae6fd":"#fff",X,Y,Math.max(0,(1.5+fxRnd(i+940)*5)*(1-t/1.8)))}}
     x.globalAlpha=1;
   }
+  function portalFx(p){ // Portail : portail bleu en haut, orange en bas ; le cube tombe de plus en plus vite puis s’arrête d’un coup
+    const TOP=24,BOT=376,open=easeBack(fxRamp(p,0,.1))*(1-fxRamp(p,.78,.92)),tau=fxRamp(p,.12,.72),sp=Math.min(1,tau*1.3)*(p<.72?1:0);
+    if(open<=0)return;
+    // traînées de vitesse
+    if(sp>0){x.lineCap="round";for(let i=0;i<few(16);i++){const lx=60+fxRnd(i+3)*280,len=40+fxRnd(i+5)*140*sp,y0=((fxRnd(i+7)*400+p*(900+3200*sp)*(.6+fxRnd(i+9)))%(BOT-TOP))+TAU*0+TOP;
+      x.globalAlpha=.32*sp;x.strokeStyle=i%2?"#fb923c":"#7dd3fc";x.lineWidth=2+fxRnd(i)*2;x.beginPath();x.moveTo(lx,y0);x.lineTo(lx,Math.min(BOT,y0+len));x.stroke()}}
+    const ring=(cy,c1,c2,dir)=>{
+      const rx=172*open,ry=24*open;if(rx<2)return;
+      x.save();x.translate(200,cy);
+      const g=x.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,"#020617");g.addColorStop(.7,c2);g.addColorStop(1,c1);
+      x.globalAlpha=1;x.fillStyle=g;x.beginPath();x.ellipse(0,0,rx,ry,0,0,TAU);x.fill();
+      x.shadowColor=c1;x.shadowBlur=22*d;x.strokeStyle=c1;x.lineWidth=7;x.beginPath();x.ellipse(0,0,rx,ry,0,0,TAU);x.stroke();
+      x.shadowBlur=0;x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=2.5;x.setLineDash([26,22]);x.lineDashOffset=-dir*p*900;
+      x.beginPath();x.ellipse(0,0,rx*.78,ry*.7,0,0,TAU);x.stroke();x.lineDashOffset=dir*p*700;x.beginPath();x.ellipse(0,0,rx*.5,ry*.42,0,0,TAU);x.stroke();
+      x.restore()};
+    ring(TOP,"#38bdf8","#1d4ed8",1);ring(BOT,"#fb923c","#c2410c",-1);
+    // arrêt net : flash et onde de choc le long des portails
+    if(p>=.72&&p<.85){const k=fxRamp(p,.72,.85);x.globalAlpha=(1-k)*.9;x.strokeStyle="#fff";x.lineWidth=6*(1-k)+1;
+      [TOP,BOT].forEach((cy,i)=>{x.beginPath();x.ellipse(200,cy,172+k*40,24+k*14,0,0,TAU);x.stroke()});
+      const fl=1-fxRamp(p,.72,.77);if(fl>0){const rg=x.createRadialGradient(200,200,0,200,200,200);rg.addColorStop(0,"rgba(255,255,255,.8)");rg.addColorStop(1,"rgba(255,255,255,0)");x.globalAlpha=fl;x.fillStyle=rg;x.fillRect(0,0,400,400)}}
+    x.globalAlpha=1;
+  }
   function iceHand(p){ // Zéro absolu : une main touche le cube, gèle d’un coup puis explose en éclats de glace
     const A=.28,F=.36,X=.5,TX=200,TY=196,ang=-.05,ca=Math.cos(ang),sa=Math.sin(ang),R=(i,a,b)=>a+fxRnd(i)*(b-a),
       u=easeOut(fxRamp(p,0,A)),fade=1-fxRamp(p,.86,1),CX=TX,CY=TY+110;
@@ -1847,19 +1868,18 @@ function skinFx(id){
     if(id==="phenix"){phenixFx(p);return}
     if(id==="zero"){iceHand(p);return}
     if(id==="abysses"){abyssesFx(p);return}
+    if(id==="portail"){portalFx(p);return}
     x.save();x.beginPath();x.rect(48,48,304,304);x.clip(); // la face du cube
     x.globalAlpha=env;
     if(id==="circuit"){x.strokeStyle="#22c55e";x.lineWidth=3;
       for(let i=0;i<few(24);i++){const a=54+fxRnd(i)*270,l=easeIO(fxRamp(p,.05,.6))*304*(.4+fxRnd(i+2)*.6);
         x.beginPath();x.moveTo(a,352);x.lineTo(a,352-l/2);x.lineTo(a+22,330-l/2);x.lineTo(a+22,352-l);x.stroke();dot("#bef264",a+22,352-l,5)}
       if(p>.45&&p<.75){x.fillStyle="#04140a";x.fillRect(80,182,240,38);txt("MISE À NIVEAU "+Math.round(fxRamp(p,.45,.72)*100)+" %",15,"#bef264")}}
-    if(id==="portail"){x.translate(200,200);x.lineWidth=8;
-      for(let i=9;i>0;i--){x.rotate(p*3);x.strokeStyle=col[i%3];x.beginPath();x.arc(0,0,i*16*env,0,4.6);x.stroke()}}
     x.restore();x.globalAlpha=1;
   }
   let raf=0,t0=null;
   fxStop=()=>{cancelAnimationFrame(raf);cv.remove();fxStop=null};
-  const step=t=>{if(t0===null)t0=t;const p=(t-t0)/({phenix:4200,zero:3400,abysses:4400}[id]||FX_D);if(p>=1){fxStop();return}draw(p);raf=requestAnimationFrame(step)};
+  const step=t=>{if(t0===null)t0=t;const p=(t-t0)/({phenix:4200,zero:3400,abysses:4400,portail:4600}[id]||FX_D);if(p>=1){fxStop();return}draw(p);raf=requestAnimationFrame(step)};
   raf=requestAnimationFrame(step);
 }
 function previewFx(id){ // ferme les fenêtres et joue l’effet sur le cube
@@ -1935,7 +1955,7 @@ function play(type,o){
   if(anim.bb)anim.dur=BB_D*1000;
   const sk=SK.find(s=>s.id===(anim.skin||save.skin));
   anim.fx=sk&&sk.fx&&(type==="level"||(type==="grow"&&!!anim.up))?sk.id:null;
-  if(anim.fx)anim.dur={origami:3800,phenix:4200,zero:3400,abysses:4400}[anim.fx]||FX_D;
+  if(anim.fx)anim.dur={origami:3800,phenix:4200,zero:3400,abysses:4400,portail:4600}[anim.fx]||FX_D;
   if(RM||(save.still&&type!=="level")){boom(anim);anim=null;return true} // sans animation du cube : seule l’animation de passage de niveau est conservée
   animBlock=now+anim.dur*B[type];
   if(anim.fx==="origami")anim.p0=ORI_P;
@@ -1947,17 +1967,19 @@ function animFrame(now){ // renvoie {s,yaw,rx} ou null
   const a=anim;if(!a)return null;
   const p=(now-a.t0)/a.dur;
   if(p>=1){if(!a.fired)boom(a);anim=null;return null}
-  let s=1,yaw=0,rx=0;
+  let s=1,yaw=0,rx=0,y=0,clip=null;
   if(a.bb){ // Big Bang : les morceaux bougent seuls, le « bang » tombe quand le cube se reforme
     if(p>.69&&!a.fired){a.fired=true;boom(a)}
   }else if(a.fx){ // skin payant à effet plein écran
-    if(p>.5&&!a.fired){a.fired=true;boom(a)}
+    if(p>(a.fx==="portail"?.72:.5)&&!a.fired){a.fired=true;boom(a)} // portail : le « bang » tombe à l’arrêt net
     if(a.fx==="origami"&&p>.5&&!a.sw){a.sw=true;ORI_P=((a.p0||0)+1)%ORI_PAL.length;try{localStorage.setItem("cubefleche-ori",ORI_P)}catch(e){}} // le cube est caché : il prend la nouvelle couleur
     if(a.fx==="abysses"){ // le requin avale le cube (il disparaît), puis il ressort de l’eau en tournant
       s=p<.35?1:p<.63?.001:Math.max(.001,easeBack(fxRamp(p,.63,.76)));yaw=p<.63?0:TAU*(1-easeOut(fxRamp(p,.63,.8)))}
     if(a.fx==="phenix"){ // le cube s’efface en cendres, se reforme plus petit entre ses ailes, puis reprend sa taille
       s=p<.08?1:p<.7?.001:Math.max(.001,.6*easeOut(fxRamp(p,.7,.78))+.4*easeIO(fxRamp(p,.9,.97)));yaw=p<.7?0:.5*Math.sin(fxRamp(p,.7,.97)*TAU)*(1-fxRamp(p,.8,.97))}
-        if(FX_HIDE[a.fx]){s=Math.max(.001,1-fxRamp(p,.05,.22),fxRamp(p,.8,.95));yaw=TAU*(fxRamp(p,0,.22)+fxRamp(p,.8,1))}
+        if(a.fx==="portail"){ // chute en boucle entre les deux portails, de plus en plus vite, arrêt net au centre
+      if(a.type==="grow"&&builtN!==N&&p>.4)buildCube();
+      const tau=fxRamp(p,.12,.72),c=((330+2648*tau*tau)%662)-130;y=-(c-200)/101.5;clip=[24,376]}
   }else if(a.type==="level"||a.type==="grow"){ // rapetisse + tourne, puis explose et revient d’un coup
     const k=.56;
     if(p<k){const q=p/k;s=1-.68*easeIO3(q);yaw=TAU*2*Math.pow(q,4);rx=.55*Math.sin(q*Math.PI)}
@@ -1971,7 +1993,7 @@ function animFrame(now){ // renvoie {s,yaw,rx} ou null
   }else if(a.type==="intro"){ // apparition avec rebond
     s=.5+.5*easeBack(p);yaw=-Math.PI*(1-easeOut(p));
   }
-  return{s,yaw,rx};
+  return{s,yaw,rx,y,clip};
 }
 
 /* ============ Boucle d’affichage unique ============ */
@@ -1982,6 +2004,7 @@ function loop(t){
   tilt.vx+=(tilt.tx-tilt.x)*.12;tilt.vx*=.72;tilt.x+=tilt.vx;
   tilt.vy+=(tilt.ty-tilt.y)*.12;tilt.vy*=.72;tilt.y+=tilt.vy;
   const af=animFrame(performance.now());
+  holder.position.y=af?af.y:0;
   holder.rotation.x=(save.still?0:tilt.x)+(af?af.rx:0);
   holder.rotation.y=(save.still?0:tilt.y)+(af?af.yaw:0);
   shake=(RM||save.still)?0:shake*.88;if(shake<.01)shake=0;holder.rotation.z=shake*.2*Math.sin(t/26);
@@ -2004,7 +2027,12 @@ function loop(t){
     if(save.skin==="bigbang")bodyM.color.setHSL((T*.2)%1,.9,.12+.07*Math.sin(T*5))}
   oriFrame(anim&&anim.fx==="origami"?(performance.now()-anim.t0)/anim.dur:null);
   const bbSaved=bigBang(anim&&anim.bb&&save.skin==="bigbang"?(performance.now()-anim.t0)/1000:null);
-  renderer.render(scene,camera);
+  if(af&&af.clip){ // portail : le cube n’existe qu’entre les deux portails
+    mk.forEach(m=>m.mesh.visible=false);halos.forEach(h=>h.visible=false);
+    const sz=renderer.getSize(new THREE.Vector2()),k=sz.y/400;
+    renderer.setScissorTest(false);renderer.clear();renderer.setScissorTest(true);renderer.setScissor(0,sz.y-af.clip[1]*k,sz.x,(af.clip[1]-af.clip[0])*k);
+    renderer.render(scene,camera);renderer.setScissorTest(false);
+  }else renderer.render(scene,camera);
   bbSaved.forEach(o=>{o[0].position.copy(o[1]);o[0].quaternion.copy(o[2]);o[0].scale.setScalar(1)});
   if(parts.length||fxDirty){
     fxx.clearRect(0,0,fxS,fxS);
