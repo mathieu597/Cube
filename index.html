@@ -1589,17 +1589,17 @@ function burst(color,n){
 }
 
 /* ============ Skin Big Bang : le cube explose, un trou noir aspire les morceaux puis reconstruit le cube ============ */
-const BB_P=7,BB_S=5,BB_D=1.95,fr=x=>x-Math.floor(x),hs=(j,k)=>fr(Math.sin(j*12.9898+k*78.233)*43758.5453);
+const BB_D=1.95,fr=x=>x-Math.floor(x),hs=(j,k)=>fr(Math.sin(j*12.9898+k*78.233)*43758.5453);
 const bbHole=(()=>{const g=new THREE.Group(),tilt=new THREE.Group();
   const core=new THREE.Mesh(new THREE.SphereGeometry(.75,24,16),new THREE.MeshBasicMaterial({color:0x000000}));
   const ring=new THREE.Mesh(new THREE.RingGeometry(.95,1.7,64),new THREE.MeshBasicMaterial({color:0xa855f7,transparent:true,opacity:.6,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
   tilt.rotation.x=1.1;tilt.add(ring);g.add(core,tilt);g.userData={ring};g.visible=false;cube.add(g);return g})();
 const bbV=new THREE.Vector3(),bbA=new THREE.Vector3(),bbQ=new THREE.Quaternion();
 function bbRotY(v,a){const c=Math.cos(a),s=Math.sin(a);return v.set(v.x*c+v.z*s,v.y,-v.x*s+v.z*c)}
-function bigBang(T){ // renvoie la liste des positions à remettre après le rendu
+function bigBang(s){ // renvoie la liste des positions à remettre après le rendu
   const saved=[];
-  if(T===null){bbHole.visible=false;return saved}
-  const s=(T%BB_P)-BB_S;let hole=0; // s = secondes depuis le début de l’animation (0 → 1,95 s)
+  if(s===null){bbHole.visible=false;return saved}
+  let hole=0; // s = secondes depuis le début de l’animation (0 → 1,95 s)
   if(s>=0&&s<BB_D){
     const dist0=OFF+1.3;
     cubies.forEach((c,j)=>{
@@ -1618,7 +1618,7 @@ function bigBang(T){ // renvoie la liste des positions à remettre après le ren
     });
   }
   bbHole.visible=hole>.001;
-  if(bbHole.visible){bbHole.scale.setScalar(hole*(1+.06*Math.sin(T*9)));bbHole.userData.ring.rotation.z=T*4;bbHole.userData.ring.material.color.setHSL((T*.25)%1,.9,.6)}
+  if(bbHole.visible){bbHole.scale.setScalar(hole*(1+.06*Math.sin(s*9)));bbHole.userData.ring.rotation.z=s*4;bbHole.userData.ring.material.color.setHSL((s*.25)%1,.9,.6)}
   return saved;
 }
 
@@ -1683,8 +1683,10 @@ function play(type,o){
   const now=performance.now();
   if(anim&&anim.type==="grow"&&!anim.fired&&builtN!==N)buildCube();
   anim=Object.assign({type,t0:now,dur:D[type],fired:false},o||{});
+  anim.bb=save.skin==="bigbang"&&(type==="level"||(type==="grow"&&!!anim.up)); // explosion : seulement au passage de difficulté
+  if(anim.bb)anim.dur=BB_D*1000;
   if(RM||(save.still&&type!=="level")){boom(anim);anim=null;return true} // sans animation du cube : seule l’animation de passage de niveau est conservée
-  animBlock=now+D[type]*B[type];
+  animBlock=now+anim.dur*B[type];
   if(type==="level"||type==="grow"||type==="streak")sfx.whoosh();else if(type==="intro")sfx.pop();
   return true;
 }
@@ -1693,7 +1695,9 @@ function animFrame(now){ // renvoie {s,yaw,rx} ou null
   const p=(now-a.t0)/a.dur;
   if(p>=1){if(!a.fired)boom(a);anim=null;return null}
   let s=1,yaw=0,rx=0;
-  if(a.type==="level"||a.type==="grow"){ // rapetisse + tourne, puis explose et revient d’un coup
+  if(a.bb){ // Big Bang : les morceaux bougent seuls, le « bang » tombe quand le cube se reforme
+    if(p>.69&&!a.fired){a.fired=true;boom(a)}
+  }else if(a.type==="level"||a.type==="grow"){ // rapetisse + tourne, puis explose et revient d’un coup
     const k=.56;
     if(p<k){const q=p/k;s=1-.68*easeIO3(q);yaw=TAU*2*Math.pow(q,4);rx=.55*Math.sin(q*Math.PI)}
     else{if(!a.fired){a.fired=true;boom(a)}const q=(p-k)/(1-k);s=.32+.68*easeBack(q);yaw=TAU*2+TAU*easeOut(q)}
@@ -1737,7 +1741,7 @@ function loop(t){
   });
   if(AN){const T=save.still?0:t/1000;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)});
     if(save.skin==="bigbang")bodyM.color.setHSL((T*.2)%1,.9,.12+.07*Math.sin(T*5))}
-  const bbSaved=(AN&&save.skin==="bigbang")?bigBang(save.still?0:t/1000):bigBang(null);
+  const bbSaved=bigBang(anim&&anim.bb&&save.skin==="bigbang"?(performance.now()-anim.t0)/1000:null);
   renderer.render(scene,camera);
   bbSaved.forEach(o=>{o[0].position.copy(o[1]);o[0].quaternion.copy(o[2]);o[0].scale.setScalar(1)});
   if(parts.length||fxDirty){
@@ -1839,7 +1843,7 @@ function newTarget(coin){
   if(idx>cur){if(!M.zen)mEvt("level",idx+1);$("msg").textContent="Niveau supérieur : "+L.n+" !";bgFlash=1;const pt=L.n.split(" · ");play("level",{color:L.c,title:pt[0],sub:pt[1]||""})}
   cur=idx;
   const ns=sizeFor(streak),sameGrid=ns===N;
-  if(ns!==N){const up=ns>N;setSize(ns);play("grow",{color:L.c,title:"Cube "+ns+"×"+ns,sub:up?"Nouvelle grille !":(nMoves>0?"Combo perdu":"Nouvelle partie")})}
+  if(ns!==N){const up=ns>N;setSize(ns);play("grow",{up,color:L.c,title:"Cube "+ns+"×"+ns,sub:up?"Nouvelle grille !":(nMoves>0?"Combo perdu":"Nouvelle partie")})}
   const R=(M.daily||duel)?mulberry32(hashStr((M.daily?runDay:duel.seed)+":t:"+targetNo)):Math.random;
   targetNo++;
   const n=L.steps,used=new Set(),steps=[],ci=coin?Math.floor(R()*n):-1; // la pièce remplace une seule des flèches
