@@ -1116,14 +1116,15 @@ const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.ran
 function botTimeline(target,r){ // coups du bot : rythme, série, bonus de niveau, erreurs (−10 et −2 s) ; le total final est ramené à « target »
   const bases=[30,50,60,70,90,110],tiers=[7,15,24,34,48];
   const mean=Math.max(.9,Math.min(2.4,2.1-(r-1000)/700)),miss=Math.max(.03,Math.min(.14,.09-(r-1000)/9000));
-  const ev=[];let t=0,st=0,raw=0;
+  const ev=[],tms=[1,1.5,2,3,4,5];let t=0,st=0,raw=0,raw0=0;
   for(;;){
     t+=Math.max(.5,mean*(1+.28*gauss()));
     if(t>=60)break;
-    if(Math.random()<miss){st=0;raw=Math.max(0,raw-10);t+=2}
-    else{let lv=0;while(lv<5&&st>=tiers[lv])lv++;const sec=Math.max(.4,mean*(.5+Math.random()*.6));raw+=Math.round((bases[lv]+Math.max(0,25*(1-sec/3)))*multOf(st));st++}
+    if(Math.random()<miss){st=0;raw=Math.max(0,raw-10);raw0=Math.max(0,raw0-10);t+=2}
+    else{let lv=0;while(lv<5&&st>=tiers[lv])lv++;const sec=Math.max(.4,mean*(.5+Math.random()*.6));const v=(bases[lv]+Math.max(0,25*(1-sec/3)))*multOf(st);raw0+=Math.round(v);raw+=Math.round(v*tms[lv]);st++}
     ev.push({t,raw});
   }
+  if(raw0>0)target=Math.round(target*raw/raw0); // le bot profite aussi du multiplicateur de difficulté
   const f=raw>0?target/raw:1,tl=ev.map(e=>({t:e.t,s:Math.max(0,Math.round(e.raw*f))}));
   if(tl.length)tl[tl.length-1].s=target;else tl.push({t:59,s:target});
   return tl;
@@ -1132,7 +1133,8 @@ function pickGhost(){
   const r=Math.max(100,Math.round(save.elo.r+Math.random()*160-80));
   const g=gauss();
   const target=Math.max(40,Math.round(eloMean(r)*BOT_HANDICAP*(1+.15*Math.max(-2,Math.min(2,g)))));
-  return{name:GHOSTS[Math.floor(Math.random()*GHOSTS.length)],r,target,tl:botTimeline(target,r),passed:false};
+  const tl=botTimeline(target,r);
+  return{name:GHOSTS[Math.floor(Math.random()*GHOSTS.length)],r,target:tl[tl.length-1].s,tl,passed:false};
 }
 function ghostNow(){ // score du bot à cet instant de la partie
   if(!ghost)return 0;
@@ -1660,7 +1662,7 @@ function hud(){
   else{$("best").textContent=best;$("best").style.color="";$("bestLbl").textContent="Record"}
   if(duel&&M.elo){$("coins").textContent=duel.oppScore;$("coinsLbl").textContent=duel.opp.name.slice(0,9)}else if(ghost&&M.elo&&playing){$("coins").textContent=ghostNow();$("coinsLbl").textContent=ghost.name.slice(0,9)}else{$("coins").textContent=save.packs.n+"/"+PK_MAX;$("coinsLbl").textContent="Packs"}
   $("modes").classList.toggle("lock",playing);document.body.classList.toggle("playing",playing);
-  const cb=$("combo");cb.textContent=(streak>=10?"":"")+"×"+multOf(streak).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
+  const cb=$("combo");cb.textContent="×"+(multOf(streak)*(playing?LV[cur].tm:1)).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
   $("go").classList.toggle("idle",!playing);
   $("whoName").textContent=save.name||"Invité";$("whoName").classList.toggle("gold",goldOn());
 }
@@ -1756,7 +1758,7 @@ function judge(ax,layer,dir){
   }
   if(ok){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
-    const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*(1+.25*(N-3))*(s.t==="gold"?3:s.t==="bomb"?2:1)*(performance.now()<frenzyT?2:1)),g=0;
+    const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*LV[cur].tm*(1+.25*(N-3))*(s.t==="gold"?3:s.t==="bomb"?2:1)*(performance.now()<frenzyT?2:1)),g=0;
     if(s.t==="time")left=Math.min(75,left+3);
     if(s.t==="ice")freezeT=performance.now()+3000;
     if(s.t==="frenzy")frenzyT=performance.now()+6000;
