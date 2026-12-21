@@ -694,3 +694,11 @@ drop policy if exists purchases_read on public.purchases;
 create policy purchases_read on public.purchases for select to anon, authenticated using (true);
 -- Pour débloquer un joueur :
 -- insert into public.purchases (pid, item) values ('IDENTIFIANT_DU_JOUEUR', 'bigbang');
+
+-- Le skin payant ne peut être ni vendu ni échangé, même en appelant la base directement.
+alter table public.market drop constraint if exists market_sans_payant;
+alter table public.market add constraint market_sans_payant
+  check (item <> 'bigbang') not valid;
+alter table public.trades drop constraint if exists trades_sans_payant;
+alter table public.trades add constraint trades_sans_payant
+  check (not (give @> '[{"i":"bigbang"}]' or want @> '[{"i":"bigbang"}]')) not valid;

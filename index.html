@@ -2026,7 +2026,7 @@ const CFG=window.CUBE_CONFIG||{},PRIX=CFG.premiumPrice||"0,01 €",PAY=CFG.premi
 function buyPaid(){
   window.open(PAY,"_blank","noopener");
   try{navigator.clipboard.writeText(save.pid).catch(()=>{})}catch(e){}
-  prompt("Copie cet identifiant et mets-le en message de ton paiement. Le skin arrivera après validation.",save.pid);
+  prompt("Copie cet identifiant et colle-le dans le champ « Identifiant du jeu » de la page de paiement. Le skin arrivera après validation.",save.pid);
 }
 async function checkPaid(){ // seuls les achats validés dans Supabase débloquent le skin
   if(!ONLINE||!save.pid)return;

@@ -4,6 +4,6 @@
 window.CUBE_CONFIG = {
   supabaseUrl: "https://pgcjcoddqrdujcnvjqil.supabase.co",   // ex : "https://abcdefghijk.supabase.co"
   supabaseKey: "sb_publishable_i_TgYxNU-gwnkv47VT8Dzg_Q9iJg6P0",    // ex : "eyJhbGciOi..." (clé « anon public » ou « publishable »)
-  premiumPrice: "0,01 €",  // prix affiché du skin payant
+  premiumPrice: "0,99 €",  // prix affiché du skin payant
   premiumLink: ""           // lien de paiement ; vide = « Bientôt disponible »
 };
