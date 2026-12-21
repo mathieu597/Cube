@@ -80,6 +80,8 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 .note{color:var(--muted);font-size:.78rem;margin:8px 0;text-align:center;min-height:1.2em}
 
 #skins{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.shtools{display:flex;gap:8px;margin:0 0 10px}.shtools select{flex:1;min-width:0;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:.82rem;font-weight:600}
+.shpager{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 2px}.shpager span{font-size:.82rem;font-weight:700;text-align:center}.shpager .chip{min-width:46px;padding:0 12px}.shpager .chip:disabled{opacity:.35;cursor:default}
 .skh{grid-column:1/-1;margin:6px 0 0;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .sk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .sk.eq{border-color:var(--ac2);box-shadow:0 0 0 1px var(--ac2)}
@@ -654,7 +656,9 @@ i.face.mega::after{animation:hue 3s linear infinite}
   <div class="btns" style="margin:0 0 10px"><button class="main" id="shopPacks">Ouvrir mes packs</button><button class="ghost" id="shopSell">Vendre mes doubles</button></div>
   <div class="tabs" id="shopTabs"></div>
   <div class="note" id="shopNote"></div>
+  <div class="shtools" id="shopTools"></div>
   <div id="skins" class="grid2"></div>
+  <div class="shpager" id="shopPager"></div>
 </div></div>
 
 <!-- Classement -->
@@ -2430,23 +2434,51 @@ function cardEl(t,id,tag,delay){
   d.innerHTML=`<i class="${k.an||""}${faceCl(k)}" style="${faceCss(k)}"></i><b>${k.n}</b><small>${t==="c"?"Cube":"Fond"} · ${R.n}</small>${tag?`<em>${tag}</em>`:""}`;
   return d;
 }
-let shopTab="c";
+let shopTab="c",shopPage=0,shopSort="rar",shopFilt="all";
+const SHOP_PER=10; // objets affichés par page
+const SHOP_SORTS=[["rar","Rareté : communs d’abord"],["rar2","Rareté : rares d’abord"],["new","Obtention : plus récents"],["old","Obtention : plus anciens"],["az","Nom : A → Z"],["qty","Quantité (doubles)"],["anim","Animés d’abord"]],
+  SHOP_FILTS=[["all","Tous"],["own","Possédés"],["lock","À débloquer"]];
+try{const v=JSON.parse(localStorage.getItem("cubefleche-shopview")||"null");if(v){if(SHOP_SORTS.some(x=>x[0]===v.s))shopSort=v.s;if(SHOP_FILTS.some(x=>x[0]===v.f))shopFilt=v.f}}catch(e){}
+function shopPick(sel,opts,cur,fn,label){const e=document.createElement("select");e.setAttribute("aria-label",label);
+  opts.forEach(([v,n])=>{const o=document.createElement("option");o.value=v;o.textContent=n;if(v===cur)o.selected=true;e.appendChild(o)});
+  e.onchange=()=>{fn(e.value);shopPage=0;try{localStorage.setItem("cubefleche-shopview",JSON.stringify({s:shopSort,f:shopFilt}))}catch(x){}renderShop()};return e}
+function renderPager(pages,total){
+  const P=$("shopPager");P.textContent="";if(pages<=1)return;
+  const go=d=>{shopPage=Math.max(0,Math.min(pages-1,shopPage+d));renderShop();$("shopTabs").scrollIntoView({block:"nearest"})};
+  const mk=(t,d,lab)=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.setAttribute("aria-label",lab);b.disabled=d<0?shopPage<=0:shopPage>=pages-1;b.onclick=()=>go(d);return b};
+  const sp=document.createElement("span");sp.textContent="Page "+(shopPage+1)+" / "+pages+" · "+total+" objets";
+  P.append(mk("‹",-1,"Page précédente"),sp,mk("›",1,"Page suivante"));
+}
 function renderShop(){
   $("coinsShop").textContent=save.packs.n;
   const T=$("shopTabs");T.textContent="";
-  [["c","Cubes"],["b","Fonds"],["s","Boutique"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;renderShop()};T.appendChild(b)});
+  [["c","Cubes"],["b","Fonds"],["s","Boutique"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;shopPage=0;renderShop()};T.appendChild(b)});
+  $("shopTools").textContent="";$("shopPager").textContent="";
   if(shopTab==="s"){renderPaidShop();return}
   const arr=shopTab==="c"?SK:BGS,own=ownArr(shopTab),eqId=eqOf(shopTab);
   $("shopNote").textContent=`Tu possèdes ${new Set(own).size} skin${new Set(own).size>1?"s":""} sur ${arr.length}. Les nouveaux se trouvent dans les packs.`;
+  const TL=$("shopTools");
+  TL.append(shopPick("s",SHOP_SORTS,shopSort,v=>shopSort=v,"Trier par"),shopPick("f",SHOP_FILTS,shopFilt,v=>shopFilt=v,"Filtrer"));
+  const ri=k=>RK.indexOf(k.r),pos=k=>own.indexOf(k.id); // l’ordre d’obtention = l’ordre d’ajout dans ta collection
+  let items=arr.map(k=>({k,n:cnt(shopTab,k.id)}));
+  if(shopFilt==="own")items=items.filter(o=>o.n);else if(shopFilt==="lock")items=items.filter(o=>!o.n);
+  const own1=(a,b)=>(a.n?0:1)-(b.n?0:1),CMP={
+    rar:(a,b)=>ri(a.k)-ri(b.k),rar2:(a,b)=>ri(b.k)-ri(a.k),
+    new:(a,b)=>own1(a,b)||pos(b.k)-pos(a.k),old:(a,b)=>own1(a,b)||pos(a.k)-pos(b.k),
+    az:(a,b)=>a.k.n.localeCompare(b.k.n,"fr"),qty:(a,b)=>b.n-a.n,anim:(a,b)=>(b.k.anim?1:0)-(a.k.anim?1:0)};
+  items.sort((a,b)=>CMP[shopSort](a,b)||ri(a.k)-ri(b.k));
+  const pages=Math.max(1,Math.ceil(items.length/SHOP_PER));shopPage=Math.max(0,Math.min(shopPage,pages-1));
   const list=$("skins");list.innerHTML="";
-  [...arr].sort((a,b)=>RK.indexOf(a.r)-RK.indexOf(b.r)).forEach(k=>{
-    const n=cnt(shopTab,k.id),eq=eqId===k.id,R=RAR[k.r],d=document.createElement("div");
+  if(!items.length)list.innerHTML='<div class="note" style="grid-column:1/-1">Aucun skin ne correspond à ce filtre.</div>';
+  items.slice(shopPage*SHOP_PER,(shopPage+1)*SHOP_PER).forEach(({k,n})=>{
+    const eq=eqId===k.id,R=RAR[k.r],d=document.createElement("div");
     d.className="sk"+(eq?" eq":"")+(n?"":" lock");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
     d.innerHTML=`<i class="${k.an||""}${faceCl(k)}" style="${faceCss(k)}"></i><b>${k.n}</b><small>${R.n}${k.anim?" · Animé":""}</small><span>${n?(eq?"Équipé":"Possédé")+(n>1?" ×"+n:""):(k.paid?"🔒 Boutique":k.crown?"🔒 N°1 "+MODES[k.crown].n:"🔒 Dans les packs")}</span>`;
     if(n){const b=document.createElement("button");b.textContent=eq?"✓":"Équiper";b.disabled=eq;
       b.onclick=()=>{if(shopTab==="c"){save.skin=k.id;applySkin(k.id)}else{save.bg=k.id;applyBg(k.id)}persist();renderShop()};d.appendChild(b)}
     list.appendChild(d);
   });
+  renderPager(pages,items.length);
 }
 const CFG=window.CUBE_CONFIG||{},PRIX=CFG.premiumPrice||"0,01 €",PAY=CFG.premiumLink||"";
 function renderPaidShop(){ // onglet Boutique : skins payants (achat une seule fois)
