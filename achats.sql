@@ -8,6 +8,8 @@ create table if not exists public.purchases (
 alter table public.purchases enable row level security;
 revoke all on public.purchases from anon, authenticated;
 grant select on public.purchases to anon, authenticated;
+-- Le webhook Stripe (rôle service_role) doit pouvoir écrire : sans ça, erreur 42501 « permission denied for table purchases ».
+grant select, insert, update on public.purchases to service_role;
 drop policy if exists purchases_read on public.purchases;
 create policy purchases_read on public.purchases for select to anon, authenticated using (true);
 -- Pour débloquer un joueur :
