@@ -2478,7 +2478,7 @@ function addLocal(run){
 }
 function dbHint(e){
   const m=String(e&&e.message||e);
-  return /scores_mode_check|23514|check constraint/i.test(m)?"le mode Classé n’est pas activé dans ta base : colle à nouveau supabase.sql dans Supabase (SQL Editor → Run).":m;
+  return /scores_(score|streak)_check/i.test(m)?"ta base limite encore les scores : colle à nouveau supabase.sql dans Supabase (SQL Editor → Run).":/scores_mode_check|23514|check constraint/i.test(m)?"le mode Classé n’est pas activé dans ta base : colle à nouveau supabase.sql dans Supabase (SQL Editor → Run).":m;
 }
 async function sendRun(run){
   const el=$("rRank");

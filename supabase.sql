@@ -7,8 +7,8 @@ create table if not exists public.scores (
   day        date,
   pid        text   not null check (char_length(pid) between 8 and 64),
   name       text   not null check (char_length(name) between 2 and 16),
-  score      int    not null check (score between 1 and 100000),
-  streak     int    not null default 0 check (streak between 0 and 1000),
+  score      int    not null check (score between 1 and 1000000000),
+  streak     int    not null default 0 check (streak between 0 and 1000000),
   created_at timestamptz not null default now(),
   check ((mode = 'daily') = (day is not null))
 );
@@ -336,7 +336,7 @@ $$;
 create or replace function public.mm_sync(p_id bigint, p_pid text, p_score int, p_done boolean)
 returns json language plpgsql security definer set search_path = public as $$
 declare
-  m public.mm_matches; sc int := greatest(0, least(coalesce(p_score, 0), 100000));
+  m public.mm_matches; sc int := greatest(0, least(coalesce(p_score, 0), 1000000000));
 begin
   select * into m from public.mm_matches where id = p_id;
   if not found then return null; end if;
@@ -650,3 +650,9 @@ grant execute on function public.tr_accept(bigint, text)                        
 grant execute on function public.tr_decline(bigint, text)                                      to anon, authenticated;
 grant execute on function public.tr_cancel(bigint, text)                                       to anon, authenticated;
 grant execute on function public.tr_claim(bigint, text)                                        to anon, authenticated;
+
+-- ============ Scores au-delà de 100 000 (bases déjà créées) ============
+alter table public.scores drop constraint if exists scores_score_check;
+alter table public.scores add constraint scores_score_check check (score between 1 and 1000000000);
+alter table public.scores drop constraint if exists scores_streak_check;
+alter table public.scores add constraint scores_streak_check check (streak between 0 and 1000000);
