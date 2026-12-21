@@ -88,6 +88,8 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 .sk em{font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac2)}
 .sk button{margin-top:4px;border:0;border-radius:999px;padding:7px 14px;background:var(--ac);color:#fff;font-weight:700;cursor:pointer}
 .sk button:disabled{opacity:.45;cursor:default}
+.sk.lock{opacity:.5;filter:grayscale(1)}
+.sk.lock span{color:var(--muted)}
 .sk i.hue{animation:hue 6s linear infinite}
 .sk i.glow{animation:glow 2.4s ease-in-out infinite alternate}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
@@ -2045,32 +2047,51 @@ let shopTab="c";
 function renderShop(){
   $("coinsShop").textContent=save.packs.n;
   const T=$("shopTabs");T.textContent="";
-  [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;renderShop()};T.appendChild(b)});
+  [["c","Cubes"],["b","Fonds"],["s","Boutique"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;renderShop()};T.appendChild(b)});
+  if(shopTab==="s"){renderPaidShop();return}
   const arr=shopTab==="c"?SK:BGS,own=ownArr(shopTab),eqId=eqOf(shopTab);
   $("shopNote").textContent=`Tu possèdes ${new Set(own).size} skin${new Set(own).size>1?"s":""} sur ${arr.length}. Les nouveaux se trouvent dans les packs.`;
   const list=$("skins");list.innerHTML="";
   [...arr].sort((a,b)=>RK.indexOf(a.r)-RK.indexOf(b.r)).forEach(k=>{
     const n=cnt(shopTab,k.id),eq=eqId===k.id,R=RAR[k.r],d=document.createElement("div");
     d.className="sk"+(eq?" eq":"")+(n?"":" lock");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
-    d.innerHTML=`<i class="${k.an||""}${faceCl(k)}" style="${faceCss(k)}"></i><b>${k.n}</b><small>${R.n}${k.anim?" · Animé":""}</small><span>${n?(eq?"Équipé":"Possédé")+(n>1?" ×"+n:""):(k.paid?"🔒 "+PRIX:k.crown?"🔒 N°1 "+MODES[k.crown].n:"🔒 Dans les packs")}</span>`;
+    d.innerHTML=`<i class="${k.an||""}${faceCl(k)}" style="${faceCss(k)}"></i><b>${k.n}</b><small>${R.n}${k.anim?" · Animé":""}</small><span>${n?(eq?"Équipé":"Possédé")+(n>1?" ×"+n:""):(k.paid?"🔒 Boutique":k.crown?"🔒 N°1 "+MODES[k.crown].n:"🔒 Dans les packs")}</span>`;
     if(n){const b=document.createElement("button");b.textContent=eq?"✓":"Équiper";b.disabled=eq;
       b.onclick=()=>{if(shopTab==="c"){save.skin=k.id;applySkin(k.id)}else{save.bg=k.id;applyBg(k.id)}persist();renderShop()};d.appendChild(b)}
-    if(!n&&k.paid){const b=document.createElement("button");b.textContent=PAY?"Acheter "+PRIX:"Bientôt disponible";b.disabled=!PAY;b.onclick=buyPaid;d.appendChild(b)}
     list.appendChild(d);
   });
 }
 const CFG=window.CUBE_CONFIG||{},PRIX=CFG.premiumPrice||"0,01 €",PAY=CFG.premiumLink||"";
+function renderPaidShop(){ // onglet Boutique : skins payants (achat une seule fois)
+  const paid=SK.filter(k=>k.paid);
+  $("shopNote").textContent="Skins payants, achat unique. Une fois acheté, le skin passe en « Possédé » et s’équipe depuis l’onglet Cubes.";
+  const list=$("skins");list.innerHTML="";
+  paid.forEach(k=>{
+    const own=save.owned.includes(k.id),eq=save.skin===k.id,R=RAR[k.r],d=document.createElement("div");
+    d.className="sk"+(eq?" eq":"");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
+    d.innerHTML=`<i class="${k.an||""}${faceCl(k)}" style="${faceCss(k)}"></i><b>${k.n}</b><small>${R.n} · Animé</small><span>${own?(eq?"Équipé":"Possédé"):PRIX}</span>`;
+    if(own){const b=document.createElement("button");b.textContent=eq?"✓":"Équiper";b.disabled=eq;
+      b.onclick=()=>{save.skin=k.id;applySkin(k.id);persist();renderShop()};d.appendChild(b)}
+    else{
+      const b=document.createElement("button");b.textContent=PAY?"Acheter "+PRIX:"Bientôt disponible";b.disabled=!PAY;b.onclick=buyPaid;d.appendChild(b);
+      const v=document.createElement("button");v.className="sec";v.style.background="transparent";v.style.border="1px solid var(--line)";v.style.color="var(--fg)";v.textContent="J’ai payé : vérifier";
+      v.onclick=async()=>{v.disabled=true;v.textContent="Vérification…";const r=await checkPaid(true);v.disabled=false;v.textContent="J’ai payé : vérifier";if(r==="none")toast("Aucun achat trouvé pour l’identifiant "+save.pid+". Le skin arrive après validation du paiement.");else if(r==="err")toast("Impossible de joindre le serveur, réessaie.")};d.appendChild(v)}
+    list.appendChild(d);
+  });
+}
 function buyPaid(){
   window.open(PAY,"_blank","noopener");
   try{navigator.clipboard.writeText(save.pid).catch(()=>{})}catch(e){}
   prompt("Copie cet identifiant et colle-le dans le champ « Identifiant du jeu » de la page de paiement. Le skin arrivera après validation.",save.pid);
 }
-async function checkPaid(){ // seuls les achats validés dans Supabase débloquent le skin
-  if(!ONLINE||!save.pid)return;
-  try{const r=await sb("purchases?select=item&pid=eq."+encodeURIComponent(save.pid));if(!r.ok)return;
+async function checkPaid(manual){ // seuls les achats validés dans Supabase débloquent le skin
+  if(!ONLINE||!save.pid)return"err";
+  try{const r=await sb("purchases?select=item&pid=eq."+encodeURIComponent(String(save.pid).trim()));if(!r.ok)return"err";
+    let got=false;
     for(const x of await r.json()){const k=SK.find(k=>k.id===x.item&&k.paid);
-      if(k&&!save.owned.includes(k.id)){save.owned.push(k.id);persist();toast("Merci ! Skin « "+k.n+" » débloqué.");if($("shop").classList.contains("open"))renderShop()}}
-  }catch(e){}
+      if(k&&!save.owned.includes(k.id)){save.owned.push(k.id);got=true;persist();hud();toast("Merci ! Skin « "+k.n+" » débloqué.");if($("shop").classList.contains("open"))renderShop()}}
+    return got?"ok":"none";
+  }catch(e){return"err"}
 }
 
 /* ============ Packs : 1 toutes les 10 min, 10 en stock au maximum ============ */
@@ -2499,7 +2520,7 @@ async function mkDetailUI(L,F,N,tok){
   }catch(e){}
 }
 
-$("shopbtn").onclick=()=>{if(blocked())return;renderShop();openOv("shop")};
+$("shopbtn").onclick=()=>{if(blocked())return;renderShop();openOv("shop");checkPaid()};
 $("shopSell").onclick=()=>{closeAll();mkTab="sell";showPage("market",null)};
 $("shopPacks").onclick=()=>{closeAll();showPage("packs",null)};
 $("snd").onclick=()=>{save.sound=!save.sound;persist();showSound();sfx.ok()};
@@ -3131,7 +3152,7 @@ async function frPoll(){ // vérifie les demandes et les échanges en arrière-p
   if(ok&&pageOpen("friends")&&frTab!=="new"){drawFrTabs();if(frTab==="friends")drawFriends();else drawTrades()}
 }
 setTimeout(frPoll,2500);setInterval(frPoll,60000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)frPoll()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){frPoll();checkPaid()}});
 
 /* ============ Compte e-mail + mot de passe (Supabase Auth) et sauvegarde en ligne (voir admin.sql) ============ */
 const AUTH_KEY="cubefleche-auth",REV_KEY="cubefleche-rev",OWNER_KEY="cubefleche-owner",SENT_KEY="cubefleche-sent";
@@ -3414,7 +3435,7 @@ $("markettab").onclick=()=>{if(blocked())return;if(curPage==="market"){$("pgBody
 $("modeBar").onclick=()=>showPage("modes",null);
 $("mPseudo").onclick=askName;
 $("pTroph").onclick=()=>showPage("trophy",null);
-$("pShop").onclick=()=>{closePages();renderShop();openOv("shop")};
+$("pShop").onclick=()=>{closePages();renderShop();openOv("shop");checkPaid()};
 
 /* ============ Résultat ============ */
 function showResult(run){
