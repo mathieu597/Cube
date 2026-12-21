@@ -431,6 +431,9 @@ body.playing .tabbar{opacity:.45}
 .tsum .gl{display:block;margin-top:6px}
 .tsum .gl input{box-sizing:border-box;width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.95rem}
 .tsum .btns{margin-top:12px;justify-content:stretch}.tsum .btns .main{flex:1}
+.ownb{display:inline-block;align-self:center;margin:3px 0;padding:2px 8px;border-radius:999px;border:1px dashed var(--line);color:var(--muted);font-size:.68rem;font-weight:700;white-space:nowrap}
+.ownb.has{border:1px solid #16a34a;background:rgba(22,163,74,.16);color:var(--fg)}
+.cvn .ownb,.plv .ownb{align-self:flex-start}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
@@ -2195,8 +2198,13 @@ async function listBatch(t,id,q,o){
 }
 
 /* ---------- Acheter : annonces à prix fixe et enchères ---------- */
+function ownBadge(t,id){ // dit dans le marché si le skin est déjà dans la collection
+  const n=cnt(t,id),e=document.createElement("span");e.className="ownb"+(n?" has":"");
+  e.textContent=n?"✓ Possédé"+(n>1?" ×"+n:""):"Pas encore possédé";return e;
+}
 function listingCard(m,ctx,b){
   const d=cardEl(m.kind,m.item),mine=m.seller_pid===save.pid,auc=!!m.ends_at;
+  d.appendChild(ownBadge(m.kind,m.item));
   d.appendChild(mkSpan(mine?"ton annonce":"par "+m.seller_name,"mks"));
   if(auc){
     const l=document.createElement("span");l.className="mkt";l.append("Fin dans ");l.appendChild(mkCd(m));d.appendChild(l);
@@ -2363,6 +2371,7 @@ async function mkCurveUI(L,F,N){
     arr.forEach(({k,pts})=>{
       const s=mkStats(pts),R=RAR[k.r],row=document.createElement("button");row.className="cv";row.style.setProperty("--rc",R.col);
       row.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><span class="cvn"><b>${k.n}</b><small>${R.n}</small></span><span class="px"></span>`;
+      row.querySelector(".cvn").appendChild(ownBadge(mkCurT,k.id));
       const px=row.querySelector(".px");
       if(s){px.innerHTML=`${s.last} 💎<small class="${s.chg>=0?"up":"dn"}">${s.chg>=0?"▲":"▼"} ${Math.abs(s.chg)} %</small>`+sparkSVG(pts)}
       else{px.textContent="—";px.style.opacity=".5"}
@@ -2379,6 +2388,7 @@ async function mkDetailUI(L,F,N,tok){
   const R=RAR[k.r],box=document.createElement("div");box.style.gridColumn="1/-1";
   box.innerHTML=`<div class="btns" style="justify-content:flex-start;margin:0 0 10px"><button class="ghost" id="cvBack">← Tous les cours</button></div><div class="plv"><div class="inf"><b></b><small></small></div><i class="${k.an||""} cvsw" style="background:${k.sw}"></i></div><div class="tabs" id="cvRg" style="margin-bottom:8px"></div><div class="cvbox" id="cvBox"></div><div class="trs" id="cvSt" style="margin-top:10px"></div><div class="note" id="cvLive"></div><div class="btns"><button class="main" id="cvSell">Vendre mes exemplaires</button></div>`;
   box.querySelector(".inf b").textContent=k.n;box.querySelector(".inf small").textContent=`${t==="c"?"Cube":"Fond"} · ${R.n} · vente rapide ${R.v} éclat${R.v>1?"s":""}`;
+  box.querySelector(".inf").appendChild(ownBadge(t,id));
   box.querySelector("#cvBack").onclick=()=>{mkDetail=null;renderMarket()};
   const rg=box.querySelector("#cvRg"),draw=()=>{
     const lim=mkRange==="24h"?nowS()-864e5:mkRange==="7j"?nowS()-6048e5:0,p=pts.filter(x=>x.t>=lim),s=mkStats(p),cb=box.querySelector("#cvBox");
