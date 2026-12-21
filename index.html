@@ -436,6 +436,11 @@ body.playing .tabbar{opacity:.45}
 .cvn .ownb,.plv .ownb{align-self:flex-start}
 #mkTabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
 #mkTabs .chip{flex:1 1 auto;padding:0 12px}
+/* aperçu d’un skin de cube : une face 3×3 */
+i.face.face{display:block;flex:none;position:relative;background:var(--body)!important;border-radius:20%!important;box-shadow:0 0 0 1px rgba(148,163,184,.35)}
+i.face.face::after{content:"";position:absolute;inset:0;background:var(--sw);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='7' y='7' width='26' height='26' rx='6'/%3E%3Crect x='37' y='7' width='26' height='26' rx='6'/%3E%3Crect x='67' y='7' width='26' height='26' rx='6'/%3E%3Crect x='7' y='37' width='26' height='26' rx='6'/%3E%3Crect x='37' y='37' width='26' height='26' rx='6'/%3E%3Crect x='67' y='37' width='26' height='26' rx='6'/%3E%3Crect x='7' y='67' width='26' height='26' rx='6'/%3E%3Crect x='37' y='67' width='26' height='26' rx='6'/%3E%3Crect x='67' y='67' width='26' height='26' rx='6'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='7' y='7' width='26' height='26' rx='6'/%3E%3Crect x='37' y='7' width='26' height='26' rx='6'/%3E%3Crect x='67' y='7' width='26' height='26' rx='6'/%3E%3Crect x='7' y='37' width='26' height='26' rx='6'/%3E%3Crect x='37' y='37' width='26' height='26' rx='6'/%3E%3Crect x='67' y='37' width='26' height='26' rx='6'/%3E%3Crect x='7' y='67' width='26' height='26' rx='6'/%3E%3Crect x='37' y='67' width='26' height='26' rx='6'/%3E%3Crect x='67' y='67' width='26' height='26' rx='6'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.tchip i.face.face{width:22px;height:22px}
+i.cvsw.face.face{width:64px;height:64px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
@@ -698,7 +703,13 @@ const tilt={x:0,y:0,vx:0,vy:0,tx:0,ty:0};
 const roundedSquare=(s,r)=>{const sh=new THREE.Shape(),h=s/2;
   sh.moveTo(-h+r,-h);sh.lineTo(h-r,-h);sh.quadraticCurveTo(h,-h,h,-h+r);sh.lineTo(h,h-r);sh.quadraticCurveTo(h,h,h-r,h);
   sh.lineTo(-h+r,h);sh.quadraticCurveTo(-h,h,-h,h-r);sh.lineTo(-h,-h+r);sh.quadraticCurveTo(-h,-h,-h+r,-h);return sh};
-const bodyG=new THREE.BoxGeometry(.97,.97,.97);
+const bodyG=(()=>{ // cube aux arêtes arrondies : R = rayon de l’arrondi
+  const R=.12,h=.485-R,g=new THREE.BoxGeometry(1,1,1,9,9,9),p=g.attributes.position,nm=g.attributes.normal;
+  const ax=v=>{const k=Math.round((v+.5)*9);return k<5?-h-R*Math.tan((4-k)*Math.PI/16):h+R*Math.tan((k-5)*Math.PI/16)};
+  const a=new THREE.Vector3(),c=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){a.set(ax(p.getX(i)),ax(p.getY(i)),ax(p.getZ(i)));c.copy(a).clampScalar(-h,h);a.sub(c).normalize();
+    nm.setXYZ(i,a.x,a.y,a.z);c.addScaledVector(a,R);p.setXYZ(i,c.x,c.y,c.z)}
+  return g})();
 const stG=new THREE.ExtrudeGeometry(roundedSquare(.74,.12),{depth:.03,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:3});
 const bodyM=new THREE.MeshLambertMaterial({color:0x0b1020});
 const stM=new THREE.MeshLambertMaterial({color:0x22d3ee,emissive:0x0a3d52});
@@ -1960,11 +1971,13 @@ addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".
 const blocked=()=>{if(playing){$("msg").textContent="Termine la manche avant d’ouvrir ce menu.";return true}return false};
 
 /* ============ Skins (2 onglets : cubes et fonds) ============ */
+const faceCl=k=>k.body===undefined?"":" face"; // les fonds gardent leur aperçu
+const faceCss=k=>k.body===undefined?`background:${k.sw}`:`--sw:${k.sw};--body:#${k.body.toString(16).padStart(6,"0")}`;
 function cardEl(t,id,tag,delay){
   const k=info(t,id),R=RAR[k.r],d=document.createElement("div");
   d.className="sk"+(delay!==undefined?" rv":"");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
   if(delay!==undefined)d.style.animationDelay=delay+"s";
-  d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b><small>${t==="c"?"Cube":"Fond"} · ${R.n}</small>${tag?`<em>${tag}</em>`:""}`;
+  d.innerHTML=`<i class="${k.an||""}${faceCl(k)}" style="${faceCss(k)}"></i><b>${k.n}</b><small>${t==="c"?"Cube":"Fond"} · ${R.n}</small>${tag?`<em>${tag}</em>`:""}`;
   return d;
 }
 let shopTab="c";
@@ -1978,7 +1991,7 @@ function renderShop(){
   [...arr].sort((a,b)=>RK.indexOf(a.r)-RK.indexOf(b.r)).forEach(k=>{
     const n=cnt(shopTab,k.id),eq=eqId===k.id,R=RAR[k.r],d=document.createElement("div");
     d.className="sk"+(eq?" eq":"")+(n?"":" lock");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
-    d.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><b>${k.n}</b><small>${R.n}${k.anim?" · Animé":""}</small><span>${n?(eq?"Équipé":"Possédé")+(n>1?" ×"+n:""):(k.crown?"🔒 N°1 "+MODES[k.crown].n:"🔒 Dans les packs")}</span>`;
+    d.innerHTML=`<i class="${k.an||""}${faceCl(k)}" style="${faceCss(k)}"></i><b>${k.n}</b><small>${R.n}${k.anim?" · Animé":""}</small><span>${n?(eq?"Équipé":"Possédé")+(n>1?" ×"+n:""):(k.crown?"🔒 N°1 "+MODES[k.crown].n:"🔒 Dans les packs")}</span>`;
     if(n){const b=document.createElement("button");b.textContent=eq?"✓":"Équiper";b.disabled=eq;
       b.onclick=()=>{if(shopTab==="c"){save.skin=k.id;applySkin(k.id)}else{save.bg=k.id;applyBg(k.id)}persist();renderShop()};d.appendChild(b)}
     list.appendChild(d);
@@ -2373,7 +2386,7 @@ async function mkCurveUI(L,F,N){
     arr.sort((a,b)=>b.pts.length-a.pts.length||RK.indexOf(b.k.r)-RK.indexOf(a.k.r));
     arr.forEach(({k,pts})=>{
       const s=mkStats(pts),R=RAR[k.r],row=document.createElement("button");row.className="cv";row.style.setProperty("--rc",R.col);
-      row.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><span class="cvn"><b>${k.n}</b><small>${R.n}</small></span><span class="px"></span>`;
+      row.innerHTML=`<i class="${k.an||""}${faceCl(k)}" style="${faceCss(k)}"></i><span class="cvn"><b>${k.n}</b><small>${R.n}</small></span><span class="px"></span>`;
       row.querySelector(".cvn").appendChild(ownBadge(mkCurT,k.id));
       const px=row.querySelector(".px");
       if(s){px.innerHTML=`${s.last} 💎<small class="${s.chg>=0?"up":"dn"}">${s.chg>=0?"▲":"▼"} ${Math.abs(s.chg)} %</small>`+sparkSVG(pts)}
@@ -2389,7 +2402,7 @@ async function mkDetailUI(L,F,N,tok){
   const pts=await mkSalesOf(t,id);if(tok!==mkTok)return;
   N.textContent="";
   const R=RAR[k.r],box=document.createElement("div");box.style.gridColumn="1/-1";
-  box.innerHTML=`<div class="btns" style="justify-content:flex-start;margin:0 0 10px"><button class="ghost" id="cvBack">← Tous les cours</button></div><div class="plv"><div class="inf"><b></b><small></small></div><i class="${k.an||""} cvsw" style="background:${k.sw}"></i></div><div class="tabs" id="cvRg" style="margin-bottom:8px"></div><div class="cvbox" id="cvBox"></div><div class="trs" id="cvSt" style="margin-top:10px"></div><div class="note" id="cvLive"></div><div class="btns"><button class="main" id="cvSell">Vendre mes exemplaires</button></div>`;
+  box.innerHTML=`<div class="btns" style="justify-content:flex-start;margin:0 0 10px"><button class="ghost" id="cvBack">← Tous les cours</button></div><div class="plv"><div class="inf"><b></b><small></small></div><i class="${k.an||""} cvsw${faceCl(k)}" style="${faceCss(k)}"></i></div><div class="tabs" id="cvRg" style="margin-bottom:8px"></div><div class="cvbox" id="cvBox"></div><div class="trs" id="cvSt" style="margin-top:10px"></div><div class="note" id="cvLive"></div><div class="btns"><button class="main" id="cvSell">Vendre mes exemplaires</button></div>`;
   box.querySelector(".inf b").textContent=k.n;box.querySelector(".inf small").textContent=`${t==="c"?"Cube":"Fond"} · ${R.n} · vente rapide ${R.v} éclat${R.v>1?"s":""}`;
   box.querySelector(".inf").appendChild(ownBadge(t,id));
   box.querySelector("#cvBack").onclick=()=>{mkDetail=null;renderMarket()};
@@ -2733,7 +2746,7 @@ function trChips(items,gems){
   (items||[]).forEach(x=>{
     const k=(x.k==="c"||x.k==="b")&&info(x.k,x.i);if(!k)return;
     const c=fEl("span","tchip");c.style.setProperty("--rc",RAR[k.r].col);
-    const i=document.createElement("i");i.style.background=k.sw;if(k.an)i.className=k.an;
+    const i=document.createElement("i");i.style.cssText=faceCss(k);i.className=(k.an||"")+faceCl(k);
     c.append(i,document.createTextNode(k.n+(x.n>1?" ×"+x.n:"")));w.appendChild(c);
   });
   if(gems>0)w.appendChild(fEl("span","tchip gem","💎 "+gems));
