@@ -373,6 +373,65 @@ body.playing .tabbar{opacity:.45}
 .note{font-size:.82rem}
 .pbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
 .pbtns .ghost{padding:0 6px}
+
+/* ===================== Marché v3 : onglet direct, style soigné ===================== */
+.tab{min-width:0}
+.tab span:not(.dot):not(.badge){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:380px){.tab{font-size:.64rem}}
+#pg-friends [hidden]{display:none!important}
+#pg-market .mkhero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;padding:16px;margin-bottom:14px;border-radius:20px;color:#fff;background:radial-gradient(120% 140% at 0 0,rgba(255,255,255,.24),transparent 55%),linear-gradient(135deg,var(--ac),#7c3aed);box-shadow:0 14px 34px -14px var(--ac)}
+.mkhero .mkgem{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32);animation:gemf 3s ease-in-out infinite alternate}
+@keyframes gemf{to{transform:translateY(-3px) rotate(6deg)}}
+.mkhero .mkbal small{display:block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.88}
+.mkhero .mkbal b{display:block;font-size:2.1rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.mkhero p{grid-column:1/-1;margin:10px 0 0;font-size:.78rem;line-height:1.4;opacity:.92}
+#mkTabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0;margin:0 0 4px!important;background:var(--bg)}
+#mkTabs::-webkit-scrollbar{display:none}
+#mkTabs .chip{min-height:38px;border-radius:999px;padding:0 16px;font-size:.84rem;flex:none}
+#mkTabs .chip.on{background:linear-gradient(135deg,var(--ac),#7c3aed);box-shadow:0 6px 16px -6px var(--ac)}
+#mkNote:not(:empty){text-align:left;padding:9px 12px;border-radius:12px;background:var(--card);border:1px dashed var(--line);color:var(--muted);margin:6px 0 12px}
+#mkList{gap:12px}
+#mkList .sk{position:relative;overflow:hidden;padding:15px 10px 10px;gap:5px;border-radius:18px;background:var(--card);background:linear-gradient(180deg,color-mix(in srgb,var(--rc,#94a3b8) 16%,var(--card)),var(--card) 62%);transition:transform .15s}
+#mkList .sk::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--rc,var(--line))}
+#mkList .sk:active{transform:scale(.985)}
+#mkList .sk i{width:62px;height:62px;border-radius:18px;margin-bottom:2px;box-shadow:inset 0 -6px 10px rgba(0,0,0,.28),0 8px 18px -8px var(--rc,#000)}
+#mkList .sk b{font-size:.95rem}
+#mkList .sk>span{font-size:.72rem;color:var(--muted)}
+#mkList .sk>span.mkp{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.86rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+#mkList .sk>span.mkt{font-weight:700;color:var(--ac2)}
+#mkList .sk>span.mko{font-weight:700;color:var(--fg)}
+#mkList .sk button{width:100%;min-height:40px;margin-top:6px;border-radius:12px;font-size:.84rem;font-weight:800;background:linear-gradient(135deg,var(--ac),#7c3aed);box-shadow:0 6px 14px -8px var(--ac)}
+#mkList .sk button.sec{background:transparent;box-shadow:none;border:1px solid var(--line);color:var(--fg);min-height:34px;font-weight:700}
+#mkList .sk button:disabled{opacity:.45;box-shadow:none}
+#mkList .step button{width:auto}
+#mkList .cv{transition:transform .15s}#mkList .cv:active{transform:scale(.985)}
+.mkbar{border-radius:16px;border-color:var(--ac2)}
+
+/* ===================== Amis et échanges ===================== */
+.frtabs{margin-bottom:10px}
+.frtabs .chip .nb{margin-left:6px}
+.fr{grid-template-columns:minmax(0,1fr) auto;border-radius:14px}
+.fr .acts{grid-row:1/3;grid-column:2;display:flex;gap:6px;align-items:center}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;min-height:36px;padding:0 12px;font-size:.78rem;font-weight:800;cursor:pointer}
+.mini.main2{background:var(--ac);color:#fff;border-color:transparent}
+.mini:disabled{opacity:.45;cursor:default}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.tc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tc .hd b{font-size:.92rem}.tc .hd small{color:var(--muted);font-size:.68rem;white-space:nowrap}
+.lb{margin:10px 0 5px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tc .btns{justify-content:flex-start;margin-top:10px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rc,var(--line));border-radius:999px;padding:3px 10px 3px 4px;font-size:.78rem;font-weight:700;background:var(--bg)}
+.tchip i{width:18px;height:18px;border-radius:50%;display:block;box-shadow:inset 0 -2px 4px rgba(0,0,0,.3)}
+.tchip i.hue{animation:hue 6s linear infinite}.tchip i.glow{animation:glow 2.4s ease-in-out infinite alternate}
+.tchip.gem,.tchip.none{padding:3px 10px}
+.tchip.none{color:var(--muted);border-style:dashed;font-weight:600}
+.tmiss{font-size:.72rem;color:#ef4444;margin-top:8px;line-height:1.4}
+.tst{margin-top:10px;font-size:.78rem;font-weight:800}
+.tst.ok{color:#22c55e}.tst.ko{color:var(--muted)}
+.tsum .gl{display:block;margin-top:6px}
+.tsum .gl input{box-sizing:border-box;width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.95rem}
+.tsum .btns{margin-top:12px;justify-content:stretch}.tsum .btns .main{flex:1}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
@@ -431,6 +490,7 @@ body.playing .tabbar{opacity:.45}
   <button id="hometab" class="tab on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>Jouer</span></button>
   <button id="boardbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-9h4v9M10 20V5h4v15M16 20v-6h4v6M3 20h18"/></svg><span>Classement</span></button>
   <button id="shopbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Collection</span><b class="badge" id="packBadge" hidden>0</b></button>
+  <button id="markettab" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Marché</span></button>
   <button id="menutab" class="tab" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><span class="dot" id="menuDot" hidden></span></button>
 </nav>
 
@@ -448,9 +508,8 @@ body.playing .tabbar{opacity:.45}
 
   <div class="mgrp"><h3>Jouer</h3><div class="mbox">
     <button class="mr" data-page="modes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span class="lbl">Mode de jeu</span><span class="val" id="miMode"></span><i class="chev"></i></button>
-    <button class="mr" data-page="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2.4-1.6-4.4-4-5"/></svg><span class="lbl">Amis</span><i class="chev"></i></button>
+    <button class="mr" data-page="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2.4-1.6-4.4-4-5"/></svg><span class="lbl">Amis et échanges</span><em class="nb" id="frDot" hidden>0</em><i class="chev"></i></button>
     <button class="mr" data-page="trophy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/></svg><span class="lbl">Trophées</span><span class="val" id="miTroph"></span><i class="chev"></i></button>
-    <button class="mr" data-page="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9h7v7l-9 9-7-7zM15 7h.01"/></svg><span class="lbl">Marché</span><i class="chev"></i></button>
   </div></div>
 
   <div class="mgrp"><h3>Réglages</h3><div class="mbox">
@@ -488,7 +547,7 @@ body.playing .tabbar{opacity:.45}
     </section>
 
     <section class="pg" id="pg-market" hidden>
-      <div class="plv"><div class="big" aria-hidden="true">💎</div><div class="inf"><b id="mkGem">Éclats : 0</b><small>Les éclats s’obtiennent en vendant des skins.</small></div></div>
+      <div class="mkhero"><div class="mkgem" aria-hidden="true">💎</div><div class="mkbal"><small>Tes éclats</small><b id="mkGem">0</b></div><p id="mkSub">Vends tes doubles pour gagner des éclats, puis achète les skins qui te manquent.</p></div>
       <div class="tabs" id="mkTabs" style="margin-bottom:8px"></div>
       <div class="note" id="mkNote"></div>
       <div id="mkForm"></div>
@@ -511,10 +570,14 @@ body.playing .tabbar{opacity:.45}
     </section>
 
     <section class="pg msec" id="pg-friends" hidden>
-      <div class="mrow"><input id="frIn" maxlength="16" autocomplete="off" placeholder="Pseudo de ton ami"><button class="main" id="frAdd">Ajouter</button></div>
-      <div class="note" id="frNote"></div>
-      <div id="frCand"></div>
-      <div id="frList"></div>
+      <div class="tabs frtabs" id="frTabs"></div>
+      <div id="frMain">
+        <div class="mrow" id="frForm"><input id="frIn" maxlength="16" autocomplete="off" placeholder="Pseudo de ton ami"><button class="main" id="frAdd">Chercher</button></div>
+        <div class="note" id="frNote"></div>
+        <div id="frCand"></div>
+        <div id="frList"></div>
+      </div>
+      <div id="frTr" hidden></div>
     </section>
 
     <section class="pg msec" id="pg-account" hidden>
@@ -995,6 +1058,8 @@ if(!save.ranks||typeof save.ranks!=="object")save.ranks={};
 if(!save.crowns||typeof save.crowns!=="object")save.crowns={};
 if(!save.crownPrev||typeof save.crownPrev!=="object")save.crownPrev={};
 if(!save.bids||typeof save.bids!=="object"||Array.isArray(save.bids))save.bids={}; // enchères en cours : éclats bloqués {id d’annonce: {amt,kind,item}}
+if(!save.trx||typeof save.trx!=="object"||Array.isArray(save.trx))save.trx={}; // objets mis de côté pour un échange que tu as accepté {id: {items,gems}}
+let frAlert=0; // demandes d’amis et échanges reçus en attente
 const goldOn=()=>Object.values(save.crowns).some(Boolean); // pseudo en or tant qu’on est n°1 d’un classement
 const crownSkin=m=>SK.find(k=>k.crown===m);
 const crownOf=id=>{const k=SK.find(x=>x.id===id);return k&&k.crown};
@@ -1073,7 +1138,7 @@ async function refreshCrowns(){
   if(!ONLINE)return;
   for(const m of rankedModes()){try{crownCheck(m,await fetchBoard(m))}catch(e){}}
 }
-save.stats=Object.assign({games:0,moves:0,bestStreak:0,bestScore:0,maxLv:0,bonusCoins:0,daily:0,missions:0,perfect:0,beaten:0,packs:0,legend:0,sales:0},save.stats&&typeof save.stats==="object"?save.stats:{});
+save.stats=Object.assign({games:0,moves:0,bestStreak:0,bestScore:0,maxLv:0,bonusCoins:0,daily:0,missions:0,perfect:0,beaten:0,packs:0,legend:0,sales:0,trades:0},save.stats&&typeof save.stats==="object"?save.stats:{});
 if(!SK.some(k=>k.id===save.skin&&save.owned.includes(k.id)))save.skin="neon";
 if(!Array.isArray(save.bgOwned))save.bgOwned=["grid"];
 if(!save.bgOwned.includes("grid"))save.bgOwned.unshift("grid");
@@ -1272,9 +1337,11 @@ ACH.push(
   {id:"coll15",n:"Collectionneur confirmé",d:"Possède 15 skins différents",pk:2,v:()=>[distinct(),15]},
   {id:"coll30",n:"Grand collectionneur",d:"Possède 30 skins différents",pk:3,v:()=>[distinct(),30]},
   {id:"sale1",n:"Premier échange",d:"Vends un skin au marché",pk:1,v:()=>[X().sales,1]},
-  {id:"sale10",n:"Marchand",d:"Vends 10 skins au marché",pk:2,v:()=>[X().sales,10]}
+  {id:"sale10",n:"Marchand",d:"Vends 10 skins au marché",pk:2,v:()=>[X().sales,10]},
+  {id:"tr1",n:"Entre amis",d:"Conclus un échange avec un ami",pk:1,v:()=>[X().trades,1]},
+  {id:"tr10",n:"Négociateur",d:"Conclus 10 échanges avec tes amis",pk:2,v:()=>[X().trades,10]}
 );
-{const ICO={first:"👣",g10:"🎮",g50:"🕹️",s10:"🔥",s30:"⚡",p1000:"💯",p3000:"🚀",l4:"🔺",l5:"🪤",daily:"📅",gift3:"🎁",gift7:"🗓️",gift30:"👑",mis10:"🎯",perfect:"🌟",skin5:"🧊",lv10:"🎖️",rival:"⚔️",rival10:"🏅",pk1:"📦",pk25:"📬",leg:"💎",coll15:"🗃️",coll30:"🏛️",sale1:"💱",sale10:"🏪"};
+{const ICO={tr1:"🤝",tr10:"🤝",first:"👣",g10:"🎮",g50:"🕹️",s10:"🔥",s30:"⚡",p1000:"💯",p3000:"🚀",l4:"🔺",l5:"🪤",daily:"📅",gift3:"🎁",gift7:"🗓️",gift30:"👑",mis10:"🎯",perfect:"🌟",skin5:"🧊",lv10:"🎖️",rival:"⚔️",rival10:"🏅",pk1:"📦",pk25:"📬",leg:"💎",coll15:"🗃️",coll30:"🏛️",sale1:"💱",sale10:"🏪"};
 ACH.forEach(a=>{a.pk=a.pk||(a.r>=100?3:a.r>=40?2:1);a.i=ICO[a.id]||"🏆"})}
 function checkAch(){
   let again=true,n=0,any=false;
@@ -1336,7 +1403,7 @@ function updRet(){
   $("lvNum").textContent="Niv. "+li.l;$("lvTitle").textContent=titleOf(li.l);
   $("xpFill").style.width=Math.round(li.rem/li.need*100)+"%";$("xpTxt").textContent=li.rem+" / "+li.need+" XP";
   $("fireN").textContent=g.streak;
-  $("giftDot").hidden=!g.avail;$("menuDot").hidden=!g.avail;$("giftbtn").classList.toggle("glow",g.avail);
+  $("giftDot").hidden=!g.avail;$("menuDot").hidden=!(g.avail||frAlert);$("giftbtn").classList.toggle("glow",g.avail);
   $("misCount").textContent=save.mis.list.filter(m=>m.d).length+"/3";
 }
 
@@ -1917,7 +1984,11 @@ $("packAll").onclick=()=>openPacks(99);
 let mkTab="buy",mkQ={},mkFilter="all",mkBidSel=null,mkOpen=false,mkMode="fixed",mkF={buy:"",fix:"",start:"",dur:60},mkDetail=null,mkRange="all",mkCurT="c",mkSkew=0,mkTok=0;
 const MKMAX=99999;
 const okRow=m=>(m.kind==="c"||m.kind==="b")&&!!info(m.kind,m.item);
-const setGem=()=>{$("mkGem").textContent="Éclats : "+save.gems};
+const setGem=()=>{
+  $("mkGem").textContent=save.gems.toLocaleString("fr-FR");
+  const n=mkSellable().reduce((a,x)=>a+x.n,0);
+  $("mkSub").textContent=n?n+" double"+(n>1?"s":"")+" prêt"+(n>1?"s":"")+" à vendre. Les éclats servent à acheter les skins qui te manquent.":"Ouvre des packs pour avoir des doubles à vendre. Les éclats servent à acheter les skins qui te manquent.";
+};
 const nowS=()=>Date.now()+mkSkew;
 const keyOf=(t,id)=>t+":"+id,splitKey=k=>({t:k[0],id:k.slice(2)});
 const leftTxt=ms=>{if(ms<=0)return"terminée";const s=Math.ceil(ms/1000);if(s<60)return s+" s";const m=Math.floor(s/60);if(m<60)return m+" min";const h=Math.floor(m/60);if(h<24)return h+" h "+String(m%60).padStart(2,"0");return Math.floor(h/24)+" j "+(h%24)+" h"};
@@ -2084,12 +2155,12 @@ async function listBatch(t,id,q,o){
 /* ---------- Acheter : annonces à prix fixe et enchères ---------- */
 function listingCard(m,ctx,b){
   const d=cardEl(m.kind,m.item),mine=m.seller_pid===save.pid,auc=!!m.ends_at;
-  d.appendChild(mkSpan(mine?"ton annonce":"par "+m.seller_name));
+  d.appendChild(mkSpan(mine?"ton annonce":"par "+m.seller_name,"mks"));
   if(auc){
-    const l=document.createElement("span");l.append("Fin dans ");l.appendChild(mkCd(m));d.appendChild(l);
-    d.appendChild(mkSpan(m.high_bid?`Offre : ${m.high_bid} 💎 (${m.bids})`:`Départ : ${m.start_price} 💎`));
+    const l=document.createElement("span");l.className="mkt";l.append("Fin dans ");l.appendChild(mkCd(m));d.appendChild(l);
+    d.appendChild(mkSpan(m.high_bid?`Offre : ${m.high_bid} 💎 (${m.bids})`:`Départ : ${m.start_price} 💎`,"mko"));
   }
-  if(m.price)d.appendChild(mkSpan((auc?"Achat instantané : ":"")+m.price+" 💎"));
+  if(m.price)d.appendChild(mkSpan((auc?"Achat instantané : ":"")+m.price+" 💎","mkp"));
   if(ctx==="bid"&&b)d.appendChild(mkSpan(`Ton offre : ${b.amt} 💎 · en tête`,"mkme"));
   if(ctx==="buy"){
     if(auc){
@@ -2303,7 +2374,7 @@ function askName(){
 function validName(){
   const n=cleanName($("nameIn").value);
   if(n.length<2){$("nameErr").textContent="Au moins 2 caractères.";return}
-  save.name=n;persist();hud();closeOv("nameM");if(curPage==="prof")renderProfile();
+  save.name=n;persist();hud();plRegister();closeOv("nameM");if(curPage==="prof")renderProfile();
   if(pending){const p=pending;pending=null;sendRun(p)}
   if($("board").classList.contains("open"))loadBoard();
 }
@@ -2410,7 +2481,7 @@ function renderRows(rows,local){
     const fv=document.createElement("button");fv.className="fv";
     if(r.pid&&r.pid!==save.pid&&!local){
       const sync=()=>{const f=isFriend(r.pid);d.classList.toggle("fri",f);fv.textContent=f?"★":"☆";fv.setAttribute("aria-label",(f?"Retirer ":"Ajouter ")+r.name+(f?" de mes amis":" à mes amis"))};
-      fv.onclick=()=>{if(isFriend(r.pid))removeFriend(r.pid);else{const res=addFriend(r.pid,r.name);if(res==="full")toast("Liste d’amis pleine (30 maximum)")}sync();if(pageOpen("friends"))renderFriends()};
+      fv.onclick=async()=>{await starTap(r.pid,r.name);sync()};
       sync();
     }else fv.style.visibility="hidden";
     d.append(rk,nm,sc,fv);list.appendChild(d);
@@ -2473,73 +2544,352 @@ function refreshMenu(){
 }
 function menuAccount(){$("acCode").value=makeCode();$("acNote").textContent="";$("acOk").hidden=true;pendingImport=null}
 
-/* --- amis (enregistrés sur l’appareil, scores lus dans le classement en ligne) --- */
-const friendsArr=()=>Array.isArray(save.friends)?save.friends:(save.friends=[]);
-const isFriend=pid=>friendsArr().some(f=>f.pid===pid);
-function addFriend(pid,name){
-  if(!pid||pid===save.pid)return"self";
-  if(isFriend(pid))return"dup";
-  if(friendsArr().length>=30)return"full";
-  friendsArr().push({pid:String(pid).slice(0,64),name:cleanName(name)||"Joueur"});persist();return"ok";
+/* --- amis : annuaire + demandes réciproques, échanges entre amis (Supabase) --- */
+const friendsArr=()=>Array.isArray(save.friends)?save.friends:(save.friends=[]); // anciens amis (liste locale à sens unique)
+let frSrv=[],frLoaded=false,frErr="",frTab="friends",trList=[],trTo=null,trDraft=null,trBusy=0,trSyncing=false,plDone="";
+const frState=pid=>{const f=frSrv.find(x=>x.pid===pid);return f?f.status:null}; // friend | in (il m’a invité) | out (je l’ai invité)
+const isFriend=pid=>{const s=frState(pid);return s==="friend"||s==="out"};
+const fEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const frMsg=e=>{const m=String(e&&e.message||e);
+  if(/PGRST202|Could not find the function/i.test(m))return "les amis et les échanges ont été mis à jour : colle à nouveau supabase.sql dans SQL Editor puis Run, et réessaie.";
+  return mkMsg(e)};
+function removeLegacy(pid){save.friends=friendsArr().filter(f=>f.pid!==pid);persist()}
+async function plRegister(){ // t’inscrit dans l’annuaire pour que tes amis puissent te trouver
+  const k=save.pid+"|"+save.name;
+  if(!ONLINE||!save.name||plDone===k)return;
+  try{await mkRpc("pl_register",{p_pid:save.pid,p_name:save.name});plDone=k}catch(e){}
 }
-function removeFriend(pid){save.friends=friendsArr().filter(f=>f.pid!==pid);persist()}
-const MODE_SHORT={chrono:"Chrono",survie:"Survie",subite:"Mort subite"};
-async function renderFriends(){
-  const list=$("frList"),fr=friendsArr();list.textContent="";
-  if(!fr.length){$("frNote").textContent=ONLINE?"Ajoute un ami avec son pseudo, ou touche l’étoile dans le classement.":"Le classement en ligne n’est pas configuré : impossible de chercher des amis pour l’instant.";return}
-  const rows=new Map();
-  fr.forEach(f=>{
-    const d=document.createElement("div");d.className="fr";
-    const n=document.createElement("b");n.textContent=f.name;
-    const sm=document.createElement("small");sm.textContent=ONLINE?"Chargement…":"Scores indisponibles hors ligne";
-    const x=document.createElement("button");x.className="rm";x.setAttribute("aria-label","Retirer "+f.name);x.textContent="✕";
-    x.onclick=()=>{removeFriend(f.pid);renderFriends()};
-    d.append(n,sm,x);list.appendChild(d);rows.set(f.pid,{n,sm});
-  });
-  if(!ONLINE)return;
-  $("frNote").textContent="";
+function frBadges(){
+  frAlert=frSrv.filter(f=>f.status==="in").length+trList.filter(t=>t.to_pid===save.pid&&t.status==="pending").length;
+  const nb=$("frDot");nb.hidden=!frAlert;nb.textContent=frAlert;
+  const g=giftInfo();$("menuDot").hidden=!(g.avail||frAlert);
+}
+async function frLoad(){
+  if(!ONLINE||!save.name)return false;
   try{
-    const r=await sb("best_scores?select=pid,name,mode,score&mode=neq.daily&pid=in.("+fr.map(f=>encodeURIComponent(f.pid)).join(",")+")");
+    const [a,b]=await Promise.all([mkRpc("fr_list",{p_pid:save.pid}),mkRpc("tr_list",{p_pid:save.pid})]);
+    frSrv=Array.isArray(a)?a:[];trList=Array.isArray(b)?b:[];frLoaded=true;frErr="";
+    await trSync();frBadges();return true;
+  }catch(e){frErr="Amis indisponibles : "+frMsg(e);return false}
+}
+
+/* --- objets échangés : retirer / rendre, remise à l’ordre --- */
+const trAvail=(k,i)=>{const x=(k==="c"||k==="b")&&info(k,i);return x&&!x.crown?Math.max(0,cnt(k,i)-keep(k,i)):0};
+const qList=q=>Object.keys(q).filter(k=>q[k]>0).map(k=>{const s=splitKey(k);return{k:s.t,i:s.id,n:q[k]}});
+function trTake(list,gems){list.forEach(x=>{for(let j=0;j<x.n;j++)takeOne(x.k,x.i)});save.gems-=gems}
+function trApply(items,gems){
+  (Array.isArray(items)?items:[]).forEach(x=>{
+    if(!x||(x.k!=="c"&&x.k!=="b"))return;const k=info(x.k,x.i);if(!k||k.crown)return;
+    const n=Math.max(0,Math.min(20,Math.floor(+x.n)||0));for(let j=0;j<n;j++)ownArr(x.k).push(x.i)});
+  save.gems+=Math.max(0,Math.min(99999,Math.floor(+gems)||0));
+}
+function trMissing(items,gems){
+  const m=[];
+  (items||[]).forEach(x=>{
+    const k=(x.k==="c"||x.k==="b")&&info(x.k,x.i);
+    if(!k||k.crown){m.push("un skin inconnu");return}
+    const have=trAvail(x.k,x.i);
+    if(have<x.n)m.push(k.n+(x.n>1?" ×"+x.n:"")+(have?" (tu n’en as que "+have+" à échanger)":""));
+  });
+  if((gems||0)>save.gems)m.push((gems-save.gems)+" 💎 de plus");
+  return m;
+}
+function trChips(items,gems){
+  const w=fEl("div","tchips");
+  (items||[]).forEach(x=>{
+    const k=(x.k==="c"||x.k==="b")&&info(x.k,x.i);if(!k)return;
+    const c=fEl("span","tchip");c.style.setProperty("--rc",RAR[k.r].col);
+    const i=document.createElement("i");i.style.background=k.sw;if(k.an)i.className=k.an;
+    c.append(i,document.createTextNode(k.n+(x.n>1?" ×"+x.n:"")));w.appendChild(c);
+  });
+  if(gems>0)w.appendChild(fEl("span","tchip gem","💎 "+gems));
+  if(!w.children.length)w.appendChild(fEl("span","tchip none","Rien"));
+  return w;
+}
+/* récupère ce qui t’est dû (échange accepté, objets rendus) et rend les objets bloqués d’une acceptation ratée */
+async function trSync(){
+  if(trBusy||trSyncing)return;trSyncing=true;
+  try{
+    const me=save.pid,by={},msgs=[];let changed=false;trList.forEach(t=>by[t.id]=t);
+    for(const t of trList){
+      try{
+        if(t.to_pid===me&&t.status==="accepted"&&!t.to_claimed){
+          const c=await mkRpc("tr_claim",{p_id:t.id,p_pid:me});
+          if(c){trApply(c.items,c.gems);t.to_claimed=true;delete save.trx[t.id];save.stats.trades++;changed=true;msgs.push("Échange avec "+t.from_name+" terminé !")}
+        }else if(t.to_pid===me&&t.status==="accepted"&&save.trx[t.id]){delete save.trx[t.id];changed=true}
+        else if(t.from_pid===me&&t.status!=="pending"&&!t.from_claimed){
+          const c=await mkRpc("tr_claim",{p_id:t.id,p_pid:me});
+          if(c){trApply(c.items,c.gems);t.from_claimed=true;changed=true;
+            if(c.back)msgs.push("Échange avec "+t.to_name+" non conclu : tes objets te sont rendus");
+            else{save.stats.trades++;msgs.push(t.to_name+" a accepté ton échange !")}}
+        }
+      }catch(e){}
+    }
+    for(const id of Object.keys(save.trx)){ // acceptation qui n’a pas abouti : on rend ce qui avait été mis de côté
+      const t=by[id];
+      if(!t||t.status==="pending"||t.status==="declined"||t.status==="cancelled"){trApply(save.trx[id].items,save.trx[id].gems);delete save.trx[id];changed=true;msgs.push("Échange non conclu : tes objets te sont rendus")}
+    }
+    if(changed){persist();checkAch();setGem();sfx.coin();msgs.slice(0,3).forEach((m,i)=>setTimeout(()=>toast(m),i*900))}
+  }finally{trSyncing=false}
+}
+
+/* --- actions sur les amis --- */
+async function frRequest(pid,name){
+  if(!ONLINE){toast("Les amis demandent le classement en ligne");return null}
+  if(!save.name){toast("Choisis d’abord un pseudo");askName();return null}
+  try{
+    await plRegister();
+    const r=await mkRpc("fr_request",{p_pid:save.pid,p_to:pid});
+    if(!r||!r.ok){toast(r&&r.err==="full"?"Tu as déjà 30 amis":r&&r.err==="toomany"?"Trop de demandes en attente (30 maximum)":r&&r.err==="self"?"C’est toi !":"Demande impossible");return null}
+    removeLegacy(pid); // l’ancien ami local est remplacé par la vraie demande
+    toast(r.status==="accepted"?name+" est maintenant ton ami !":"Demande envoyée à "+name);
+    await frLoad();return r.status;
+  }catch(e){toast("Demande impossible : "+frMsg(e));return null}
+}
+async function frAnswer(pid,ok,quiet){
+  try{
+    const r=await mkRpc("fr_respond",{p_pid:save.pid,p_from:pid,p_accept:ok});
+    if(!quiet)toast(r?(ok?"Ami ajouté !":"Demande refusée"):"Cette demande n’existe plus");
+    else if(r)toast("Ami ajouté !");
+  }catch(e){toast("Impossible : "+frMsg(e))}
+  await frLoad();if(pageOpen("friends"))renderFriends(true);
+}
+async function frRemove(pid){
+  try{await mkRpc("fr_remove",{p_pid:save.pid,p_other:pid});frSrv=frSrv.filter(f=>f.pid!==pid);removeLegacy(pid);return true}
+  catch(e){toast("Impossible : "+frMsg(e));return false}
+}
+async function frDrop(pid){await frRemove(pid);await frLoad();if(pageOpen("friends"))renderFriends(true)}
+async function starTap(pid,name){ // étoile du classement
+  if(!ONLINE){toast("Les amis demandent le classement en ligne");return}
+  if(!frLoaded)await frLoad();
+  const s=frState(pid);
+  if(s==="friend"){if(confirm("Retirer "+name+" de tes amis ?")){await frRemove(pid);await frLoad()}}
+  else if(s==="out"){await frRemove(pid);toast("Demande annulée")}
+  else if(s==="in")await frAnswer(pid,true,true);
+  else await frRequest(pid,name);
+  if(pageOpen("friends"))renderFriends(true);
+}
+
+/* --- page Amis --- */
+const MODE_SHORT={chrono:"Chrono",survie:"Survie",subite:"Mort subite"};
+function frRow(name,sub,acts){
+  const d=fEl("div","fr"),n=fEl("b","",name),s=fEl("small","",sub),a=fEl("div","acts");
+  acts.forEach(x=>{const b=fEl("button","mini"+(x.main?" main2":""),x.t);b.onclick=x.fn;if(x.label)b.setAttribute("aria-label",x.label);a.appendChild(b)});
+  d.append(n,s,a);return{d,n,s};
+}
+function drawFrTabs(){
+  const T=$("frTabs");T.textContent="";
+  const inn=frSrv.filter(f=>f.status==="in").length,tin=trList.filter(t=>t.to_pid===save.pid&&t.status==="pending").length;
+  [["friends","Amis",inn],["trades","Échanges",tin]].forEach(([k,n,c])=>{
+    const b=fEl("button","chip"+(frTab===k?" on":""),n);if(c)b.appendChild(fEl("em","nb",String(c)));
+    b.onclick=()=>{frTab=k;renderFriends()};T.appendChild(b);
+  });
+}
+async function renderFriends(skip){
+  $("frTabs").hidden=frTab==="new";$("frMain").hidden=frTab!=="friends";$("frTr").hidden=frTab==="friends";
+  if(frTab!=="new")drawFrTabs();
+  if(frTab==="friends")drawFriends();else drawTrades();
+  if(skip||!ONLINE||!save.name)return;
+  await plRegister();
+  const ok=await frLoad();
+  if(!pageOpen("friends")||frTab==="new")return;
+  if(ok||frErr){drawFrTabs();if(frTab==="friends")drawFriends();else drawTrades()}
+}
+function drawFriends(){
+  const note=$("frNote"),list=$("frList");list.textContent="";
+  $("frForm").hidden=!(ONLINE&&save.name);
+  if(!ONLINE){note.textContent="Les amis et les échanges ont besoin du classement en ligne (Supabase), qui n’est pas configuré.";return}
+  if(!save.name){
+    note.textContent="";list.appendChild(fEl("p","mp","Choisis un pseudo pour que tes amis puissent te trouver."));
+    const b=fEl("button","main","Choisir mon pseudo");b.onclick=askName;list.appendChild(b);return;
+  }
+  note.textContent=frErr||(frLoaded?"":"Chargement…");
+  const inn=frSrv.filter(f=>f.status==="in"),fr=frSrv.filter(f=>f.status==="friend"),out=frSrv.filter(f=>f.status==="out");
+  const known=new Set(frSrv.map(f=>f.pid)),old=friendsArr().filter(f=>!known.has(f.pid));
+  const H=t=>list.appendChild(fEl("h3","skh",t));
+  if(inn.length){H("Demandes reçues");inn.forEach(f=>list.appendChild(frRow(f.name,"veut devenir ton ami",[{t:"Accepter",main:1,fn:()=>frAnswer(f.pid,true)},{t:"Refuser",fn:()=>frAnswer(f.pid,false)}]).d))}
+  if(fr.length){
+    H("Mes amis ("+fr.length+")");const rows=new Map();
+    fr.forEach(f=>{const r=frRow(f.name,"Chargement…",[{t:"Échanger",main:1,fn:()=>trStart(f.pid,f.name)},{t:"✕",label:"Retirer "+f.name,fn:()=>{if(confirm("Retirer "+f.name+" de tes amis ?"))frDrop(f.pid)}}]);list.appendChild(r.d);rows.set(f.pid,r)});
+    frScores(rows);
+  }
+  if(out.length){H("Demandes envoyées");out.forEach(f=>list.appendChild(frRow(f.name,"en attente de sa réponse",[{t:"Annuler",fn:()=>frDrop(f.pid)}]).d))}
+  if(old.length){
+    H("Anciens amis");list.appendChild(fEl("p","mp","Ils viennent de ta liste d’avant. Envoie-leur une demande : une fois acceptée, vous pourrez vous échanger des skins."));
+    old.forEach(f=>list.appendChild(frRow(f.name,"pas encore confirmé",[{t:"Inviter",main:1,fn:async()=>{await frRequest(f.pid,f.name);if(pageOpen("friends"))renderFriends(true)}},{t:"✕",label:"Retirer "+f.name,fn:()=>{removeLegacy(f.pid);drawFriends()}}]).d));
+  }
+  if(frLoaded&&!frErr&&!frSrv.length&&!old.length)note.textContent="Cherche un ami par son pseudo, ou touche l’étoile ☆ dans le classement. Quand il accepte, vous pouvez vous échanger des skins.";
+}
+async function frScores(rows){
+  try{
+    const r=await sb("best_scores?select=pid,name,mode,score&mode=neq.daily&pid=in.("+[...rows.keys()].map(encodeURIComponent).join(",")+")");
     if(!r.ok)throw new Error(await errText(r));
-    const data=await r.json(),by=new Map();
-    data.forEach(x=>{const o=by.get(x.pid)||{name:x.name,m:{}};o.name=x.name;o.m[x.mode]=Math.max(o.m[x.mode]||0,x.score);by.set(x.pid,o)});
-    let changed=false;
-    fr.forEach(f=>{
-      const el=rows.get(f.pid),o=by.get(f.pid);if(!el)return;
-      if(!o){el.sm.textContent="Pas encore de score";return}
-      if(o.name&&o.name!==f.name){f.name=cleanName(o.name)||f.name;el.n.textContent=f.name;changed=true}
-      el.sm.textContent=Object.keys(MODE_SHORT).filter(k=>o.m[k]).map(k=>MODE_SHORT[k]+" "+o.m[k]).join(" · ")||"Pas encore de score";
-    });
-    if(changed)persist();
-  }catch(e){$("frNote").textContent="Scores indisponibles : "+e.message;rows.forEach(v=>{v.sm.textContent="—"})}
+    const by=new Map();
+    (await r.json()).forEach(x=>{const o=by.get(x.pid)||{m:{}};o.m[x.mode]=Math.max(o.m[x.mode]||0,x.score);by.set(x.pid,o)});
+    rows.forEach((el,pid)=>{const o=by.get(pid);el.s.textContent=o?(Object.keys(MODE_SHORT).filter(k=>o.m[k]).map(k=>MODE_SHORT[k]+" "+o.m[k]).join(" · ")||"Pas encore de score"):"Pas encore de score"});
+  }catch(e){rows.forEach(el=>{el.s.textContent="Scores indisponibles"})}
 }
 async function searchFriend(){
   const raw=cleanName($("frIn").value),note=$("frNote"),cand=$("frCand");cand.textContent="";
   if(raw.length<2){note.textContent="Écris au moins 2 caractères.";return}
   if(!ONLINE){note.textContent="Le classement en ligne n’est pas configuré : impossible de chercher un joueur.";return}
+  if(!save.name){note.textContent="Choisis d’abord ton pseudo : tes amis doivent pouvoir te trouver aussi.";askName();return}
   note.textContent="Recherche…";
   try{
-    const sel="best_scores?select=pid,name,mode,score&mode=neq.daily&order=score.desc&limit=40&name=";
-    let r=await sb(sel+"eq."+encodeURIComponent(raw));
-    if(!r.ok)throw new Error(await errText(r));
-    let rows=await r.json();
-    if(!rows.length){const safe=raw.replace(/[^\p{L}\p{N} ._-]/gu,"").replace(/[%*_]/g,"");
-      if(safe.length>=2){r=await sb(sel+"ilike."+encodeURIComponent(safe));if(r.ok)rows=await r.json()}}
-    const byPid=new Map();rows.forEach(x=>{const o=byPid.get(x.pid)||{pid:x.pid,name:x.name,best:0};o.best=Math.max(o.best,x.score);byPid.set(x.pid,o)});
-    byPid.delete(save.pid);
-    const found=[...byPid.values()];
-    if(!found.length){note.textContent=rows.length?"C’est ton propre pseudo !":"Aucun joueur trouvé avec ce pseudo. Il doit avoir fini une partie classée.";return}
-    if(found.length===1){const res=addFriend(found[0].pid,found[0].name);note.textContent=res==="ok"?found[0].name+" ajouté !":res==="dup"?"Déjà dans tes amis.":res==="full"?"Liste d’amis pleine (30 maximum).":"Impossible d’ajouter.";$("frIn").value="";renderFriends();return}
-    note.textContent="Plusieurs joueurs portent ce pseudo : choisis le bon (d’après son meilleur score).";
-    found.slice(0,6).forEach(f=>{
-      const b=document.createElement("button");b.className="cand";b.textContent=f.name+" · meilleur score "+f.best;
-      b.onclick=()=>{const res=addFriend(f.pid,f.name);cand.textContent="";note.textContent=res==="ok"?f.name+" ajouté !":res==="dup"?"Déjà dans tes amis.":"Impossible d’ajouter.";$("frIn").value="";renderFriends()};
+    await plRegister();
+    const found=new Map();
+    try{((await mkRpc("pl_search",{p_pid:save.pid,p_q:raw}))||[]).forEach(x=>found.set(x.pid,{pid:x.pid,name:x.name}))}catch(e){} // base pas encore mise à jour : repli ci-dessous
+    try{ // repli : joueurs qui ont déjà un score en ligne
+      const safe=raw.replace(/[^\p{L}\p{N} ._-]/gu,"").replace(/[%*_]/g,"");
+      if(safe.length>=2){const r=await sb("best_scores?select=pid,name&mode=neq.daily&limit=40&name=ilike."+encodeURIComponent(safe+"*"));
+        if(r.ok)(await r.json()).forEach(x=>{if(x.pid!==save.pid&&!found.has(x.pid))found.set(x.pid,{pid:x.pid,name:x.name})})}
+    }catch(e){}
+    if(!frLoaded)await frLoad();
+    const arr=[...found.values()].slice(0,8);
+    if(!arr.length){note.textContent="Aucun joueur trouvé. Il doit avoir ouvert le jeu avec son pseudo (ou avoir fini une partie) : vérifie l’orthographe.";return}
+    note.textContent=arr.length>1?"Plusieurs joueurs : choisis le bon.":"Joueur trouvé :";
+    arr.forEach(f=>{
+      const s=frState(f.pid),b=fEl("button","cand");
+      b.textContent=f.name+" · "+(s==="friend"?"déjà ami":s==="out"?"demande envoyée":s==="in"?"accepter sa demande":"demander en ami");
+      b.disabled=s==="friend"||s==="out";
+      b.onclick=async()=>{
+        if(s==="in")await frAnswer(f.pid,true,true);else await frRequest(f.pid,f.name);
+        cand.textContent="";$("frIn").value="";note.textContent="";if(pageOpen("friends"))renderFriends(true);
+      };
       cand.appendChild(b);
     });
-  }catch(e){note.textContent="Recherche impossible : "+e.message}
+  }catch(e){note.textContent="Recherche impossible : "+frMsg(e)}
 }
 $("frAdd").onclick=searchFriend;
 $("frIn").addEventListener("keydown",e=>{if(e.key==="Enter")searchFriend()});
+
+/* --- échanges entre amis --- */
+function tradeCard(t){
+  const me=save.pid,inc=t.to_pid===me,other=inc?t.from_name:t.to_name,pend=t.status==="pending";
+  const c=fEl("div","tc"),hd=fEl("div","hd");
+  hd.append(fEl("b","",inc?other+" te propose un échange":"Échange avec "+other),fEl("small","",fmtDate(t.created_at)));c.appendChild(hd);
+  const recv=inc?[t.give,t.gg]:[t.want,t.wg],gave=inc?[t.want,t.wg]:[t.give,t.gg];
+  c.appendChild(fEl("div","lb","Tu reçois"));c.appendChild(trChips(recv[0],recv[1]));
+  c.appendChild(fEl("div","lb","Tu donnes"));c.appendChild(trChips(gave[0],gave[1]));
+  if(pend&&inc){
+    const miss=trMissing(t.want,t.wg),bw=fEl("div","btns");
+    const ok=fEl("button","main","Accepter");ok.disabled=!!miss.length;ok.onclick=()=>trAccept(t);
+    const no=fEl("button","ghost","Refuser");no.onclick=()=>trDecline(t);bw.append(ok,no);
+    if(miss.length)c.appendChild(fEl("div","tmiss","Il te manque : "+miss.join(", ")+". Tu peux refuser ou attendre d’avoir ces objets."));
+    c.appendChild(bw);
+  }else if(pend){
+    const bw=fEl("div","btns"),no=fEl("button","ghost","Annuler la proposition");no.onclick=()=>trCancel(t);bw.appendChild(no);
+    c.appendChild(fEl("div","tst ko","En attente de "+other+" · tes objets sont mis de côté"));c.appendChild(bw);
+  }else{
+    const ok=t.status==="accepted";
+    c.appendChild(fEl("div","tst "+(ok?"ok":"ko"),ok?"Échange conclu ✓":t.status==="declined"?(inc?"Tu as refusé":other+" a refusé"):"Annulé"));
+  }
+  return c;
+}
+function drawTrades(){
+  const box=$("frTr");box.textContent="";
+  if(frTab==="new")return drawCompose(box);
+  if(!ONLINE||!save.name){box.appendChild(fEl("div","note",ONLINE?"Choisis un pseudo pour échanger avec tes amis.":"Les échanges ont besoin du classement en ligne (Supabase), qui n’est pas configuré."));return}
+  if(frErr)box.appendChild(fEl("div","note",frErr));
+  const me=save.pid,pend=trList.filter(t=>t.status==="pending"),inc=pend.filter(t=>t.to_pid===me),out=pend.filter(t=>t.from_pid===me),done=trList.filter(t=>t.status!=="pending").slice(0,12);
+  const H=t=>box.appendChild(fEl("h3","skh",t));
+  if(!trList.length&&!frErr){
+    box.appendChild(fEl("div","note",frLoaded?"Aucun échange pour l’instant. Va dans l’onglet Amis et touche « Échanger » sur un ami.":"Chargement…"));
+    const b=fEl("button","main","Voir mes amis");b.onclick=()=>{frTab="friends";renderFriends(true)};box.appendChild(b);
+  }
+  if(inc.length){H("Propositions reçues");inc.forEach(t=>box.appendChild(tradeCard(t)))}
+  if(out.length){H("Propositions envoyées");out.forEach(t=>box.appendChild(tradeCard(t)))}
+  if(done.length){H("Terminés");done.forEach(t=>box.appendChild(tradeCard(t)))}
+}
+function trStart(pid,name){trTo={pid,name};trDraft={give:{},want:{},gg:"",wg:"",side:"give",t:"c"};frTab="new";renderFriends(true);$("pgBody").scrollTop=0}
+function trCard(t,id,max,store,tag){
+  const key=keyOf(t,id),q=store[key]||0,d=cardEl(t,id,tag);if(q)d.classList.add("eq");
+  const st=fEl("div","step");
+  const m=mkBtn("−",()=>{store[key]=Math.max(0,q-1);if(!store[key])delete store[key];renderFriends(true)},{dis:q<1});m.setAttribute("aria-label","Un de moins");
+  const p=mkBtn("+",()=>{
+    if(!q&&Object.keys(store).length>=8){toast("8 skins différents maximum de chaque côté");return}
+    store[key]=Math.min(max,q+1);renderFriends(true)},{dis:q>=max});p.setAttribute("aria-label","Un de plus");
+  st.append(m,fEl("b","",String(q)),p);d.appendChild(st);return d;
+}
+function drawCompose(box){
+  const D=trDraft,to=trTo;if(!D||!to){frTab="friends";return drawFriends()}
+  const bw=fEl("div","btns");bw.style.cssText="justify-content:flex-start;margin:0 0 4px";
+  const back=fEl("button","ghost","← Retour");back.onclick=()=>{frTab="friends";renderFriends(true)};bw.appendChild(back);box.appendChild(bw);
+  box.appendChild(fEl("h3","skh","Échange avec "+to.name));
+  const s=fEl("div","mi mkbar tsum");
+  [["Tu donnes","give","gg"],["Tu demandes à "+to.name,"want","wg"]].forEach(([lab,side,gk])=>{
+    s.appendChild(fEl("div","lb",lab));s.appendChild(trChips(qList(D[side]),0));
+    const l=fEl("label","gl"),inp=document.createElement("input");
+    inp.type="number";inp.inputMode="numeric";inp.min="0";inp.max="99999";inp.value=D[gk];inp.placeholder="+ éclats (facultatif)";inp.setAttribute("aria-label",lab+" : éclats");
+    inp.oninput=()=>{D[gk]=inp.value};l.appendChild(inp);s.appendChild(l);
+  });
+  const sb2=fEl("div","btns"),go=fEl("button","main","Proposer l’échange");go.onclick=trSend;sb2.appendChild(go);s.appendChild(sb2);
+  s.appendChild(fEl("div","note","Tes objets sont mis de côté jusqu’à sa réponse. Il peut accepter ou refuser ; tu les récupères s’il refuse ou si tu annules."));
+  box.appendChild(s);
+  const T=fEl("div","tabs");T.style.margin="14px 0 8px";
+  [["give","Je donne"],["want","Je demande"]].forEach(([k,n])=>{const b=fEl("button","chip"+(D.side===k?" on":""),n);b.onclick=()=>{D.side=k;renderFriends(true)};T.appendChild(b)});
+  box.appendChild(T);
+  const grid=fEl("div","grid2");
+  if(D.side==="give"){
+    const it=mkSellable();
+    if(!it.length)box.appendChild(fEl("div","note","Tu n’as aucun double à donner (ton skin équipé et ceux de base restent avec toi). Tu peux quand même donner des éclats."));
+    it.forEach(x=>grid.appendChild(trCard(x.t,x.k.id,Math.min(x.n,20),D.give,"×"+x.n+" à échanger")));
+  }else{
+    const ch=fEl("div","tabs");ch.style.cssText="grid-column:1/-1";
+    [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=fEl("button","chip"+(D.t===k?" on":""),n);b.onclick=()=>{D.t=k;renderFriends(true)};ch.appendChild(b)});
+    grid.appendChild(ch);
+    box.appendChild(fEl("div","note","Choisis ce que tu voudrais recevoir. Ton ami ne pourra accepter que s’il possède ces skins en double."));
+    ITEMS.filter(x=>x.t===D.t).sort((a,b)=>RK.indexOf(b.r)-RK.indexOf(a.r)).forEach(x=>grid.appendChild(trCard(x.t,x.id,5,D.want,"")));
+  }
+  box.appendChild(grid);
+}
+async function trSend(){
+  const D=trDraft,to=trTo;if(!D||!to||trBusy)return;
+  const give=qList(D.give),want=qList(D.want),gg=Math.max(0,Math.floor(+D.gg)||0),wg=Math.max(0,Math.floor(+D.wg)||0);
+  if(!give.length&&!gg){toast("Propose au moins un skin ou des éclats");return}
+  if(gg>99999||wg>99999){toast("99999 éclats maximum");return}
+  const miss=trMissing(give,gg);if(miss.length){toast("Il te manque : "+miss.join(", "));renderFriends(true);return}
+  trBusy++;trTake(give,gg);persist();setGem();
+  try{
+    const r=await mkRpc("tr_create",{p_pid:save.pid,p_name:save.name,p_to:to.pid,p_give:give,p_gg:gg,p_want:want,p_wg:wg});
+    if(r&&r.ok){toast("Proposition envoyée à "+to.name);sfx.coin();frTab="trades";trDraft=null}
+    else{trApply(give,gg);persist();setGem();toast(r&&r.err==="notfriend"?"Vous n’êtes plus amis":r&&r.err==="toomany"?"Trop de propositions en attente (10 maximum)":"Proposition refusée")}
+  }catch(e){trApply(give,gg);persist();setGem();toast("Envoi impossible : "+frMsg(e))}
+  finally{trBusy--}
+  await frLoad();renderFriends(true);
+}
+async function trAccept(t){
+  if(trBusy)return;
+  const miss=trMissing(t.want,t.wg);if(miss.length){toast("Il te manque : "+miss.join(", "));return}
+  trBusy++;
+  const esc={items:(t.want||[]).map(x=>({k:x.k,i:x.i,n:x.n})),gems:t.wg||0};
+  trTake(esc.items,esc.gems);save.trx[t.id]=esc;persist();setGem(); // tes objets sont mis de côté pendant la validation
+  try{
+    const r=await mkRpc("tr_accept",{p_id:t.id,p_pid:save.pid});
+    if(!(r&&r.ok)){trApply(esc.items,esc.gems);delete save.trx[t.id];persist();setGem();toast(r&&r.err==="notfriend"?"Vous n’êtes plus amis":"Cet échange n’est plus disponible")}
+  }catch(e){
+    if(e instanceof TypeError)toast("Réseau indisponible : l’échange sera vérifié à la prochaine ouverture");
+    else{trApply(esc.items,esc.gems);delete save.trx[t.id];persist();setGem();toast("Échange impossible : "+frMsg(e))}
+  }
+  trBusy--;
+  await frLoad();if(pageOpen("friends"))renderFriends(true);
+}
+async function trDecline(t){
+  try{await mkRpc("tr_decline",{p_id:t.id,p_pid:save.pid});toast("Échange refusé")}catch(e){toast("Impossible : "+frMsg(e))}
+  await frLoad();if(pageOpen("friends"))renderFriends(true);
+}
+async function trCancel(t){
+  try{await mkRpc("tr_cancel",{p_id:t.id,p_pid:save.pid})}catch(e){toast("Impossible : "+frMsg(e))}
+  await frLoad();if(pageOpen("friends"))renderFriends(true);
+}
+async function frPoll(){ // vérifie les demandes et les échanges en arrière-plan
+  if(!ONLINE||!save.name||document.hidden||playing)return;
+  await plRegister();
+  const ok=await frLoad();
+  if(ok&&pageOpen("friends")&&frTab!=="new"){drawFrTabs();if(frTab==="friends")drawFriends();else drawTrades()}
+}
+setTimeout(frPoll,2500);setInterval(frPoll,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)frPoll()});
 
 /* --- compte : code de sauvegarde portable --- */
 const CODE_P="CF1:";let pendingImport=null;
@@ -2571,7 +2921,7 @@ $("acOk").onclick=()=>{
 
 /* --- ouverture / boutons du menu --- */
 /* ============ Pages du menu : elles remplacent l'écran principal ============ */
-const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis"},account:{t:"Compte et sauvegarde"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"}};
+const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis et échanges"},account:{t:"Compte et sauvegarde"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"}};
 let curPage=null,pageFrom=null;
 const pageOpen=id=>curPage===id;
 function showPage(id,from){ // from : page où revient le bouton retour (null = retour au jeu)
@@ -2590,8 +2940,8 @@ function showPage(id,from){ // from : page où revient le bouton retour (null = 
 }
 function syncTab(){
   const pop=!$("menuPop").hidden,ov=document.querySelector(".ov.open"),id=ov?ov.id:null;
-  const cur=pop||(curPage&&!ov)?"menutab":id==="board"?"boardbtn":id==="shop"?"shopbtn":"hometab";
-  ["hometab","boardbtn","shopbtn","menutab"].forEach(k=>$(k).classList.toggle("on",k===cur));
+  const cur=pop?"menutab":(curPage&&!ov)?(curPage==="market"?"markettab":"menutab"):id==="board"?"boardbtn":id==="shop"?"shopbtn":"hometab";
+  ["hometab","boardbtn","shopbtn","markettab","menutab"].forEach(k=>$(k).classList.toggle("on",k===cur));
 }
 const ovObs=new MutationObserver(syncTab);document.querySelectorAll(".ov").forEach(o=>ovObs.observe(o,{attributes:true,attributeFilter:["class"]}));
 $("hometab").onclick=()=>{closeAll();popTo(false);closePages()};
@@ -2607,6 +2957,7 @@ document.addEventListener("pointerdown",e=>{if(!$("menuPop").hidden&&!e.target.c
 $("misbtn").addEventListener("click",()=>popTo(false));
 $("pgBack").onclick=pageBack;
 $("menutab").onclick=()=>popTo($("menuPop").hidden);
+$("markettab").onclick=()=>{if(blocked())return;if(curPage==="market"){$("pgBody").scrollTop=0;return}showPage("market",null)};
 $("modeBar").onclick=()=>showPage("modes",null);
 $("mPseudo").onclick=askName;
 $("pTroph").onclick=()=>showPage("trophy",null);

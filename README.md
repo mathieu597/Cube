@@ -20,8 +20,9 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - **Packs et collection** : plus de pièces ni d’achat. Tu reçois **1 pack toutes les 10 minutes** (même hors ligne, 10 en stock maximum) ; chaque pack contient 3 skins (cubes ou fonds, le dernier au moins Rare). 4 raretés (Commun, Rare, Épique, Légendaire), **56 skins de cube** dont 26 animés et **30 fonds d’écran** animés. L’onglet **Skins** (ex-Boutique) a 2 onglets (Cubes, Fonds) pour équiper tes skins ; les skins verrouillés se trouvent dans les packs
 - Écran de résultat avec partage du score
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
-- **Navigation simplifiée** : la barre du bas n’a plus que 4 onglets (Jouer, Classement, Collection, Menu). Le **Menu** s’ouvre en feuille, avec des rubriques claires : *Chaque jour* (cadeau, missions, packs), *Jouer* (mode de jeu, amis, trophées, marché) et *Réglages* (son et animations avec interrupteurs, compte et sauvegarde). Ton profil est en haut de la feuille ; chaque choix ouvre une page avec un bouton retour
-- **Amis** : ajoute un joueur par son pseudo ou avec l'étoile ☆ du classement, et vois ses meilleurs scores (classement en ligne requis)
+- **Navigation simplifiée** : la barre du bas a 5 onglets (Jouer, Classement, Collection, **Marché**, Menu). Le **Menu** s’ouvre en feuille, avec des rubriques claires : *Chaque jour* (cadeau, missions, packs), *Jouer* (mode de jeu, amis et échanges, trophées) et *Réglages* (son et animations avec interrupteurs, compte et sauvegarde). Ton profil est en haut de la feuille ; chaque choix ouvre une page avec un bouton retour
+- **Amis** : cherche un joueur par son pseudo (début du pseudo suffisant) ou touche l'étoile ☆ du classement pour lui envoyer une **demande d'ami** ; quand il accepte, vous êtes amis et tu vois ses meilleurs scores. Chaque joueur s'inscrit tout seul dans un annuaire dès qu'il a un pseudo, donc on peut le trouver même sans score. Tes anciens amis (liste d'avant, à sens unique) restent affichés avec un bouton *Inviter*
+- **Échanges entre amis** : Menu → Amis et échanges → *Échanger* sur un ami. Choisis les skins (doubles) que tu donnes et ceux que tu demandes, avec des éclats en plus si tu veux. Tes objets sont **mis de côté** jusqu'à sa réponse : s'il refuse, si tu annules ou si la proposition expire (7 jours), ils te sont rendus. Il ne peut accepter que s'il possède ce que tu demandes ; les deux côtés reçoivent leurs objets une seule fois. Une pastille rouge prévient des demandes et des propositions reçues (2 trophées : *Entre amis*, *Négociateur*)
 - **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, packs, skins et progression sur un autre appareil (pas de mot de passe ni d’e-mail : il n’y a pas de serveur de comptes)
 - Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus ; il revient en 3×3 dès que la série est perdue
 - Animations de passage de niveau, de record et de série
@@ -32,7 +33,7 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - **Cadeau quotidien** : 1 pack par jour (3 packs le 7e jour d’affilée). Un jour manqué remet la série à 1. Le cadeau s’ouvre tout seul à l’arrivée quand il est disponible.
 - **Missions du jour** : 3 missions tirées chaque jour (les mêmes pour tous les joueurs), avec de l’XP à la clé, plus 1 pack bonus si les 3 sont terminées. Le mode Zen ne compte pas.
 - **Niveau de joueur** : chaque partie rapporte de l’XP (10 + score ÷ 10), de même que les missions, le cadeau et les trophées. Chaque niveau gagné donne 1 pack et un titre (Novice, Apprenti, Rapide, Expert, Maître, Virtuose, Légende).
-- **Trophées** : 27 trophées bronze, argent et or (parties, séries, scores, niveaux du cube, jours d’affilée, missions, collection, packs, marché), chacun donne des packs. Menu → Trophées.
+- **Trophées** : 29 trophées bronze, argent et or (parties, séries, scores, niveaux du cube, jours d’affilée, missions, collection, packs, marché), chacun donne des packs. Menu → Trophées.
 - **Rivalité au classement** : un message indique combien de points il manque pour dépasser le joueur juste devant, prévient quand un joueur te talonne, et félicite quand tu gagnes des places après une partie.
 
 Tout se renouvelle à minuit UTC et se sauvegarde dans le navigateur (`localStorage`), comme le reste. Le message de rivalité demande le classement en ligne (voir plus bas).
@@ -40,12 +41,12 @@ Tout se renouvelle à minuit UTC et se sauvegarde dans le navigateur (`localStor
 ## Profil, trophées et marché
 
 - **Profil** (menu ou bouton de niveau) : avatar au choix, niveau et XP, statistiques, meilleurs scores, progression de la collection par rareté, skins équipés.
-- **Marché** (menu → Marché, ou boutons de l’onglet **Skins**) : tu vends tes **doubles** (le skin équipé et les skins de base restent toujours avec toi). Les éclats servent uniquement à acheter au marché.
+- **Marché** (onglet **Marché** de la barre du bas, ou boutons de l’onglet **Skins**) : tu vends tes **doubles** (le skin équipé et les skins de base restent toujours avec toi). Les éclats servent uniquement à acheter au marché.
   - **Vendre plusieurs skins d’un coup** : dans l’onglet *Vendre*, choisis avec − et + combien d’exemplaires de chaque skin (ou *Tous les doubles*), puis **Vente rapide** (éclats tout de suite, toute la sélection d’un coup) ou **Mettre en vente** (un skin, jusqu’à 20 exemplaires à la fois).
   - **Prix fixe / achat instantané** : tu fixes ton prix, le premier joueur qui clique achète tout de suite.
   - **Enchères** : tu fixes une mise de départ et une durée (15 min à 3 jours), et en option un **prix d’achat instantané** que tu choisis. Chaque offre doit dépasser la précédente de 5 % (1 éclat minimum). Les éclats d’un enchérisseur sont bloqués puis **rendus s’il est dépassé** ; le gagnant reçoit le skin à la fin, le vendeur ses éclats (encaissés automatiquement dans *Mes annonces*). Une offre dans les 30 dernières secondes prolonge l’enchère de 30 s. Une enchère sans offre rend le skin au vendeur. Un vendeur peut retirer son annonce tant qu’il n’y a pas d’offre.
   - **Cours** : chaque skin a sa **courbe de prix** (prix de toutes les ventes conclues, filtre 24 h / 7 jours / tout, prix moyen, plus bas, plus haut, variation) et la liste des cours avec mini-courbes. La courbe est aussi accessible depuis une annonce et depuis le formulaire de vente pour t’aider à fixer ton prix.
-  - Le marché utilise Supabase : **colle à nouveau le contenu de `supabase.sql` dans SQL Editor** (la partie « Marché des skins v2 » met à jour l’ancien marché sans rien perdre ; les écritures passent désormais par des fonctions `mk_*`). Les éclats restent sauvegardés sur l’appareil, donc le marché repose sur la confiance, comme le classement.
+  - Le marché, les amis et les échanges utilisent Supabase : **colle à nouveau le contenu de `supabase.sql` dans SQL Editor puis Run** (les parties « Amis et échanges » et « Marché des skins v2 » sont sans risque : rien n'est supprimé) (la partie « Marché des skins v2 » met à jour l’ancien marché sans rien perdre ; les écritures passent désormais par des fonctions `mk_*`). Les éclats restent sauvegardés sur l’appareil, donc le marché repose sur la confiance, comme le classement.
 
 ## Publier avec GitHub Pages
 
@@ -69,6 +70,8 @@ GitHub Pages ne peut pas enregistrer de scores. Le jeu utilise donc [Supabase](h
 5. Recharge le jeu : joue une partie, choisis un pseudo, et ton score apparaît dans Classement.
 
 ### À savoir
+
+- Les amis, les échanges et le marché reposent sur la confiance, comme le classement : les objets sont sur l'appareil du joueur, la base ne fait que relayer et verrouiller chaque échange (une seule récupération par côté).
 
 - La clé publique peut être visible : c'est normal, les règles de la base (voir `supabase.sql`) n'autorisent que la lecture et l'ajout de scores.
 - Le classement est basé sur la confiance : le jeu tourne chez le joueur, donc un joueur motivé peut envoyer un faux score. La base limite les valeurs absurdes, mais ne peut pas tout empêcher.

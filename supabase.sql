@@ -359,3 +359,294 @@ grant execute on function public.mm_sync(bigint, text, int, boolean) to anon, au
 -- ============ Dernière étape : rafraîchir l'API (corrige « table introuvable ») ============
 grant usage on schema public to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ============ Amis (demandes réciproques) et échanges entre amis ============
+-- À coller aussi dans « SQL Editor » puis « Run ». Sans risque : rien n'est supprimé.
+-- Les tables ne sont pas lisibles directement : tout passe par les fonctions pl_*, fr_* et tr_*.
+
+-- Annuaire des joueurs : chaque joueur qui a un pseudo s'y inscrit tout seul, donc on peut le trouver
+-- même s'il n'a encore fait aucun score.
+create table if not exists public.players (
+  pid        text primary key check (char_length(pid) between 8 and 64),
+  name       text not null check (char_length(name) between 2 and 16),
+  updated_at timestamptz not null default now()
+);
+create index if not exists players_name on public.players (lower(name) text_pattern_ops);
+alter table public.players enable row level security;
+revoke all on public.players from anon, authenticated;
+
+-- Amitiés : a_pid envoie la demande à b_pid ; elle devient une amitié quand b_pid accepte.
+create table if not exists public.friendships (
+  a_pid      text not null check (char_length(a_pid) between 8 and 64),
+  b_pid      text not null check (char_length(b_pid) between 8 and 64),
+  status     text not null default 'pending' check (status in ('pending','accepted')),
+  created_at timestamptz not null default now(),
+  primary key (a_pid, b_pid),
+  check (a_pid <> b_pid)
+);
+create index if not exists friendships_b on public.friendships (b_pid);
+alter table public.friendships enable row level security;
+revoke all on public.friendships from anon, authenticated;
+
+-- Échanges : chaque côté propose des skins (give / want) et des éclats.
+create table if not exists public.trades (
+  id           bigint generated always as identity primary key,
+  from_pid     text not null,
+  from_name    text not null,
+  to_pid       text not null,
+  to_name      text not null,
+  give         jsonb not null default '[]'::jsonb,   -- ce que from_pid donne : [{k:'c'|'b', i:'id', n:quantité}]
+  want         jsonb not null default '[]'::jsonb,   -- ce que from_pid demande à to_pid
+  give_gems    int  not null default 0 check (give_gems between 0 and 99999),
+  want_gems    int  not null default 0 check (want_gems between 0 and 99999),
+  status       text not null default 'pending' check (status in ('pending','accepted','declined','cancelled')),
+  from_claimed boolean not null default false,       -- from_pid a récupéré son dû (ou ses objets si refusé / annulé)
+  to_claimed   boolean not null default false,       -- to_pid a récupéré son dû
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index if not exists trades_from on public.trades (from_pid);
+create index if not exists trades_to   on public.trades (to_pid);
+alter table public.trades enable row level security;
+revoke all on public.trades from anon, authenticated;
+
+-- Nom d'un joueur : annuaire, sinon dernier score, sinon « Joueur ».
+create or replace function public.pl_name(p_pid text)
+returns text language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select name from public.players where pid = p_pid),
+    (select name from public.scores  where pid = p_pid order by created_at desc limit 1),
+    'Joueur');
+$$;
+
+-- Inscrit (ou met à jour) le joueur dans l'annuaire.
+create or replace function public.pl_register(p_pid text, p_name text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_pid is null or char_length(p_pid) not between 8 and 64
+     or p_name is null or char_length(p_name) not between 2 and 16 then
+    raise exception 'pseudo ou identifiant invalide';
+  end if;
+  insert into public.players (pid, name) values (p_pid, p_name)
+  on conflict (pid) do update set name = excluded.name, updated_at = now();
+end $$;
+
+-- Cherche des joueurs dont le pseudo commence par p_q (10 résultats maximum, sans toi).
+create or replace function public.pl_search(p_pid text, p_q text)
+returns json language plpgsql security definer set search_path = public as $$
+declare q text := lower(trim(coalesce(p_q, '')));
+begin
+  if char_length(q) < 2 or char_length(q) > 16 then return '[]'::json; end if;
+  q := replace(replace(replace(q, '\', '\\'), '%', '\%'), '_', '\_');
+  return coalesce((
+    select json_agg(x) from (
+      select pid, name from public.players
+      where pid <> coalesce(p_pid, '') and lower(name) like q || '%' escape '\'
+      order by (lower(name) = lower(trim(p_q))) desc, updated_at desc
+      limit 10
+    ) x), '[]'::json);
+end $$;
+
+-- Envoie une demande d'ami (ou accepte tout de suite si l'autre t'en avait déjà envoyé une).
+create or replace function public.fr_request(p_pid text, p_to text)
+returns json language plpgsql security definer set search_path = public as $$
+declare r public.friendships;
+begin
+  if p_pid is null or char_length(p_pid) not between 8 and 64
+     or p_to is null or char_length(p_to) not between 8 and 64 then
+    raise exception 'identifiant invalide';
+  end if;
+  if p_pid = p_to then return json_build_object('ok', false, 'err', 'self'); end if;
+  select * into r from public.friendships where a_pid = p_pid and b_pid = p_to;
+  if found then return json_build_object('ok', true, 'status', r.status); end if;
+  update public.friendships set status = 'accepted' where a_pid = p_to and b_pid = p_pid returning * into r;
+  if found then return json_build_object('ok', true, 'status', 'accepted'); end if;
+  if (select count(*) from public.friendships
+       where (a_pid = p_pid or b_pid = p_pid) and status = 'accepted') >= 30 then
+    return json_build_object('ok', false, 'err', 'full');
+  end if;
+  if (select count(*) from public.friendships where a_pid = p_pid and status = 'pending') >= 30 then
+    return json_build_object('ok', false, 'err', 'toomany');
+  end if;
+  insert into public.friendships (a_pid, b_pid) values (p_pid, p_to);
+  return json_build_object('ok', true, 'status', 'pending');
+end $$;
+
+-- Accepte ou refuse une demande reçue de p_from.
+create or replace function public.fr_respond(p_pid text, p_from text, p_accept boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if p_accept then
+    update public.friendships set status = 'accepted'
+     where a_pid = p_from and b_pid = p_pid and status = 'pending';
+  else
+    delete from public.friendships where a_pid = p_from and b_pid = p_pid and status = 'pending';
+  end if;
+  return found;
+end $$;
+
+-- Retire un ami (ou annule une demande envoyée) ; les échanges en attente entre vous sont annulés.
+create or replace function public.fr_remove(p_pid text, p_other text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  update public.trades set status = 'cancelled', updated_at = now()
+   where status = 'pending'
+     and ((from_pid = p_pid and to_pid = p_other) or (from_pid = p_other and to_pid = p_pid));
+  delete from public.friendships
+   where (a_pid = p_pid and b_pid = p_other) or (a_pid = p_other and b_pid = p_pid);
+  return found;
+end $$;
+
+-- Liste : amis (friend), demandes reçues (in) et demandes envoyées (out).
+create or replace function public.fr_list(p_pid text)
+returns json language plpgsql security definer set search_path = public as $$
+begin
+  return coalesce((
+    select json_agg(x order by x.name) from (
+      select o.pid, public.pl_name(o.pid) as name,
+             case when f.status = 'accepted' then 'friend'
+                  when f.b_pid = p_pid       then 'in'
+                  else 'out' end as status
+      from public.friendships f
+      cross join lateral (select case when f.a_pid = p_pid then f.b_pid else f.a_pid end as pid) o
+      where f.a_pid = p_pid or f.b_pid = p_pid
+    ) x), '[]'::json);
+end $$;
+
+-- Vérifie une liste d'objets : 8 lignes maximum, {k:'c'|'b', i:'id', n:1 à 20}.
+create or replace function public.tr_items_ok(j jsonb)
+returns boolean language plpgsql immutable as $$
+declare e jsonb;
+begin
+  if j is null or jsonb_typeof(j) <> 'array' or jsonb_array_length(j) > 8 then return false; end if;
+  for e in select * from jsonb_array_elements(j) loop
+    if jsonb_typeof(e) <> 'object' then return false; end if;
+    if coalesce(e->>'k', '') not in ('c', 'b') then return false; end if;
+    if char_length(coalesce(e->>'i', '')) not between 2 and 24 then return false; end if;
+    if coalesce(e->>'n', '') !~ '^[0-9]{1,2}$' then return false; end if;
+    if (e->>'n')::int not between 1 and 20 then return false; end if;
+  end loop;
+  return true;
+end $$;
+
+-- Propose un échange à un ami (il faut être amis tous les deux).
+create or replace function public.tr_create(p_pid text, p_name text, p_to text,
+                                            p_give jsonb, p_gg int, p_want jsonb, p_wg int)
+returns json language plpgsql security definer set search_path = public as $$
+declare nid bigint;
+begin
+  if p_pid is null or char_length(p_pid) not between 8 and 64
+     or p_name is null or char_length(p_name) not between 2 and 16
+     or p_to is null or char_length(p_to) not between 8 and 64 then
+    raise exception 'pseudo ou identifiant invalide';
+  end if;
+  if not exists (select 1 from public.friendships
+                  where status = 'accepted'
+                    and ((a_pid = p_pid and b_pid = p_to) or (a_pid = p_to and b_pid = p_pid))) then
+    return json_build_object('ok', false, 'err', 'notfriend');
+  end if;
+  if not public.tr_items_ok(p_give) or not public.tr_items_ok(p_want) then raise exception 'objets invalides'; end if;
+  if coalesce(p_gg, 0) not between 0 and 99999 or coalesce(p_wg, 0) not between 0 and 99999 then
+    raise exception 'éclats invalides (0 à 99999)';
+  end if;
+  if jsonb_array_length(p_give) = 0 and coalesce(p_gg, 0) = 0 then
+    raise exception 'il faut proposer au moins un skin ou des éclats';
+  end if;
+  if (select count(*) from public.trades where from_pid = p_pid and status = 'pending') >= 10 then
+    return json_build_object('ok', false, 'err', 'toomany');
+  end if;
+  insert into public.trades (from_pid, from_name, to_pid, to_name, give, want, give_gems, want_gems)
+    values (p_pid, p_name, p_to, public.pl_name(p_to), p_give, p_want, coalesce(p_gg, 0), coalesce(p_wg, 0))
+    returning id into nid;
+  return json_build_object('ok', true, 'id', nid);
+end $$;
+
+-- Tes échanges (envoyés et reçus). Fait aussi le ménage : une proposition sans réponse expire au bout de 7 jours.
+create or replace function public.tr_list(p_pid text)
+returns json language plpgsql security definer set search_path = public as $$
+begin
+  update public.trades set status = 'cancelled', updated_at = now()
+   where status = 'pending' and created_at < now() - interval '7 days';
+  delete from public.trades
+   where from_claimed and (to_claimed or status <> 'accepted') and updated_at < now() - interval '14 days';
+  return coalesce((
+    select json_agg(x order by x.id desc) from (
+      select id, from_pid, from_name, to_pid, to_name, give, want,
+             give_gems as gg, want_gems as wg, status, from_claimed, to_claimed, created_at
+      from public.trades
+      where (from_pid = p_pid or to_pid = p_pid) and created_at > now() - interval '30 days'
+      order by id desc limit 60
+    ) x), '[]'::json);
+end $$;
+
+-- Le destinataire accepte. Les objets passent ensuite par tr_claim (une seule fois chacun).
+create or replace function public.tr_accept(p_id bigint, p_pid text)
+returns json language plpgsql security definer set search_path = public as $$
+declare r public.trades;
+begin
+  select * into r from public.trades where id = p_id for update;
+  if not found or r.to_pid <> p_pid or r.status <> 'pending' then
+    return json_build_object('ok', false, 'err', 'gone');
+  end if;
+  if not exists (select 1 from public.friendships
+                  where status = 'accepted'
+                    and ((a_pid = r.from_pid and b_pid = r.to_pid) or (a_pid = r.to_pid and b_pid = r.from_pid))) then
+    return json_build_object('ok', false, 'err', 'notfriend');
+  end if;
+  update public.trades set status = 'accepted', updated_at = now() where id = p_id;
+  return json_build_object('ok', true);
+end $$;
+
+create or replace function public.tr_decline(p_id bigint, p_pid text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  update public.trades set status = 'declined', updated_at = now()
+   where id = p_id and to_pid = p_pid and status = 'pending';
+  return found;
+end $$;
+
+create or replace function public.tr_cancel(p_id bigint, p_pid text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  update public.trades set status = 'cancelled', updated_at = now()
+   where id = p_id and from_pid = p_pid and status = 'pending';
+  return found;
+end $$;
+
+-- Récupère ce qui t'est dû, une seule fois :
+--  * envoyeur, échange accepté  -> ce qu'il avait demandé ;
+--  * envoyeur, refusé / annulé  -> ses propres objets rendus ;
+--  * destinataire, accepté      -> ce que l'envoyeur donnait.
+create or replace function public.tr_claim(p_id bigint, p_pid text)
+returns json language plpgsql security definer set search_path = public as $$
+declare r public.trades;
+begin
+  select * into r from public.trades where id = p_id for update;
+  if not found then return null; end if;
+  if r.from_pid = p_pid and not r.from_claimed and r.status <> 'pending' then
+    update public.trades set from_claimed = true where id = p_id;
+    if r.status = 'accepted' then
+      return json_build_object('role', 'from', 'items', r.want, 'gems', r.want_gems, 'back', false, 'with', r.to_name);
+    end if;
+    return json_build_object('role', 'from', 'items', r.give, 'gems', r.give_gems, 'back', true, 'with', r.to_name);
+  elsif r.to_pid = p_pid and r.status = 'accepted' and not r.to_claimed then
+    update public.trades set to_claimed = true where id = p_id;
+    return json_build_object('role', 'to', 'items', r.give, 'gems', r.give_gems, 'back', false, 'with', r.from_name);
+  end if;
+  return null;
+end $$;
+
+grant execute on function public.pl_name(text)                                                 to anon, authenticated;
+grant execute on function public.pl_register(text, text)                                       to anon, authenticated;
+grant execute on function public.pl_search(text, text)                                         to anon, authenticated;
+grant execute on function public.fr_request(text, text)                                        to anon, authenticated;
+grant execute on function public.fr_respond(text, text, boolean)                               to anon, authenticated;
+grant execute on function public.fr_remove(text, text)                                         to anon, authenticated;
+grant execute on function public.fr_list(text)                                                 to anon, authenticated;
+grant execute on function public.tr_items_ok(jsonb)                                            to anon, authenticated;
+grant execute on function public.tr_create(text, text, text, jsonb, int, jsonb, int)           to anon, authenticated;
+grant execute on function public.tr_list(text)                                                 to anon, authenticated;
+grant execute on function public.tr_accept(bigint, text)                                       to anon, authenticated;
+grant execute on function public.tr_decline(bigint, text)                                      to anon, authenticated;
+grant execute on function public.tr_cancel(bigint, text)                                       to anon, authenticated;
+grant execute on function public.tr_claim(bigint, text)                                        to anon, authenticated;
