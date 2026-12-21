@@ -1137,6 +1137,7 @@ SK.push(
   paidSkin("circuit","Circuit",["#dc2626","#f8fafc","#facc15"],0x0c0c10,"glow",(s,i,T)=>{const w=Math.max(0,Math.sin(T*3-s*1.2)),f=Math.pow(w,6);return[.13*w,.92-.8*f,.38+.14*w+.4*f]}),
   paidSkin("portail","Portail",["#7c3aed","#db2777","#22d3ee"],0x10061f,"hue",(s,i,T)=>[[.73,.91,.52][((Math.floor(s+T*1.5)%3)+3)%3],.85,.56])
 );
+SK.find(k=>k.id==="zero").snow=true;
 const RAR={p:{n:"Payant",col:"#f0abfc",w:0,v:0},k:{n:"Couronne",col:"#fde047",w:0,v:0},c:{n:"Commun",col:"#94a3b8",w:60,v:1},r:{n:"Rare",col:"#38bdf8",w:28,v:3},e:{n:"Épique",col:"#a855f7",w:9,v:8},l:{n:"Légendaire",col:"#fbbf24",w:3,v:25}},RK=["c","r","e","l","k","p"];
 {const m={neon:"c",rose:"c",violet:"c",lime:"c",menthe:"c",or:"r",lave:"r",glace:"r",chrome:"r",aurore:"e",pulsar:"e",arc:"e",braise:"e",galaxie:"l",prisme:"l"};SK.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
 {const m={grid:"c",space:"r",rain:"c",aurora:"e",waves:"c",bubbles:"c",snow:"c",embers:"r",synth:"e"};BGS.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
@@ -1952,6 +1953,30 @@ function previewFx(id){ // ferme les fenêtres et joue l’effet sur le cube
 
 /* ============ Skins ============ */
 let AM=[],AN=null;
+/* Neige à l’intérieur des carrés colorés (Zéro absolu) : calculée dans le matériau du carré, donc jamais sur les lignes noires entre eux */
+const SNOWT={value:0};
+function snowify(m,seed){
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.uSnowT=SNOWT;sh.uniforms.uSeed={value:seed};
+    sh.vertexShader=sh.vertexShader
+      .replace("#include <common>","#include <common>\nvarying vec3 vSP;varying vec2 vDn;")
+      .replace("#include <begin_vertex>","#include <begin_vertex>\nvSP=position;vDn=vec2(-modelViewMatrix[0].y,-modelViewMatrix[1].y);"); // direction « vers le bas de l’écran » dans le repère du carré
+    sh.fragmentShader=sh.fragmentShader
+      .replace("#include <common>",`#include <common>
+varying vec3 vSP;varying vec2 vDn;uniform float uSnowT;uniform float uSeed;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float flk(vec2 uv,float sc,float spd,float sd,float rad,vec2 dn){
+  vec2 p=uv*sc-dn*uSnowT*spd+vec2(sd*7.13,sd*3.71),c=floor(p),f=fract(p);
+  float h=h21(c+sd),h2=h21(c+sd+17.3),h3=h21(c+sd+41.7);
+  vec2 ct=vec2(.35+.3*h2+.05*sin(uSnowT*1.4+h*40.),.35+.3*h3);
+  return step(.45,h)*smoothstep(rad,rad*.3,length(f-ct));}`)
+      .replace("#include <dithering_fragment>",`#include <dithering_fragment>
+{float l=length(vDn);vec2 dn=l>.001?vDn/l:vec2(0.,-1.);
+ float top=step(.04,vSP.z);
+ float sn=max(flk(vSP.xy,4.2,1.0,uSeed,.2,dn),.85*flk(vSP.xy,7.5,.65,uSeed+3.,.16,dn));
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.96,.99,1.),sn*top*.95);}`);
+  };
+}
 function applySkin(id){
   const k=SK.find(s=>s.id===id)||SK[0];let n=0;
   bodyM.color.set(k.body);
@@ -1962,7 +1987,7 @@ function applySkin(id){
     if(s.material!==stM)s.material.dispose();
     if(k.rainbow||k.anim){
       const h=(n*37%360)/360,m=new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(h,.75,.55),emissive:new THREE.Color().setHSL(h,.8,.15)});
-      s.material=m;AM.push({m,s,i:n});
+      if(k.snow)snowify(m,n);s.material=m;AM.push({m,s,i:n});
     }else s.material=stM;
     n++;
   }));
@@ -2085,7 +2110,7 @@ function loop(t){
     if(h.visible){h.position.set(m.mesh.position.x,m.mesh.position.y,1.6);
       h.scale.setScalar(SC*(k===0?1+.05*Math.sin(t/200):.78));h.material.opacity=k===0?1:.4}
   });
-  if(AN){const T=save.still?0:t/1000;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)});
+  if(AN){const T=save.still?0:t/1000;SNOWT.value=T;AM.forEach(a=>{const p=a.s.parent.position,r=AN(p.x+p.y+p.z,a.i,T);a.m.color.setHSL(r[0],r[1],r[2]);a.m.emissive.setHSL(r[0],r[1],r[2]*.28)});
     if(save.skin==="bigbang")bodyM.color.setHSL((T*.2)%1,.9,.12+.07*Math.sin(T*5))}
   oriFrame(anim&&anim.fx==="origami"?(performance.now()-anim.t0)/anim.dur:null);
   const bbSaved=bigBang(anim&&anim.bb&&save.skin==="bigbang"?(performance.now()-anim.t0)/1000:null);
