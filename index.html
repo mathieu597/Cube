@@ -1122,9 +1122,11 @@ SK.push( // ---- nouveaux skins de cube ----
 SK.push({id:"bigbang",n:"Big Bang",r:"p",paid:true,an:"mega",body:0x0a0214,sw:"conic-gradient(#f43f5e,#facc15,#4ade80,#22d3ee,#a855f7,#f43f5e)",
   anim:(s,i,T)=>[(T*.6+s*.17+Math.sin(T*2+i)*.08+1)%1,1,.5+.18*Math.sin(T*9-s*1.7)]});
 // ---- skins payants à effets plein écran (au passage de difficulté) ----
+const ORI_PAL=[[.97,.13,.43],[.55,.74,.07],[.08,.5,.9],[.33,.78,.15]]; // palettes du cube Origami : change à chaque dépliage-repliage
+let ORI_P=0;try{ORI_P=(+localStorage.getItem("cubefleche-ori")||0)%ORI_PAL.length}catch(e){}
 const paidSkin=(id,n,cols,body,an,anim)=>({id,n,r:"p",paid:true,fx:cols,body,an,anim,sw:"linear-gradient(135deg,"+cols.join(",")+")"});
 SK.push(
-  paidSkin("origami","Origami",["#fda4af","#fde68a","#a7f3d0"],0x2a1620,"hue",(s,i,T)=>[[.97,.13,.43][((Math.round(s)%3)+3)%3],.85,.74+.04*Math.sin(T*2+i)]),
+  paidSkin("origami","Origami",["#fda4af","#fde68a","#a7f3d0"],0x2a1620,"hue",(s,i,T)=>[ORI_PAL[ORI_P][((Math.round(s)%3)+3)%3],.85,.74+.04*Math.sin(T*2+i)]),
   paidSkin("zero","Zéro absolu",["#38bdf8","#bae6fd","#818cf8"],0x071a2e,"glow",(s,i,T)=>[.56+.07*Math.sin(s*.8),.85,.62+.18*Math.pow(Math.max(0,Math.sin(T*1.6+i*2.1)),6)]),
   paidSkin("phenix","Phénix",["#ef4444","#f97316","#facc15"],0x1c0604,"hue",(s,i,T)=>[.07+.07*Math.sin(T*3+s*.9+i*.2),1,.5+.08*Math.sin(T*8+i*1.7)]),
   paidSkin("abysses","Abysses",["#0369a1","#0891b2","#5eead4"],0x021422,"hue",(s,i,T)=>[.52+.07*Math.sin(T*.9+s*.7),.9,.34+.16*Math.sin(T*1.7-s*1.1)]),
@@ -1639,29 +1641,35 @@ const fxCl=v=>Math.max(0,Math.min(1,v)),fxRamp=(p,a,b)=>fxCl((p-a)/(b-a)),fxRnd=
 let fxStop=null;
 /* Origami : le vrai cube se déplie en patron de papier puis se replie, face par face */
 let ori=null;
-function oriBuild(){
-  const face=c=>{const k=document.createElement("canvas");k.width=k.height=192;const x=k.getContext("2d");
+function oriBuild(pa,pb){ // chaque feuille a un recto (palette actuelle) et un verso (nouvelle palette)
+  const hs=(h,j)=>"hsl("+Math.round(h*360)+",85%,"+(j<3?80:72)+"%)";
+  const side=c=>{const k=document.createElement("canvas");k.width=k.height=192;const x=k.getContext("2d");
     x.fillStyle="#fffaf0";x.fillRect(0,0,192,192);x.fillStyle=c;for(let i=0;i<9;i++)x.fillRect(8+i%3*62,8+(i/3|0)*62,52,52);
     x.strokeStyle="rgba(90,40,60,.35)";x.lineWidth=2;x.beginPath();x.moveTo(0,0);x.lineTo(192,192);x.moveTo(192,0);x.lineTo(0,192);x.stroke();x.strokeRect(0,0,192,192);
-    return new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(k),emissive:0x333333,side:THREE.DoubleSide}))};
-  const g=new THREE.Group();g.add(face("#fda4af"));
-  const hinge=(par,x,y,c)=>{const h=new THREE.Group(),f=face(c);h.position.set(x,y,0);f.position.set(x?x:0,y?Math.sign(y)*1.5:0,0);h.add(f);par.add(h);return h};
-  const R=hinge(g,1.5,0,"#fde68a"),L=hinge(g,-1.5,0,"#a7f3d0"),T=hinge(g,0,1.5,"#bae6fd"),B=hinge(g,0,-1.5,"#ddd6fe");
-  const K=hinge(T,0,1.5,"#fdba74");K.position.set(0,3,0);
-  holder.add(g);return{g,R,L,T,B,K};
+    return new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(k),emissive:0x333333}))};
+  let n=0;
+  const face=()=>{const j=n++,g=new THREE.Group(),fr=side(hs(ORI_PAL[pa][j%3],j)),bk=side(hs(ORI_PAL[pb][j%3],j));
+    bk.rotation.y=Math.PI;bk.position.z=-.01;g.add(fr,bk);return g};
+  const g=new THREE.Group();g.add(face());
+  const hinge=(par,x,y)=>{const h=new THREE.Group(),f=face();h.position.set(x,y,0);f.position.set(x?x:0,y?Math.sign(y)*1.5:0,0);h.add(f);par.add(h);return h};
+  const R=hinge(g,1.5,0),L=hinge(g,-1.5,0),T=hinge(g,0,1.5),B=hinge(g,0,-1.5);
+  const K=hinge(T,0,1.5);K.position.set(0,3,0);
+  holder.add(g);return{g,R,L,T,B,K,id:null,pa,sw:false};
 }
+function oriFree(){if(!ori)return;holder.remove(ori.g);ori.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});ori=null}
 function oriFrame(p){ // p de 0 à 1, ou null hors animation
   const on=p!==null&&p<.96;
   cube.visible=!on;if(ori)ori.g.visible=on;if(!on)return;
-  if(!ori){ori=oriBuild()}
+  if(!ori||ori.id!==anim.t0){oriFree();ori=oriBuild(ORI_P,(ORI_P+1)%ORI_PAL.length);ori.id=anim.t0}
+  if(p>=.5&&!ori.sw){ori.sw=true;ORI_P=(ori.pa+1)%ORI_PAL.length;try{localStorage.setItem("cubefleche-ori",ORI_P)}catch(e){}} // le vrai cube est caché : il prend la nouvelle couleur
   cube.visible=false;ori.g.visible=true;mk.forEach(m=>m.mesh.visible=false);halos.forEach(h=>h.visible=false);
   const flap=p>.42&&p<.66?Math.sin((p-.42)/.24*TAU*2)*.28:0;
   const a=d=>1-easeIO(fxRamp(p,.04+d,.26+d))+easeIO(fxRamp(p,.66+(.16-d)*.6,.84+(.16-d)*.6))-flap;
   const v=[0,.04,.08,.12,.16].map(a),Q=Math.PI/2;
   ori.R.rotation.y=v[1]*Q;ori.L.rotation.y=-v[2]*Q;ori.T.rotation.x=-v[3]*Q;ori.B.rotation.x=v[4]*Q;ori.K.rotation.x=-v[0]*Q;
-  const u=fxCl(1-(v[0]+v[3])/2),sw=Math.sin(fxRamp(p,0,.96)*Math.PI);
-  ori.g.scale.setScalar(1-.62*u);ori.g.position.set(0,-.55*u,1.5*(1-u));
-  ori.g.rotation.set(-.45*sw,.55*Math.sin(p*TAU),0);
+  const u=fxCl(1-(v[0]+v[3])/2),sw=Math.sin(fxRamp(p,0,.96)*Math.PI),fl=easeIO(fxRamp(p,.44,.66)); // la feuille se retourne à plat puis se replie côté verso
+  ori.g.scale.setScalar((1-.62*u)*(1+.14*Math.sin(fl*Math.PI)));ori.g.position.set(0,-.55*u,1.5*(1-u)*(1-2*fl));
+  ori.g.rotation.set(-.45*sw,Math.PI*fl+.55*Math.sin(p*TAU),0);
 }
 function skinFx(id){
   const k=SK.find(s=>s.id===id);if(!k||!k.fx||RM)return;
