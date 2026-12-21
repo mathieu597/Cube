@@ -1686,19 +1686,53 @@ function skinFx(id){
   const dot=(c,a,b,r)=>shape(c,()=>x.arc(a,b,Math.max(0,r),0,TAU));
   const txt=(t,n,c)=>{x.fillStyle=c;x.font="800 "+n+"px Sora,sans-serif";x.textAlign="center";x.fillText(t,200,206)};
   const leaf=(c,ax,ay,bx,by,w)=>shape(c,()=>{const mx=(ax+bx)/2,my=(ay+by)/2,l=Math.hypot(bx-ax,by-ay)||1,nx=(ay-by)/l*w,ny=(bx-ax)/l*w;x.moveTo(ax,ay);x.quadraticCurveTo(mx+nx,my+ny,bx,by);x.quadraticCurveTo(mx-nx,my-ny,ax,ay)});
-  function phoenix(p){
-    const t=fxRamp(p,.02,.98),e=t+.12*Math.sin(t*TAU),cx=200+45*Math.sin(e*TAU),cy=560-730*e,f=Math.sin(p*30);
-    for(let i=0;i<few(90);i++){const age=(fxRnd(i)+p*5)%1;x.globalAlpha=(1-age)*.8;
-      dot(col[i%3],cx+(fxRnd(i+9)-.5)*(60+age*160),cy+40+age*190,(1-age)*(3+fxRnd(i+3)*7))}
-    x.globalAlpha=1;x.save();x.translate(cx,cy);x.rotate(.12*Math.cos(e*TAU));x.shadowColor="#f97316";x.shadowBlur=22*d;
-    for(let i=-3;i<=3;i++){const w=Math.sin(p*22+i)*22;leaf(col[0],i*4,30,i*24+w,190-Math.abs(i)*16,15);leaf(col[2],i*3,32,i*13+w*.6,130-Math.abs(i)*12,7)}
-    for(const s of[-1,1])[[col[0],1],[col[1],.76],[col[2],.48]].forEach(([c,z])=>{
-      for(let i=0;i<9;i++){const u=i/8,bx=s*(8+u*105),by=-8-Math.sin(u*2.4)*45-f*u*45;
-        leaf(c,s*6,4,bx,by,14*z);leaf(c,bx,by,bx+s*(10+u*75)*z,by+(80-u*105-f*u*35)*z,13*z)}});
-    leaf(col[1],0,-44,0,62,34);leaf(col[2],0,-32,0,44,18);
-    for(let i=-1;i<=1;i++)leaf(col[i?0:2],0,-62,i*22+f*5,-108+Math.abs(i)*14,7);
-    dot(col[1],0,-52,17);poly("#fde047",[[-7,-50],[7,-50],[0,-31]]);dot("#fff",-7,-56,3.5);dot("#fff",7,-56,3.5);
-    x.restore();
+  function phenixFx(p){ // Phénix : le cube part en cendres, se reforme et déploie des ailes de feu qui disparaissent ensuite
+    const n=few(14)===14?14:10,cell=304/n,C=200,FS=.6,pt=[];
+    const pos=(i,q)=>{ // position d’un grain de poussière à l’instant q
+      const gx=i%n,gy=i/n|0,x0=48+(gx+.5)*cell,y0=48+(gy+.5)*cell,d=((gx/n)*.5+((n-1-gy)/n)*.5)*.14,
+        w=easeOut(fxRamp(q,.09+d,.42+d)),sw=Math.sin(q*14+i)*16*w,
+        dx=x0+(60+fxRnd(i*3+1)*230)*w+sw+120*(fxRamp(q,.42,.52))*fxRnd(i*3+2),dy=y0-(70+fxRnd(i*3+4)*260)*Math.pow(w,1.3)-40*fxRamp(q,.42,.52);
+      return[dx,dy,x0,y0,w]};
+    // 1. chauffe : le cube rougeoie et vibre avant de s’effriter
+    const heat=fxRamp(p,0,.09)*(1-fxRamp(p,.09,.14));
+    if(heat>0){const rg=x.createRadialGradient(C,C,10,C,C,210);rg.addColorStop(0,"rgba(255,200,60,.85)");rg.addColorStop(.6,"rgba(239,68,68,.45)");rg.addColorStop(1,"rgba(239,68,68,0)");
+      x.globalAlpha=heat;x.fillStyle=rg;x.fillRect(0,0,400,400)}
+    // 2. poussière : dispersion, puis retour en spirale vers le cube (plus petit, ailes déployées)
+    if(p>.08&&p<.8){
+      const g=easeIO(fxRamp(p,.52,.72)),ash=Math.sin(Math.PI*fxRamp(p,.12,.68)),al=1-fxRamp(p,.72,.8),hue=(i)=>14+fxRnd(i+9)*30;
+      for(let i=0;i<n*n;i++){
+        const a=pos(i,Math.min(p,.52)),tx=C+(a[2]-C)*FS,ty=C+(a[3]-C)*FS,w=a[4];
+        let px2=a[0]+(tx-a[0])*g,py2=a[1]+(ty-a[1])*g;
+        const ang=Math.sin(g*Math.PI)*1.6*(i%2?1:-1),ox=px2-C,oy=py2-C;px2=C+ox*Math.cos(ang)-oy*Math.sin(ang);py2=C+ox*Math.sin(ang)+oy*Math.cos(ang);
+        const sz=cell*(1-.6*w*(1-g))*(1-.4*g)*.95;
+        x.globalAlpha=al*(1-.25*w*(1-g));
+        x.fillStyle="hsl("+hue(i)+","+Math.round(100-85*ash*(1-g))+"%,"+Math.round(52-14*ash*(1-g)+(g>.5?8*Math.sin(p*40+i):0))+"%)";
+        x.fillRect(px2-sz/2,py2-sz/2,sz,sz)}
+    }
+    // flashs : désintégration puis reformation
+    const fl=Math.max(0,1-Math.abs(p-.09)/.05)+Math.max(0,1-Math.abs(p-.72)/.06);
+    if(fl>0){const rg=x.createRadialGradient(C,C,0,C,C,190);rg.addColorStop(0,"rgba(255,244,200,1)");rg.addColorStop(.5,"rgba(249,115,22,.55)");rg.addColorStop(1,"rgba(249,115,22,0)");
+      x.globalAlpha=Math.min(1,fl)*.9;x.fillStyle=rg;x.beginPath();x.arc(C,C,190,0,TAU);x.fill()}
+    // 3. ailes de phénix de chaque côté du cube, qui battent puis s’éteignent
+    if(p>.7){
+      const g=easeBack(fxRamp(p,.7,.82)),wa=1-fxRamp(p,.9,.985),beat=Math.sin(fxRamp(p,.76,.92)*TAU*2.5)*.3*(1-.5*fxRamp(p,.86,.92));
+      if(wa>0&&g>0){
+        x.save();x.shadowColor="#f97316";x.shadowBlur=20*d;
+        for(const sd of[-1,1]){
+          const rx=C+sd*(C-48)*FS*.98,ry=C-14;
+          [[col[0],1,0],[col[1],.8,1],[col[2],.55,2]].forEach(([c,z,ly])=>{
+            for(let k=0;k<9;k++){
+              const u2=k/8,th=-1.2+u2*1.75+beat*(1-.5*u2)-.1*ly*0,L=(150-u2*72)*z*g,ph=sd<0?Math.PI-th:th,
+                ex=rx+Math.cos(ph)*L,ey=ry+Math.sin(ph)*L;
+              x.globalAlpha=wa*(ly?.85:1);leaf(c,rx,ry,ex,ey,(17-u2*5)*z)}});
+          // braises qui s’envolent des ailes
+          for(let i=0;i<few(16);i++){const age=(fxRnd(i+sd*50)+p*3)%1,th=-1.1+fxRnd(i+3)*1.5,L=(40+fxRnd(i+6)*110)*g;
+            x.globalAlpha=wa*(1-age)*.9;dot(col[i%3],rx+sd*Math.cos(th)*L+sd*age*20,ry+Math.sin(th)*L-age*70,(1-age)*(2+fxRnd(i)*3))}
+        }
+        x.restore();
+      }
+    }
+    x.globalAlpha=1;
   }
   function iceHand(p){ // Zéro absolu : une main touche le cube, gèle d’un coup puis explose en éclats de glace
     const A=.28,F=.36,X=.5,TX=200,TY=196,ang=-.05,ca=Math.cos(ang),sa=Math.sin(ang),R=(i,a,b)=>a+fxRnd(i)*(b-a),
@@ -1751,7 +1785,7 @@ function skinFx(id){
   function draw(p){
     const env=fxRamp(p,0,.18)*(1-fxRamp(p,.82,1));
     x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,px,px);x.setTransform(px/400,0,0,px/400,0,0);
-    if(id==="phenix"){phoenix(p);return}
+    if(id==="phenix"){phenixFx(p);return}
     if(id==="zero"){iceHand(p);return}
     x.save();x.beginPath();x.rect(48,48,304,304);x.clip(); // la face du cube
     x.globalAlpha=env;
@@ -1769,7 +1803,7 @@ function skinFx(id){
   }
   let raf=0,t0=null;
   fxStop=()=>{cancelAnimationFrame(raf);cv.remove();fxStop=null};
-  const step=t=>{if(t0===null)t0=t;const p=(t-t0)/({phenix:3200,zero:3400}[id]||FX_D);if(p>=1){fxStop();return}draw(p);raf=requestAnimationFrame(step)};
+  const step=t=>{if(t0===null)t0=t;const p=(t-t0)/({phenix:4200,zero:3400}[id]||FX_D);if(p>=1){fxStop();return}draw(p);raf=requestAnimationFrame(step)};
   raf=requestAnimationFrame(step);
 }
 function previewFx(id){ // ferme les fenêtres et joue l’effet sur le cube
@@ -1845,7 +1879,7 @@ function play(type,o){
   if(anim.bb)anim.dur=BB_D*1000;
   const sk=SK.find(s=>s.id===(anim.skin||save.skin));
   anim.fx=sk&&sk.fx&&(type==="level"||(type==="grow"&&!!anim.up))?sk.id:null;
-  if(anim.fx)anim.dur={origami:3800,phenix:3200,zero:3400}[anim.fx]||FX_D;
+  if(anim.fx)anim.dur={origami:3800,phenix:4200,zero:3400}[anim.fx]||FX_D;
   if(RM||(save.still&&type!=="level")){boom(anim);anim=null;return true} // sans animation du cube : seule l’animation de passage de niveau est conservée
   animBlock=now+anim.dur*B[type];
   if(anim.fx)skinFx(anim.fx);
@@ -1861,7 +1895,9 @@ function animFrame(now){ // renvoie {s,yaw,rx} ou null
     if(p>.69&&!a.fired){a.fired=true;boom(a)}
   }else if(a.fx){ // skin payant à effet plein écran
     if(p>.5&&!a.fired){a.fired=true;boom(a)}
-    if(FX_HIDE[a.fx]){s=Math.max(.001,1-fxRamp(p,.05,.22),fxRamp(p,.8,.95));yaw=TAU*(fxRamp(p,0,.22)+fxRamp(p,.8,1))}
+    if(a.fx==="phenix"){ // le cube s’efface en cendres, se reforme plus petit entre ses ailes, puis reprend sa taille
+      s=p<.08?1:p<.7?.001:Math.max(.001,.6*easeOut(fxRamp(p,.7,.78))+.4*easeIO(fxRamp(p,.9,.97)));yaw=p<.7?0:.5*Math.sin(fxRamp(p,.7,.97)*TAU)*(1-fxRamp(p,.8,.97))}
+        if(FX_HIDE[a.fx]){s=Math.max(.001,1-fxRamp(p,.05,.22),fxRamp(p,.8,.95));yaw=TAU*(fxRamp(p,0,.22)+fxRamp(p,.8,1))}
   }else if(a.type==="level"||a.type==="grow"){ // rapetisse + tourne, puis explose et revient d’un coup
     const k=.56;
     if(p<k){const q=p/k;s=1-.68*easeIO3(q);yaw=TAU*2*Math.pow(q,4);rx=.55*Math.sin(q*Math.PI)}
