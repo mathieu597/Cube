@@ -698,7 +698,7 @@ create policy purchases_read on public.purchases for select to anon, authenticat
 -- Le skin payant ne peut être ni vendu ni échangé, même en appelant la base directement.
 alter table public.market drop constraint if exists market_sans_payant;
 alter table public.market add constraint market_sans_payant
-  check (item <> 'bigbang') not valid;
+  check (item not in ('bigbang','origami','zero','phenix','abysses','circuit','portail')) not valid;
 alter table public.trades drop constraint if exists trades_sans_payant;
 alter table public.trades add constraint trades_sans_payant
-  check (not (give @> '[{"i":"bigbang"}]' or want @> '[{"i":"bigbang"}]')) not valid;
+  check (not (give @> '[{"i":"bigbang"}]' or want @> '[{"i":"bigbang"}]' or give @> '[{"i":"origami"}]' or want @> '[{"i":"origami"}]' or give @> '[{"i":"zero"}]' or want @> '[{"i":"zero"}]' or give @> '[{"i":"phenix"}]' or want @> '[{"i":"phenix"}]' or give @> '[{"i":"abysses"}]' or want @> '[{"i":"abysses"}]' or give @> '[{"i":"circuit"}]' or want @> '[{"i":"circuit"}]' or give @> '[{"i":"portail"}]' or want @> '[{"i":"portail"}]')) not valid;
