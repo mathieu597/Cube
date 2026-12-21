@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='8' width='84' height='84' rx='18' fill='%230b1020'/%3E%3Crect x='24' y='24' width='52' height='52' rx='10' fill='%2322d3ee'/%3E%3C/svg%3E">
 <style>
-:root{--w:min(94vw,440px);--cube:max(210px,min(var(--w),calc(100vh - 475px)));--bg:#f1f3f9;--fg:#1b1f3b;--card:#ffffff;--line:rgba(27,31,59,.14);--muted:#566083;--ac:#0e7490;--ac2:#0891b2;--warn:#ffb703;--glow:rgba(14,116,144,.25);--lv:rgba(34,211,238,.45);--lvc:#06b6d4}
+:root{--w:min(94vw,440px);--cube:max(210px,min(var(--w),calc(100vh - 521px)));--bg:#f1f3f9;--fg:#1b1f3b;--card:#ffffff;--line:rgba(27,31,59,.14);--muted:#566083;--ac:#0e7490;--ac2:#0891b2;--warn:#ffb703;--glow:rgba(14,116,144,.25);--lv:rgba(34,211,238,.45);--lvc:#06b6d4}
 @supports(height:100dvh){:root{--cube:max(210px,min(var(--w),calc(100dvh - 475px)))}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--fg:#eaf0ff;--card:#151b30;--line:rgba(255,255,255,.14);--muted:#8f9bc4;--glow:rgba(6,182,212,.35);--ac2:#22d3ee}}
 :root[data-theme="dark"]{--bg:#0b1020;--fg:#eaf0ff;--card:#151b30;--line:rgba(255,255,255,.14);--muted:#8f9bc4;--glow:rgba(6,182,212,.35);--ac2:#22d3ee}
@@ -47,8 +47,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webki
 #lvl{margin-top:8px;min-height:1rem;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--lvc)}
 #msg{min-height:1.5rem;margin:6px 0;font-size:1rem;font-weight:600;text-align:center;max-width:var(--w)}
 
-#modes{display:flex;flex-wrap:nowrap;gap:6px;margin-top:4px;width:var(--w);overflow-x:auto;scrollbar-width:none;transition:opacity .2s}
-#modes::-webkit-scrollbar{display:none}
+#modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px;width:var(--w);transition:opacity .2s}
 #modes.lock{opacity:.45;pointer-events:none}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:0 14px;min-height:40px;flex:none;white-space:nowrap;font-size:.85rem;font-weight:700;cursor:pointer}
 .chip.on{background:var(--ac);color:#fff;border-color:transparent}
