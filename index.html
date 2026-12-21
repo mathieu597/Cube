@@ -434,6 +434,8 @@ body.playing .tabbar{opacity:.45}
 .ownb{display:inline-block;align-self:center;margin:3px 0;padding:2px 8px;border-radius:999px;border:1px dashed var(--line);color:var(--muted);font-size:.68rem;font-weight:700;white-space:nowrap}
 .ownb.has{border:1px solid #16a34a;background:rgba(22,163,74,.16);color:var(--fg)}
 .cvn .ownb,.plv .ownb{align-self:flex-start}
+#mkTabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;overflow:visible;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+#mkTabs .chip{flex:1 1 auto;padding:0 12px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
@@ -2688,7 +2690,7 @@ setInterval(()=>{if(!document.hidden&&!playing)invSync()},15000);
 setTimeout(invSync,2500);
 async function trLoadInv(D,pid){
   try{D.inv=(await mkRpc("pl_inv",{p_pid:save.pid,p_friend:pid}))||null;D.invErr=D.inv?"":"Sa collection n’est pas encore disponible : ton ami doit ouvrir la nouvelle version du jeu."}
-  catch(e){D.inv=null;D.invErr="Impossible de voir sa collection : colle à nouveau supabase.sql dans Supabase, puis réessaie."}
+  catch(e){D.inv=null;D.invErr="Impossible de voir sa collection : exécute echanges.sql dans Supabase, puis réessaie. (Erreur : "+String(e&&e.message||e).slice(0,120)+")"}
   if(trDraft===D&&frTab==="new"&&pageOpen("friends"))renderFriends(true);
 }
 function frBadges(){
