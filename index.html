@@ -1736,6 +1736,63 @@ function skinFx(id){
     }
     x.globalAlpha=1;
   }
+  function shark(ox,oy,th,sc,mo){ // requin vu de profil, nez à droite ; mo = ouverture de la mâchoire (rad)
+    x.save();x.translate(ox,oy);x.rotate(th);x.scale(sc,sc);
+    poly("#475569",[[-98,-4],[-140,-50],[-122,-2],[-142,46],[-98,6]]);
+    poly("#475569",[[8,-36],[-20,-72],[-32,-34]]);
+    const g=x.createLinearGradient(0,-40,0,34);g.addColorStop(0,"#475569");g.addColorStop(.52,"#94a3b8");g.addColorStop(.6,"#e2e8f0");g.addColorStop(1,"#f8fafc");
+    x.fillStyle=g;x.beginPath();x.moveTo(112,8);x.bezierCurveTo(100,-14,60,-36,10,-38);x.bezierCurveTo(-40,-38,-80,-20,-100,-6);x.lineTo(-100,6);
+    x.bezierCurveTo(-60,22,0,30,45,26);x.lineTo(62,10);x.closePath();x.fill();
+    poly("#64748b",[[24,22],[-14,56],[-16,24]]);
+    const H=[62,10],c=Math.cos(mo),sn=Math.sin(mo),R=(a,b)=>[H[0]+(a-H[0])*c-(b-H[1])*sn,H[1]+(a-H[0])*sn+(b-H[1])*c];
+    if(mo>.02)poly("#7f1d1d",[H,[112,9],R(108,11),R(66,11)]);
+    poly("#e2e8f0",[H,R(110,10),R(100,22),R(72,32),R(52,26)]);
+    for(let k=0;k<7;k++){const tx=70+k*6;poly("#fff",[[tx,10],[tx+3,17],[tx+6,10]]);poly("#fff",[R(tx,10),R(tx+3,3),R(tx+6,10)])}
+    x.strokeStyle="#334155";x.lineWidth=1.6;x.beginPath();x.moveTo(62,10);x.lineTo(112,9);x.stroke();
+    x.strokeStyle="rgba(30,41,59,.5)";x.lineWidth=1.8;for(let k=0;k<3;k++){x.beginPath();x.moveTo(48-k*8,-6);x.quadraticCurveTo(44-k*8,5,47-k*8,16);x.stroke()}
+    dot("#0f172a",84,-3,3.8);dot("#fff",85.2,-4.4,1.2);
+    x.restore();
+  }
+  function abyssesFx(p){ // Abysses : un requin jaillit de l’eau, avale le cube, retombe, et le cube ressort dans l’explosion d’eau
+    const env=fxRamp(p,0,.06)*(1-fxRamp(p,.9,1)),surf=366+(1-env)*80,PB=.35,PS=.585,PR=.63,SX=284,
+      Wy=xx=>surf+Math.sin(xx/22+p*30)*4*env+Math.sin(xx/9-p*40)*1.8*env,
+      spray=(sx,sy,p0,n,pw,seed,spread)=>{const ts=(p-p0)*4.4;if(ts<=0)return;
+        for(let i=0;i<n;i++){const a=-Math.PI/2+(fxRnd(i+seed)-.5)*spread,v=pw*(.45+fxRnd(i+seed+99)*.75),X=sx+Math.cos(a)*v*ts,Y=sy+Math.sin(a)*v*ts+450*ts*ts;
+          if(Y>sy+4&&ts>.15)continue;x.globalAlpha=Math.max(0,1-ts/1.5);dot(i%4?"#bae6fd":"#fff",X,Y,Math.max(0,(1+fxRnd(i+seed+7)*4)*(1-ts/2.2)))}};
+    // le requin : arc de saut, mâchoire ouverte puis refermée sur le cube
+    const LX0=110,LX1=290,YW=400,HH=200,u=fxRamp(p,.07,.6),w=u+.5*Math.sin(TAU*u)/TAU;
+    if(p>.06&&p<.66){
+      const mx=LX0+(LX1-LX0)*w,my=YW-4*HH*w*(1-w),th=Math.atan2(-4*HH*(1-2*w),LX1-LX0),sc=.8,
+        mo=.65*fxRamp(w,.3,.44)*(1-fxRamp(w,.485,.52)),ox=mx-(112*sc*Math.cos(th)-8*sc*Math.sin(th)),oy=my-(112*sc*Math.sin(th)+8*sc*Math.cos(th));
+      x.globalAlpha=1;shark(ox,oy,th,sc,mo)}
+    // morceaux de cube arrachés par la morsure
+    if(p>PB){const t=(p-PB)*4.4,cc=["#0891b2","#5eead4","#0369a1","#1e293b"];
+      for(let i=0;i<few(16);i++){const X=200+(fxRnd(i+1)-.5)*300*t,Y=200-60*t*fxRnd(i+2)+450*t*t+(fxRnd(i+3)-.3)*40*t;
+        if(Y>surf)continue;x.globalAlpha=Math.max(0,1-t/1.3);const sz=6+fxRnd(i+4)*9;x.fillStyle=cc[i%4];x.fillRect(X-sz/2,Y-sz/2,sz,sz)}}
+    // la mer
+    const wg=x.createLinearGradient(0,surf,0,400);wg.addColorStop(0,"rgba(14,165,233,.88)");wg.addColorStop(1,"rgba(3,105,161,.96)");
+    x.globalAlpha=1;x.fillStyle=wg;x.beginPath();x.moveTo(0,400);for(let a=0;a<=400;a+=8)x.lineTo(a,Wy(a));x.lineTo(400,400);x.closePath();x.fill();
+    x.strokeStyle="rgba(224,242,254,.7)";x.lineWidth=2.5;x.beginPath();for(let a=0;a<=400;a+=8)a?x.lineTo(a,Wy(a)):x.moveTo(a,Wy(a));x.stroke();
+    // gerbe du requin qui sort de l’eau
+    spray(LX0+8,surf,.086,few(30),430,300,1);
+    // l’impact : colonne d’eau, couronne, anneaux d’écume, gouttes
+    if(p>PS){
+      const q=fxRamp(p,PS,.66),gh=easeOut(q)*250*(1-fxRamp(p,.7,.86)),sr=1-fxRamp(p,.66,.82);
+      if(gh>2){x.globalAlpha=.9;leaf("rgba(224,242,254,.95)",SX,surf+12,SX-14*q,surf-gh,46*(1-fxRamp(p,.7,.86)));leaf("rgba(125,211,252,.8)",SX+8,surf+12,SX+4,surf-gh*.8,24*(1-fxRamp(p,.7,.86)))}
+      for(let i=0;i<few(14);i++){const a=-Math.PI/2+(fxRnd(i+700)-.5)*2.4,l=(60+fxRnd(i+720)*140)*easeOut(q)*sr;
+        if(l>2){x.globalAlpha=.9*sr;leaf(i%2?"#e0f2fe":"#7dd3fc",SX,surf+6,SX+Math.cos(a)*l,surf+Math.sin(a)*l,10+fxRnd(i)*8)}}
+      const rr=fxRamp(p,PS,.8);x.strokeStyle="#e0f7ff";x.lineWidth=2+7*(1-rr);x.globalAlpha=1-rr;x.beginPath();x.ellipse(SX,surf+2,easeOut(rr)*260,easeOut(rr)*46,0,0,TAU);x.stroke();
+      spray(SX,surf,PS,few(90),760,200,1.7);
+    }
+    // le cube jaillit : explosion d’eau autour de lui
+    if(p>PR){const t=(p-PR)*4.4,k=fxRamp(p,PR,.78);
+      const fl=1-fxRamp(p,PR,PR+.05);if(fl>0){const rg=x.createRadialGradient(200,200,0,200,200,170);rg.addColorStop(0,"rgba(255,255,255,.95)");rg.addColorStop(.5,"rgba(125,211,252,.5)");rg.addColorStop(1,"rgba(125,211,252,0)");
+        x.globalAlpha=fl;x.fillStyle=rg;x.beginPath();x.arc(200,200,170,0,TAU);x.fill()}
+      x.globalAlpha=1-k;x.strokeStyle="#e0f7ff";x.lineWidth=2+9*(1-k);x.beginPath();x.arc(200,200,easeOut(k)*190,0,TAU);x.stroke();
+      for(let i=0;i<few(52);i++){const a=fxRnd(i+900)*TAU,v=200+fxRnd(i+920)*340,X=200+Math.cos(a)*v*t,Y=200+Math.sin(a)*v*t+450*t*t;
+        x.globalAlpha=Math.max(0,1-t/1.2);dot(i%4?"#bae6fd":"#fff",X,Y,Math.max(0,(1.5+fxRnd(i+940)*5)*(1-t/1.8)))}}
+    x.globalAlpha=1;
+  }
   function iceHand(p){ // Zéro absolu : une main touche le cube, gèle d’un coup puis explose en éclats de glace
     const A=.28,F=.36,X=.5,TX=200,TY=196,ang=-.05,ca=Math.cos(ang),sa=Math.sin(ang),R=(i,a,b)=>a+fxRnd(i)*(b-a),
       u=easeOut(fxRamp(p,0,A)),fade=1-fxRamp(p,.86,1),CX=TX,CY=TY+110;
@@ -1789,12 +1846,9 @@ function skinFx(id){
     x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,px,px);x.setTransform(px/400,0,0,px/400,0,0);
     if(id==="phenix"){phenixFx(p);return}
     if(id==="zero"){iceHand(p);return}
+    if(id==="abysses"){abyssesFx(p);return}
     x.save();x.beginPath();x.rect(48,48,304,304);x.clip(); // la face du cube
     x.globalAlpha=env;
-    if(id==="abysses"){const y=352-env*304;x.globalAlpha=.6;x.fillStyle="#0369a1";x.beginPath();x.moveTo(48,352);
-      for(let a=48;a<=360;a+=8)x.lineTo(a,y+Math.sin(a/24+p*25)*7);x.lineTo(352,352);x.fill();x.globalAlpha=env;x.strokeStyle="#bae6fd";x.lineWidth=2;
-      for(let i=0;i<few(36);i++){x.beginPath();x.arc(48+fxRnd(i)*304,352-((fxRnd(i+4)*304+p*500)%304),2+fxRnd(i+8)*7,0,TAU);x.stroke()}
-      for(let i=0;i<5;i++){const a=((p*1.4+fxRnd(i))%1)*400,b=80+i*58;leaf(col[2],a-22,b,a+24,b,20);poly(col[2],[[a-18,b],[a-36,b-12],[a-36,b+12]]);dot("#021422",a+12,b-3,2.5)}}
     if(id==="circuit"){x.strokeStyle="#22c55e";x.lineWidth=3;
       for(let i=0;i<few(24);i++){const a=54+fxRnd(i)*270,l=easeIO(fxRamp(p,.05,.6))*304*(.4+fxRnd(i+2)*.6);
         x.beginPath();x.moveTo(a,352);x.lineTo(a,352-l/2);x.lineTo(a+22,330-l/2);x.lineTo(a+22,352-l);x.stroke();dot("#bef264",a+22,352-l,5)}
@@ -1805,7 +1859,7 @@ function skinFx(id){
   }
   let raf=0,t0=null;
   fxStop=()=>{cancelAnimationFrame(raf);cv.remove();fxStop=null};
-  const step=t=>{if(t0===null)t0=t;const p=(t-t0)/({phenix:4200,zero:3400}[id]||FX_D);if(p>=1){fxStop();return}draw(p);raf=requestAnimationFrame(step)};
+  const step=t=>{if(t0===null)t0=t;const p=(t-t0)/({phenix:4200,zero:3400,abysses:4400}[id]||FX_D);if(p>=1){fxStop();return}draw(p);raf=requestAnimationFrame(step)};
   raf=requestAnimationFrame(step);
 }
 function previewFx(id){ // ferme les fenêtres et joue l’effet sur le cube
@@ -1881,7 +1935,7 @@ function play(type,o){
   if(anim.bb)anim.dur=BB_D*1000;
   const sk=SK.find(s=>s.id===(anim.skin||save.skin));
   anim.fx=sk&&sk.fx&&(type==="level"||(type==="grow"&&!!anim.up))?sk.id:null;
-  if(anim.fx)anim.dur={origami:3800,phenix:4200,zero:3400}[anim.fx]||FX_D;
+  if(anim.fx)anim.dur={origami:3800,phenix:4200,zero:3400,abysses:4400}[anim.fx]||FX_D;
   if(RM||(save.still&&type!=="level")){boom(anim);anim=null;return true} // sans animation du cube : seule l’animation de passage de niveau est conservée
   animBlock=now+anim.dur*B[type];
   if(anim.fx==="origami")anim.p0=ORI_P;
@@ -1899,6 +1953,8 @@ function animFrame(now){ // renvoie {s,yaw,rx} ou null
   }else if(a.fx){ // skin payant à effet plein écran
     if(p>.5&&!a.fired){a.fired=true;boom(a)}
     if(a.fx==="origami"&&p>.5&&!a.sw){a.sw=true;ORI_P=((a.p0||0)+1)%ORI_PAL.length;try{localStorage.setItem("cubefleche-ori",ORI_P)}catch(e){}} // le cube est caché : il prend la nouvelle couleur
+    if(a.fx==="abysses"){ // le requin avale le cube (il disparaît), puis il ressort de l’eau en tournant
+      s=p<.35?1:p<.63?.001:Math.max(.001,easeBack(fxRamp(p,.63,.76)));yaw=p<.63?0:TAU*(1-easeOut(fxRamp(p,.63,.8)))}
     if(a.fx==="phenix"){ // le cube s’efface en cendres, se reforme plus petit entre ses ailes, puis reprend sa taille
       s=p<.08?1:p<.7?.001:Math.max(.001,.6*easeOut(fxRamp(p,.7,.78))+.4*easeIO(fxRamp(p,.9,.97)));yaw=p<.7?0:.5*Math.sin(fxRamp(p,.7,.97)*TAU)*(1-fxRamp(p,.8,.97))}
         if(FX_HIDE[a.fx]){s=Math.max(.001,1-fxRamp(p,.05,.22),fxRamp(p,.8,.95));yaw=TAU*(fxRamp(p,0,.22)+fxRamp(p,.8,1))}
