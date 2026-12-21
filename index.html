@@ -2464,9 +2464,9 @@ function musicTick(){
     if(want){musBus=actx.createGain();musBus.gain.setValueAtTime(0,now);musBus.gain.setTargetAtTime(1,now,.2);musBus.connect(actx.destination)}
   }
   if(!want||actx.state!=="running")return;
-  // en partie, le tempo suit la difficulté (×1 à ×6) : jusqu’à +60 %
+  // en partie, le tempo suit la difficulté (×1 à ×6) : jusqu’à +20 %
   const diff=playing?LV[cur].tm:1;
-  const e=30/(MUS[want].bpm*(want==="chaos"?1:1+.12*(diff-1)))/(MUS[want].sub||1);if(musNext<now)musNext=now+.05;
+  const e=30/(MUS[want].bpm*(want==="chaos"?1:1+.04*(diff-1)))/(MUS[want].sub||1);if(musNext<now)musNext=now+.05;
   while(musNext<now+.25){playStep(want,musStep++,musNext,e);musNext+=e}
 }
 function musicStart(){ // les navigateurs exigent un premier geste avant tout son
@@ -2971,10 +2971,12 @@ function drawCompose(box){
     [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=fEl("button","chip"+(D.t===k?" on":""),n);b.onclick=()=>{D.t=k;renderFriends(true)};ch.appendChild(b)});
     grid.appendChild(ch);
     
-    const inv=D.inv,own=inv?ITEMS.filter(x=>x.t===D.t&&inv[keyOf(x.t,x.id)]).sort((a,b)=>RK.indexOf(b.r)-RK.indexOf(a.r)):[];
-    box.appendChild(fEl("div","note",D.inv===undefined?"Chargement de sa collection…":!inv?D.invErr:own.length?"Voici ce que "+to.name+" possède. Il garde toujours son skin équipé et ceux de base.":to.name+" ne possède rien dans cette catégorie."));
-    own.forEach(x=>{const [n,a]=inv[keyOf(x.t,x.id)];grid.appendChild(trCard(x.t,x.id,Math.max(0,Math.min(+a||0,20)),D.want,"×"+(+n||0)+(a>0?"":" · non échangeable")))});
+    const inv=D.inv,own=D.inv!==undefined?ITEMS.filter(x=>x.t===D.t&&(!inv||inv[keyOf(x.t,x.id)])).sort((a,b)=>RK.indexOf(b.r)-RK.indexOf(a.r)):[];
+    box.appendChild(fEl("div","note",D.inv===undefined?"Chargement de sa collection…":!inv?D.invErr+" En attendant, tous les skins sont affichés (quantités inconnues).":own.length?"Voici ce que "+to.name+" possède. Il garde toujours son skin équipé et ceux de base.":to.name+" ne possède rien dans cette catégorie."));
+    own.forEach(x=>{if(!inv){grid.appendChild(trCard(x.t,x.id,5,D.want,"quantité inconnue"));return}
+      const [n,a]=inv[keyOf(x.t,x.id)];grid.appendChild(trCard(x.t,x.id,Math.max(0,Math.min(+a||0,20)),D.want,"×"+(+n||0)+(a>0?"":" · non échangeable")))});
   }
+  if(D.side==="want"&&D.inv===null){const r=fEl("button","ghost","Réessayer de voir sa collection");r.onclick=()=>{D.inv=undefined;renderFriends(true);trLoadInv(D,to.pid)};box.appendChild(r)}
   box.appendChild(grid);
 }
 async function trSend(){
