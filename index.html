@@ -1646,15 +1646,15 @@ let fxStop=null;
 /* Origami : le vrai cube se déplie en patron de papier puis se replie, face par face */
 let ori=null;
 function oriBuild(pa,pb){ // chaque feuille a deux couches : l’ancienne palette, et la nouvelle qui apparaît en fondu quand elle est à plat
-  const hs=(h,j)=>"hsl("+Math.round(h*360)+",85%,"+(j<3?80:72)+"%)",fades=[];
-  const side=(c,nw)=>{const k=document.createElement("canvas");k.width=k.height=192;const x=k.getContext("2d");
-    x.fillStyle="#fffaf0";x.fillRect(0,0,192,192);x.fillStyle=c;for(let i=0;i<9;i++)x.fillRect(8+i%3*62,8+(i/3|0)*62,52,52);
-    x.strokeStyle="rgba(90,40,60,.35)";x.lineWidth=2;x.beginPath();x.moveTo(0,0);x.lineTo(192,192);x.moveTo(192,0);x.lineTo(0,192);x.stroke();x.strokeRect(0,0,192,192);
-    const m=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(k),emissive:0x333333,side:THREE.DoubleSide});
+  const fades=[],MU=[1,.9,.9,.8,.8,.7]; // un peu d’ombre par face, sans éclairage (sinon les couleurs claires viraient au blanc)
+  const side=(h,nw,mu)=>{const k=document.createElement("canvas");k.width=k.height=192;const x=k.getContext("2d"),H=Math.round(h*360);
+    x.fillStyle="hsl("+H+",78%,40%)";x.fillRect(0,0,192,192);x.fillStyle="hsl("+H+",90%,60%)";for(let i=0;i<9;i++)x.fillRect(8+i%3*62,8+(i/3|0)*62,52,52);
+    x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=2;x.beginPath();x.moveTo(0,0);x.lineTo(192,192);x.moveTo(192,0);x.lineTo(0,192);x.stroke();x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=4;x.strokeRect(2,2,188,188);
+    const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k),color:new THREE.Color(mu,mu,mu),side:THREE.DoubleSide});
     if(nw){m.transparent=true;m.opacity=0;m.depthWrite=false;fades.push(m)}
     return new THREE.Mesh(new THREE.PlaneGeometry(3,3),m)};
   let n=0;
-  const face=()=>{const j=n++,g=new THREE.Group(),a=side(hs(ORI_PAL[pa][j%3],j),false),b=side(hs(ORI_PAL[pb][j%3],j),true);
+  const face=()=>{const j=n++,g=new THREE.Group(),mu=MU[j]||1,a=side(ORI_PAL[pa][j%3],false,mu),b=side(ORI_PAL[pb][j%3],true,mu);
     b.position.z=.02;g.add(a,b);return g};
   const g=new THREE.Group();g.add(face());
   const hinge=(par,x,y)=>{const h=new THREE.Group(),f=face();h.position.set(x,y,0);f.position.set(x?x:0,y?Math.sign(y)*1.5:0,0);h.add(f);par.add(h);return h};
@@ -1671,9 +1671,9 @@ function oriFrame(p){ // p de 0 à 1, ou null hors animation
   const op=easeIO(fxRamp(p,.46,.62));ori.fades.forEach(m=>m.opacity=op); // la feuille change de couleur quand elle est à plat
   const a=d=>1-easeIO(fxRamp(p,.04+d,.26+d))+easeIO(fxRamp(p,.66+(.16-d)*.6,.84+(.16-d)*.6));
   const v=[0,.04,.08,.12,.16].map(a),Q=Math.PI/2;
-  ori.R.rotation.y=v[1]*Q;ori.L.rotation.y=-v[2]*Q;ori.T.rotation.x=-v[3]*Q;ori.B.rotation.x=v[4]*Q;ori.K.rotation.x=-v[0]*Q;
+  ori.R.rotation.y=-v[1]*Q;ori.L.rotation.y=v[2]*Q;ori.T.rotation.x=v[3]*Q;ori.B.rotation.x=-v[4]*Q;ori.K.rotation.x=v[0]*Q; // les volets se replient vers toi : on voit l’intérieur du cube comme s’il était retourné
   const u=fxCl(1-(v[0]+v[3])/2); // la feuille reste de face, à profondeur fixe : elle tourne seulement sur elle-même
-  ori.g.scale.setScalar(1-.62*u);ori.g.position.set(0,-.55*u,1.5);
+  ori.g.scale.setScalar(1-.62*u);ori.g.position.set(0,-.55*u,-1.5+3*u); // cube refermé = centré ; à plat = devant, comme avant
   ori.g.rotation.set(0,0,TAU*easeIO(fxRamp(p,.04,.92)));
 }
 function skinFx(id){
