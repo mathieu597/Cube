@@ -516,6 +516,7 @@ body.playing .tabbar{opacity:.45}
 
   <div class="mgrp"><h3>Réglages</h3><div class="mbox">
     <button class="mr" role="switch" aria-checked="true" id="sndRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zM16.5 9a4 4 0 0 1 0 6"/></svg><span class="lbl">Son</span><span class="sw" aria-hidden="true"></span></button>
+    <button class="mr" role="switch" aria-checked="true" id="musRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0zM20 16a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0z"/></svg><span class="lbl">Musique</span><span class="sw" aria-hidden="true"></span></button>
     <button class="mr" role="switch" aria-checked="true" id="animBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3L12 4z"/></svg><span class="lbl">Animations du cube</span><span class="sw" aria-hidden="true"></span></button>
     <button class="mr" data-page="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/></svg><span class="lbl">Compte et sauvegarde</span><i class="chev"></i></button>
   </div></div>
@@ -1066,7 +1067,7 @@ function addPacks(n){save.packs.n+=n}
 
 /* ============ Sauvegarde ============ */
 const newId=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "p"+Math.random().toString(36).slice(2)+Date.now().toString(36)};
-let save={friends:[],coins:0,owned:["neon"],skin:"neon",bests:{},sound:true,name:"",pid:"",local:{},dailyBest:null,xp:0,gift:null,mis:null,ach:{},stats:null,ranks:{},bg:"grid",bgOwned:["grid"],packs:null,gems:0,av:0};
+let save={friends:[],coins:0,owned:["neon"],skin:"neon",bests:{},sound:true,music:true,name:"",pid:"",local:{},dailyBest:null,xp:0,gift:null,mis:null,ach:{},stats:null,ranks:{},bg:"grid",bgOwned:["grid"],packs:null,gems:0,av:0};
 try{const s=JSON.parse(localStorage.getItem("cubefleche-save")||"null");if(s&&Array.isArray(s.owned))save=Object.assign(save,s)}catch(e){}
 if(!save.bests||typeof save.bests!=="object")save.bests={};
 if(!save.local||typeof save.local!=="object")save.local={};
@@ -1209,7 +1210,7 @@ const sfx={
 };
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const SND_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',SND_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-const showSound=()=>{$("snd").innerHTML=save.sound?SND_ON:SND_OFF;const r=$("sndRow");if(r)r.setAttribute("aria-checked",!!save.sound)};
+const showSound=()=>{$("snd").innerHTML=save.sound?SND_ON:SND_OFF;const r=$("sndRow");if(r)r.setAttribute("aria-checked",!!save.sound);const u=$("musRow");if(u)u.setAttribute("aria-checked",!!save.music)};
 
 /* ============ Aléatoire reproductible (défi du jour) ============ */
 function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
@@ -2413,6 +2414,59 @@ $("shopSell").onclick=()=>{closeAll();mkTab="sell";showPage("market",null)};
 $("shopPacks").onclick=()=>{closeAll();showPage("packs",null)};
 $("snd").onclick=()=>{save.sound=!save.sound;persist();showSound();sfx.ok()};
 $("sndRow").onclick=()=>$("snd").click();
+
+/* ============ Musique générée (aucun fichier) : calme au repos, rythmée en partie ============ */
+const MUS={
+  chill:{bpm:76,ch:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]]},
+  game:{bpm:126,ch:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]},
+  chaos:{bpm:150,ch:[[57,60,64],[58,62,65],[55,58,62],[56,60,63]]}
+};
+let musBus=null,musName="",musStep=0,musNext=0,musNoise=null;
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function note_(m,t,d,type,vol,att){
+  const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=hz(m);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+(att||.01));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(musBus);o.start(t);o.stop(t+d+.05);
+}
+function hit(t,d,freq,vol){ // caisse claire et charleston : bruit filtré
+  const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=musNoise;f.type="highpass";f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(musBus);s.start(t);s.stop(t+d);
+}
+function kick(t){const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(musBus);o.start(t);o.stop(t+.18)}
+function playStep(k,i,t,e){ // i = croche, 8 par accord ; e = durée d’une croche
+  const c=MUS[k].ch[Math.floor(i/8)%4],s=i%8;
+  if(k==="chill"){
+    if(s===0){c.forEach(m=>note_(m,t,e*8.5,"sine",.018,.6));note_(c[0]-12,t,e*7,"triangle",.035,.05)}
+    if(s%2===0&&Math.random()<.45)note_(c[Math.floor(Math.random()*c.length)]+12,t,e*3,"triangle",.022);
+    return;
+  }
+  if(s%2===0)kick(t);
+  if(s===2||s===6)hit(t,.12,1500,.06);
+  hit(t,.035,7000,s%2?.04:.022);
+  note_(c[0]-(s%2?12:24),t,e*.9,"sawtooth",.028);
+  note_(c[[0,1,2,1,2,0,2,1][s]]+12,t,e*.8,"square",.014);
+}
+function musicTick(){
+  if(!actx)return;
+  const want=!save.music||document.hidden?"":playing?(MODES[mode].chaos?"chaos":"game"):"chill",now=actx.currentTime;
+  if(want!==musName){ // fondu entre les deux ambiances
+    if(musBus){const b=musBus;b.gain.setTargetAtTime(0,now,.12);setTimeout(()=>b.disconnect(),900);musBus=null}
+    musName=want;musStep=0;musNext=now+.08;
+    if(want){musBus=actx.createGain();musBus.gain.setValueAtTime(0,now);musBus.gain.setTargetAtTime(1,now,.2);musBus.connect(actx.destination)}
+  }
+  if(!want||actx.state!=="running")return;
+  const e=30/MUS[want].bpm;if(musNext<now)musNext=now+.05;
+  while(musNext<now+.25){playStep(want,musStep++,musNext,e);musNext+=e}
+}
+function musicStart(){ // les navigateurs exigent un premier geste avant tout son
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended")actx.resume();
+    if(!musNoise){musNoise=actx.createBuffer(1,actx.sampleRate/2,actx.sampleRate);const d=musNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;setInterval(musicTick,60)}
+  }catch(e){}
+}
+["pointerdown","keydown","touchend"].forEach(n=>document.addEventListener(n,musicStart,true));
+$("musRow").onclick=()=>{save.music=!save.music;persist();showSound()};
 function showStill(){document.body.classList.toggle("still",!!save.still);$("animBtn").setAttribute("aria-checked",!save.still)}
 $("animBtn").onclick=()=>{save.still=!save.still;persist();showStill();toast(save.still?"Animations du cube désactivées":"Animations du cube activées")};
 
