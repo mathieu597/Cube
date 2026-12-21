@@ -2599,12 +2599,26 @@ function localRows(m){
   const a=m==="daily"?[]:(save.local[m]||[]);
   return a.map(x=>({pid:save.pid,name:save.name||"Moi",score:x.s,streak:x.t}));
 }
-function renderRows(rows,local){
+async function fetchMine(m){ // ta place quand tu n’es pas dans les 50 chargés
+  const f=m==="ranked"?"":`&mode=eq.${encodeURIComponent(m)}`+(m==="daily"?`&day=eq.${dayKey()}`:""),t=m==="ranked"?"ranked_current":"best_scores";
+  const r=await sb(`${t}?select=pid,name,score,streak&pid=eq.${encodeURIComponent(save.pid)}${f}&limit=1`);
+  if(!r.ok)return null;
+  const row=(await r.json())[0];if(!row)return null;
+  const c=await sb(`${t}?select=pid&score=gt.${row.score}${f}&limit=1`,{headers:{Prefer:"count=exact"}});
+  const n=parseInt((c.headers.get("content-range")||"").split("/")[1],10);
+  return {row,i:c.ok&&n>=0?Math.max(n,50):-1}; // i = -1 : place inconnue
+}
+function renderRows(rows,local,me){
   const list=$("blist");list.textContent="";
   if(!rows.length){const d=document.createElement("div");d.className="note";d.textContent="Aucun score pour l’instant. Sois le premier !";list.appendChild(d);return}
-  rows.forEach((r,i)=>{
+  const items=rows.slice(0,5).map((r,i)=>[r,i]),j=rows.findIndex(r=>r.pid===save.pid);
+  if(!local){ // ta ligne sous le top 5
+    if(j>=5)items.push([rows[j],j]);else if(j<0&&me)items.push([me.row,me.i]);
+  }
+  items.forEach(([r,i],pos)=>{
+    if(pos===5){const g=document.createElement("div");g.className="note";g.style.cssText="text-align:center;margin:0";g.textContent="⋯";list.appendChild(g)}
     const d=document.createElement("div");d.className="lr"+(r.pid===save.pid?" me":"");
-    const rk=document.createElement("span");rk.className="rk";rk.textContent=(i===0&&!local)?"👑":(["","",""][i]||String(i+1));
+    const rk=document.createElement("span");rk.className="rk";rk.textContent=(i===0&&!local)?"👑":(["","",""][i]||(i<0?"50+":String(i+1)));
     const nm=document.createElement("span");nm.className="nm"+((i===0&&!local)?" gold":"");nm.textContent=r.name;
     if(bmode==="ranked"&&!(i===0&&!local))nm.style.color=tierOf(r.score)[2];
     const sc=document.createElement("span");sc.className="sc";sc.textContent=bmode==="ranked"?r.score+" Elo":r.score;
@@ -2635,8 +2649,12 @@ async function loadBoard(){
       try{await postScore({mode:"ranked",elo:{nr:save.elo.r},streak:0});rows=await fetchBoard(m);if(seq!==boardSeq)return}
       catch(e){if(seq!==boardSeq)return;note.textContent="Classé indisponible : "+dbHint(e);renderRows(localRows(m),true);return}
     }
-    note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":m==="ranked"?"Top 50 · Elo actuel de chaque joueur":"Top 50 · un score par joueur";
-    renderRows(rows,false);showRival(rivalText(rows,m));crownCheck(m,rows);
+    note.textContent=m==="daily"?"Défi du "+dayKey()+" · un score par joueur":m==="ranked"?"Top 5 et ta place · Elo actuel":"Top 5 et ta place · un score par joueur";
+    let me=null;
+    if(save.pid&&!rows.some(r=>r.pid===save.pid)){try{me=await fetchMine(m)}catch(e){}if(seq!==boardSeq)return}
+    renderRows(rows,false,me);
+    if(!me&&!rows.some(r=>r.pid===save.pid))note.textContent+=" · tu n’as pas encore de score ici";
+    showRival(rivalText(rows,m));crownCheck(m,rows);
   }catch(e){
     if(seq!==boardSeq)return;
     note.textContent="Impossible de charger le classement : "+e.message;
