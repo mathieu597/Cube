@@ -17,7 +17,7 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - **Bonus de case** : toucher (sans glisser) la case de la flèche à jouer rapporte des points, une fois par cible, avec un multiplicateur qui monte avec la difficulté (×1, ×1,5, ×2, ×3, ×4, ×5 du niveau 1 au niveau 6)
 - **Récompenses des n°1** : le premier de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son **pseudo en or** tant qu’il tient la place, et gagne un **skin Couronne** propre à ce mode, équipé tout de suite (jamais dans les packs). Si un joueur le dépasse, il perd le pseudo en or et le skin, et son skin précédent est remis automatiquement
 - Points, bonus de rapidité, multiplicateur de série ; en Chrono, une erreur coûte 2 s et les niveaux 4 et 5 rendent du temps
-- **Packs et collection** : plus de pièces ni d’achat. Tu reçois **1 pack toutes les 10 minutes** (même hors ligne, 10 en stock maximum) ; chaque pack contient 3 skins (cubes ou fonds, le dernier au moins Rare). 4 raretés (Commun, Rare, Épique, Légendaire), **26 skins de cube** dont 14 animés et **19 fonds d’écran** animés. La **Boutique** a 2 onglets (Cubes, Fonds) pour équiper tes skins ; les skins verrouillés se trouvent dans les packs
+- **Packs et collection** : plus de pièces ni d’achat. Tu reçois **1 pack toutes les 10 minutes** (même hors ligne, 10 en stock maximum) ; chaque pack contient 3 skins (cubes ou fonds, le dernier au moins Rare). 4 raretés (Commun, Rare, Épique, Légendaire), **56 skins de cube** dont 26 animés et **30 fonds d’écran** animés. L’onglet **Skins** (ex-Boutique) a 2 onglets (Cubes, Fonds) pour équiper tes skins ; les skins verrouillés se trouvent dans les packs
 - Écran de résultat avec partage du score
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
 - **Menu** (bouton dans la barre du bas) : un mini onglet s'ouvre avec tous les choix (mode de jeu, profil, cadeau, amis, compte et sauvegarde) ; chaque choix ouvre une page qui remplace l'écran principal, avec un bouton retour
@@ -25,7 +25,7 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, packs, skins et progression sur un autre appareil (pas de mot de passe ni d’e-mail : il n’y a pas de serveur de comptes)
 - Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus ; il revient en 3×3 dès que la série est perdue
 - Animations de passage de niveau, de record et de série
-- Records et boutique sauvegardés dans le navigateur (`localStorage`)
+- Records et skins sauvegardés dans le navigateur (`localStorage`)
 
 ## Revenir chaque jour : cadeau, missions, niveau, succès
 
@@ -40,8 +40,12 @@ Tout se renouvelle à minuit UTC et se sauvegarde dans le navigateur (`localStor
 ## Profil, trophées et marché
 
 - **Profil** (menu ou bouton de niveau) : avatar au choix, niveau et XP, statistiques, meilleurs scores, progression de la collection par rareté, skins équipés.
-- **Marché** (menu → Marché) : tu vends tes **doubles** (le skin équipé et les skins de base restent toujours avec toi). *Vente rapide* : des éclats tout de suite. *Marché* : tu fixes ton prix en éclats, un autre joueur l’achète, tu encaisses à l’ouverture de « Mes annonces ». Les éclats servent uniquement à acheter au marché.
-- Le marché utilise Supabase : **colle à nouveau le contenu de `supabase.sql` dans SQL Editor** (la partie « Marché des skins » est nouvelle). Comme pour le classement, il repose sur la confiance (les éclats sont sauvegardés sur l’appareil).
+- **Marché** (menu → Marché, ou boutons de l’onglet **Skins**) : tu vends tes **doubles** (le skin équipé et les skins de base restent toujours avec toi). Les éclats servent uniquement à acheter au marché.
+  - **Vendre plusieurs skins d’un coup** : dans l’onglet *Vendre*, choisis avec − et + combien d’exemplaires de chaque skin (ou *Tous les doubles*), puis **Vente rapide** (éclats tout de suite, toute la sélection d’un coup) ou **Mettre en vente** (un skin, jusqu’à 20 exemplaires à la fois).
+  - **Prix fixe / achat instantané** : tu fixes ton prix, le premier joueur qui clique achète tout de suite.
+  - **Enchères** : tu fixes une mise de départ et une durée (15 min à 3 jours), et en option un **prix d’achat instantané** que tu choisis. Chaque offre doit dépasser la précédente de 5 % (1 éclat minimum). Les éclats d’un enchérisseur sont bloqués puis **rendus s’il est dépassé** ; le gagnant reçoit le skin à la fin, le vendeur ses éclats (encaissés automatiquement dans *Mes annonces*). Une offre dans les 30 dernières secondes prolonge l’enchère de 30 s. Une enchère sans offre rend le skin au vendeur. Un vendeur peut retirer son annonce tant qu’il n’y a pas d’offre.
+  - **Cours** : chaque skin a sa **courbe de prix** (prix de toutes les ventes conclues, filtre 24 h / 7 jours / tout, prix moyen, plus bas, plus haut, variation) et la liste des cours avec mini-courbes. La courbe est aussi accessible depuis une annonce et depuis le formulaire de vente pour t’aider à fixer ton prix.
+  - Le marché utilise Supabase : **colle à nouveau le contenu de `supabase.sql` dans SQL Editor** (la partie « Marché des skins v2 » met à jour l’ancien marché sans rien perdre ; les écritures passent désormais par des fonctions `mk_*`). Les éclats restent sauvegardés sur l’appareil, donc le marché repose sur la confiance, comme le classement.
 
 ## Publier avec GitHub Pages
 

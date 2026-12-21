@@ -38,42 +38,204 @@ order by mode, day, pid, score desc, created_at asc;
 
 grant select on public.best_scores to anon, authenticated;
 
--- ============ Marché des skins (à coller aussi dans « SQL Editor ») ============
+-- ============ Marché des skins v2 : prix fixe, enchères, courbes de prix ============
+-- À coller dans « SQL Editor » puis « Run ». Sans risque si tu avais déjà collé l'ancien marché :
+-- ça le met à jour (tes annonces existantes restent en vente à prix fixe).
 create table if not exists public.market (
   id          bigint generated always as identity primary key,
   seller_pid  text    not null check (char_length(seller_pid) between 8 and 64),
   seller_name text    not null check (char_length(seller_name) between 2 and 16),
   kind        text    not null check (kind in ('c','b')),
   item        text    not null check (char_length(item) between 2 and 24),
-  price       int     not null check (price between 1 and 9999),
+  price       int,                                   -- prix d'achat instantané (vide = enchère sans achat instantané)
   sold        boolean not null default false,
   buyer_pid   text,
-  claimed     boolean not null default false,
+  claimed     boolean not null default false,        -- le vendeur a récupéré ses éclats (ou son skin si invendu)
   created_at  timestamptz not null default now()
 );
-create index if not exists market_open on public.market (sold, created_at desc);
+alter table public.market add column if not exists start_price   int;
+alter table public.market add column if not exists ends_at       timestamptz;          -- fin de l'enchère (vide = prix fixe)
+alter table public.market add column if not exists high_bid      int;
+alter table public.market add column if not exists high_pid      text;
+alter table public.market add column if not exists high_name     text;
+alter table public.market add column if not exists bids          int     not null default 0;
+alter table public.market add column if not exists sale_price    int;
+alter table public.market add column if not exists buyer_claimed boolean not null default true;
+alter table public.market add column if not exists closed        boolean not null default false;  -- enchère finie sans offre
+alter table public.market alter column price drop not null;
+alter table public.market drop constraint if exists market_price_check;
+alter table public.market add constraint market_price_check check (price is null or price between 1 and 99999);
+alter table public.market drop constraint if exists market_mode_check;
+alter table public.market add constraint market_mode_check
+  check (price is not null or (start_price is not null and ends_at is not null));
+create index if not exists market_open   on public.market (sold, created_at desc);
 create index if not exists market_seller on public.market (seller_pid);
 alter table public.market enable row level security;
 
+-- Lecture publique ; toutes les écritures passent désormais par les fonctions mk_* ci-dessous.
 drop policy if exists "marche lecture" on public.market;
 create policy "marche lecture" on public.market for select to anon, authenticated using (true);
-drop policy if exists "marche annonce" on public.market;
-create policy "marche annonce" on public.market for insert to anon, authenticated
-  with check (sold = false and claimed = false and buyer_pid is null);
--- achat : une annonce non vendue devient vendue
-drop policy if exists "marche achat" on public.market;
-create policy "marche achat" on public.market for update to anon, authenticated
-  using (sold = false) with check (sold = true);
--- encaissement : le vendeur marque la vente comme récupérée
+drop policy if exists "marche annonce"   on public.market;
+drop policy if exists "marche achat"     on public.market;
 drop policy if exists "marche encaisser" on public.market;
-create policy "marche encaisser" on public.market for update to anon, authenticated
-  using (sold = true and claimed = false) with check (claimed = true);
--- retrait d'une annonce non vendue
-drop policy if exists "marche retrait" on public.market;
-create policy "marche retrait" on public.market for delete to anon, authenticated using (sold = false);
+drop policy if exists "marche retrait"   on public.market;
+revoke insert, update, delete on public.market from anon, authenticated;
+revoke update (sold, buyer_pid, claimed) on public.market from anon, authenticated;
+grant select on public.market to anon, authenticated;
 
-grant select, insert, delete on public.market to anon, authenticated;
-grant update (sold, buyer_pid, claimed) on public.market to anon, authenticated;
+-- Historique des ventes : alimente la courbe de prix de chaque skin.
+create table if not exists public.market_sales (
+  id         bigint generated always as identity primary key,
+  kind       text not null check (kind in ('c','b')),
+  item       text not null check (char_length(item) between 2 and 24),
+  price      int  not null check (price >= 1),
+  created_at timestamptz not null default now()
+);
+create index if not exists market_sales_item on public.market_sales (kind, item, created_at);
+alter table public.market_sales enable row level security;
+drop policy if exists "ventes lecture" on public.market_sales;
+create policy "ventes lecture" on public.market_sales for select to anon, authenticated using (true);
+revoke insert, update, delete on public.market_sales from anon, authenticated;
+grant select on public.market_sales to anon, authenticated;
+-- Reprend les anciennes ventes à prix fixe (une seule fois).
+insert into public.market_sales (kind, item, price, created_at)
+  select kind, item, price, created_at from public.market
+  where sold and price is not null and not exists (select 1 from public.market_sales);
+
+-- Termine les enchères arrivées à échéance (appelée par le jeu à chaque ouverture du marché).
+create or replace function public.mk_sweep()
+returns void language plpgsql security definer set search_path = public as $$
+declare r public.market;
+begin
+  for r in select * from public.market
+           where sold = false and closed = false and ends_at is not null and ends_at <= now()
+           for update skip locked
+  loop
+    if r.high_pid is not null then
+      update public.market set sold = true, buyer_pid = r.high_pid, sale_price = r.high_bid, buyer_claimed = false
+        where id = r.id;
+      insert into public.market_sales (kind, item, price) values (r.kind, r.item, r.high_bid);
+    else
+      update public.market set closed = true where id = r.id;
+    end if;
+  end loop;
+  delete from public.market
+    where (sold or closed) and claimed and buyer_claimed and created_at < now() - interval '30 days';
+end $$;
+
+-- Met en vente p_qty exemplaires : prix fixe (p_buy seul) ou enchère (p_start + p_minutes, p_buy = achat instantané optionnel).
+create or replace function public.mk_list(p_pid text, p_name text, p_kind text, p_item text,
+                                          p_qty int, p_buy int, p_start int, p_minutes int)
+returns int language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if p_pid is null or char_length(p_pid) not between 8 and 64
+     or p_name is null or char_length(p_name) not between 2 and 16 then
+    raise exception 'pseudo ou identifiant invalide';
+  end if;
+  if p_kind is null or p_kind not in ('c','b') or p_item is null or char_length(p_item) not between 2 and 24 then
+    raise exception 'skin invalide';
+  end if;
+  if p_qty is null or p_qty < 1 or p_qty > 20 then raise exception 'quantité invalide (1 à 20)'; end if;
+  if p_buy is not null and p_buy not between 1 and 99999 then raise exception 'prix invalide (1 à 99999)'; end if;
+  if p_start is null and p_buy is null then raise exception 'il faut un prix ou une mise de départ'; end if;
+  if p_start is not null then
+    if p_start not between 1 and 99999 then raise exception 'mise de départ invalide (1 à 99999)'; end if;
+    if p_minutes is null or p_minutes not between 5 and 4320 then raise exception 'durée invalide'; end if;
+    if p_buy is not null and p_buy <= p_start then
+      raise exception 'le prix d’achat instantané doit dépasser la mise de départ';
+    end if;
+  end if;
+  select count(*) into n from public.market where seller_pid = p_pid and sold = false and closed = false;
+  if n + p_qty > 100 then raise exception 'trop d’annonces en cours (100 maximum)'; end if;
+  insert into public.market (seller_pid, seller_name, kind, item, price, start_price, ends_at)
+    select p_pid, p_name, p_kind, p_item, p_buy, p_start,
+           case when p_start is null then null else now() + make_interval(mins => p_minutes) end
+    from generate_series(1, p_qty);
+  return p_qty;
+end $$;
+
+-- Achat instantané au prix fixé par le vendeur.
+create or replace function public.mk_buy(p_id bigint, p_pid text)
+returns json language plpgsql security definer set search_path = public as $$
+declare r public.market;
+begin
+  if p_pid is null or char_length(p_pid) not between 8 and 64 then raise exception 'identifiant invalide'; end if;
+  select * into r from public.market where id = p_id for update;
+  if not found or r.sold or r.closed or r.price is null then return json_build_object('ok', false, 'err', 'gone'); end if;
+  if r.seller_pid = p_pid then return json_build_object('ok', false, 'err', 'own'); end if;
+  if r.ends_at is not null and r.ends_at <= now() then return json_build_object('ok', false, 'err', 'ended'); end if;
+  update public.market set sold = true, buyer_pid = p_pid, sale_price = r.price, buyer_claimed = true where id = p_id;
+  insert into public.market_sales (kind, item, price) values (r.kind, r.item, r.price);
+  return json_build_object('ok', true, 'price', r.price);
+end $$;
+
+-- Enchère : au moins la mise de départ, puis +5 % (1 éclat minimum) ; une offre dans les 30 dernières secondes prolonge de 30 s.
+create or replace function public.mk_bid(p_id bigint, p_pid text, p_name text, p_amount int)
+returns json language plpgsql security definer set search_path = public as $$
+declare r public.market; minb int;
+begin
+  if p_pid is null or char_length(p_pid) not between 8 and 64
+     or p_name is null or char_length(p_name) not between 2 and 16 then
+    raise exception 'pseudo ou identifiant invalide';
+  end if;
+  select * into r from public.market where id = p_id for update;
+  if not found or r.sold or r.closed or r.ends_at is null then return json_build_object('ok', false, 'err', 'gone'); end if;
+  if r.ends_at <= now() then return json_build_object('ok', false, 'err', 'ended'); end if;
+  if r.seller_pid = p_pid then return json_build_object('ok', false, 'err', 'own'); end if;
+  if r.high_pid = p_pid then return json_build_object('ok', false, 'err', 'self'); end if;
+  minb := case when r.high_bid is null then r.start_price
+               else r.high_bid + greatest(1, ceil(r.high_bid * 0.05)::int) end;
+  if r.price is not null and minb >= r.price then return json_build_object('ok', false, 'err', 'buynow'); end if;
+  if p_amount is null or p_amount < minb then return json_build_object('ok', false, 'err', 'low', 'min', minb); end if;
+  if r.price is not null and p_amount >= r.price then return json_build_object('ok', false, 'err', 'buynow'); end if;
+  update public.market
+     set high_bid = p_amount, high_pid = p_pid, high_name = p_name, bids = bids + 1,
+         ends_at = case when ends_at - now() < interval '30 seconds' then now() + interval '30 seconds' else ends_at end
+   where id = p_id;
+  return json_build_object('ok', true);
+end $$;
+
+-- Retire une annonce tant qu'elle n'est pas vendue et qu'aucune offre n'a été faite.
+create or replace function public.mk_withdraw(p_id bigint, p_pid text)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.market
+   where id = p_id and seller_pid = p_pid and sold = false and closed = false and high_pid is null;
+  return found;
+end $$;
+
+-- Le vendeur récupère ses éclats (vente) ou son skin (enchère sans offre). Ne marche qu'une fois.
+create or replace function public.mk_claim_seller(p_id bigint, p_pid text)
+returns json language plpgsql security definer set search_path = public as $$
+declare r public.market;
+begin
+  update public.market set claimed = true
+   where id = p_id and seller_pid = p_pid and claimed = false and (sold or closed)
+   returning * into r;
+  if not found then return null; end if;
+  return json_build_object('gain', case when r.sold then coalesce(r.sale_price, r.price) else 0 end, 'back', not r.sold);
+end $$;
+
+-- Le gagnant d'une enchère récupère son skin. Ne marche qu'une fois.
+create or replace function public.mk_claim_buyer(p_id bigint, p_pid text)
+returns json language plpgsql security definer set search_path = public as $$
+declare r public.market;
+begin
+  update public.market set buyer_claimed = true
+   where id = p_id and buyer_pid = p_pid and sold and buyer_claimed = false
+   returning * into r;
+  if not found then return null; end if;
+  return json_build_object('kind', r.kind, 'item', r.item, 'price', r.sale_price);
+end $$;
+
+grant execute on function public.mk_sweep()                                                   to anon, authenticated;
+grant execute on function public.mk_list(text, text, text, text, int, int, int, int)          to anon, authenticated;
+grant execute on function public.mk_buy(bigint, text)                                         to anon, authenticated;
+grant execute on function public.mk_bid(bigint, text, text, int)                              to anon, authenticated;
+grant execute on function public.mk_withdraw(bigint, text)                                    to anon, authenticated;
+grant execute on function public.mk_claim_seller(bigint, text)                                to anon, authenticated;
+grant execute on function public.mk_claim_buyer(bigint, text)                                 to anon, authenticated;
 
 -- ============ Mode Classé (Elo) : à coller aussi dans « SQL Editor » ============
 -- Autorise le mode 'ranked' dans la table des scores (le score envoyé est alors l'Elo du joueur).

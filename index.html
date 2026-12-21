@@ -280,6 +280,31 @@ body.playing .tabbar{opacity:.45}
 .ac.on>i{background:var(--card);border-color:var(--rc,#22c55e);color:inherit}
 .ac.on{border-color:var(--rc,var(--ac2))}
 #menuPop{max-height:calc(100vh - 150px);overflow-y:auto}
+/* --- marché : vente en lot, enchères, courbes --- */
+.sk button.sec{background:transparent;color:var(--fg);border:1px solid var(--line);padding:5px 12px;font-size:.75rem}
+.sk .mkme{color:var(--ac2);font-weight:700}
+.step{display:flex;align-items:center;gap:10px;margin-top:4px}
+.step button{margin:0!important;min-width:38px;min-height:38px;padding:0!important;font-size:1.2rem;line-height:1}
+.step b{min-width:1.4em;font-size:1.05rem}
+#mkForm:not(:empty){position:sticky;top:0;z-index:4;background:var(--bg);padding:2px 0 6px}
+.mkbar{max-height:68vh;overflow-y:auto;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);margin-bottom:0}
+.mf{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mf label{font-size:.75rem;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:4px}
+.mf input,.mf select{box-sizing:border-box;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:1rem}
+.cv{grid-column:1/-1;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;box-sizing:border-box;text-align:left;color:var(--fg);font:inherit;background:var(--card);border:1px solid var(--rc,var(--line));border-radius:14px;padding:8px 10px;cursor:pointer}
+.cv i{width:40px;height:40px;border-radius:10px;display:block;box-shadow:inset 0 -4px 8px rgba(0,0,0,.25)}
+.cv i.hue{animation:hue 6s linear infinite}.cv i.glow{animation:glow 2.4s ease-in-out infinite alternate}
+.cv .cvn b{display:block;font-size:.88rem}
+.cv small{display:block;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--rc,var(--muted))}
+.cv .px{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-weight:800;font-size:.9rem}
+.cv .px small{letter-spacing:0;text-transform:none;font-size:.7rem}
+.cv .up{color:#15803d!important}.cv .dn{color:#dc2626!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cv .up{color:#4ade80!important}:root:not([data-theme="light"]) .cv .dn{color:#f87171!important}}
+:root[data-theme="dark"] .cv .up{color:#4ade80!important}:root[data-theme="dark"] .cv .dn{color:#f87171!important}
+.cvbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;color:var(--fg)}
+.cvbox svg{width:100%;height:auto;display:block}
+.cvsw{width:44px;height:44px;border-radius:12px;flex:none;display:block}
+.cvsw.hue{animation:hue 6s linear infinite}.cvsw.glow{animation:glow 2.4s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -337,7 +362,7 @@ body.playing .tabbar{opacity:.45}
 
 <nav class="tabbar" aria-label="Menu">
   <button id="boardbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-9h4v9M10 20V5h4v15M16 20v-6h4v6M3 20h18"/></svg><span>Classement</span></button>
-  <button id="shopbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Boutique</span></button>
+  <button id="shopbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Skins</span></button>
   <button id="packbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v4H4zM6 13h12v7H6zM12 9v11M12 9c-2-4-5-3-4 0M12 9c2-4 5-3 4 0"/></svg><span>Packs</span><b class="badge" id="packBadge">0</b></button>
   <button id="misbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg><span>Missions</span><b class="badge" id="misCount">0/3</b></button>
   <button id="menutab" class="tab" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><span class="dot" id="menuDot" hidden></span></button>
@@ -368,7 +393,7 @@ body.playing .tabbar{opacity:.45}
 
     <section class="pg" id="pg-prof" hidden>
       <div class="hero"><div class="av" id="pAv">🧊</div><div class="inf"><b id="mName">Invité</b><small id="pTitle"></small><div class="xpb" style="margin:6px 0 3px"><i id="pFill"></i></div><small id="pXp"></small></div></div>
-      <div class="btns" style="justify-content:flex-start;margin:0 0 12px"><button class="ghost" id="mPseudo">Changer de pseudo</button><button class="ghost" id="pTroph">Mes trophées</button><button class="ghost" id="pShop">Boutique</button></div>
+      <div class="btns" style="justify-content:flex-start;margin:0 0 12px"><button class="ghost" id="mPseudo">Changer de pseudo</button><button class="ghost" id="pTroph">Mes trophées</button><button class="ghost" id="pShop">Mes skins</button></div>
       <h3 class="skh">Avatar</h3><div class="avs" id="avList"></div>
       <h3 class="skh">Statistiques</h3><div class="grid3" id="pStats"></div>
       <h3 class="skh">Meilleurs scores</h3><div id="pBests"></div>
@@ -426,11 +451,12 @@ body.playing .tabbar{opacity:.45}
   </div>
 </div>
 
-<!-- Boutique -->
-<div class="ov" id="shop" role="dialog" aria-modal="true" aria-label="Boutique de skins"><div class="panel">
-  <div class="sh"><h2>Boutique</h2><span>Packs : <b id="coinsShop">0</b></span><button class="x" data-close aria-label="Fermer">✕</button></div>
+<!-- Skins -->
+<div class="ov" id="shop" role="dialog" aria-modal="true" aria-label="Mes skins"><div class="panel">
+  <div class="sh"><h2>Skins</h2><span>Packs : <b id="coinsShop">0</b></span><button class="x" data-close aria-label="Fermer">✕</button></div>
   <div class="tabs" id="shopTabs"></div>
   <div class="note" id="shopNote"></div>
+  <div class="btns" style="margin:0 0 10px"><button class="ghost" id="shopSell">Vendre mes doubles</button><button class="ghost" id="shopMk">Marché</button></div>
   <div id="skins" class="grid2"></div>
 </div></div>
 
@@ -694,6 +720,32 @@ Object.assign(BGD,{
   hole(dt,stk,S){const cx=S/2,cy=S*.45,sp=spd(stk);for(const q of bgP){q.a+=dt*q.v*sp/(q.d*4+.3);const rr=q.d*S;bgx.globalAlpha=.3+.5*(1-q.d*2);bgx.fillStyle=q.d<.25?"#fbbf24":"#a78bfa";bgx.fillRect(cx+Math.cos(q.a)*rr,cy+Math.sin(q.a)*rr*.45,1.8,1.8)}const g=bgx.createRadialGradient(cx,cy,S*.04,cx,cy,S*.2);g.addColorStop(0,"#000");g.addColorStop(.55,"#000");g.addColorStop(.75,"rgba(245,158,11,.6)");g.addColorStop(1,"transparent");bgx.globalAlpha=1;bgx.fillStyle=g;bgx.beginPath();bgx.arc(cx,cy,S*.2,0,7);bgx.fill()},
   plasma(dt,stk,S){["#f43f5e","#8b5cf6","#06b6d4","#f59e0b"].forEach((c,i)=>{const x=(.5+.32*Math.sin(bgT*(.4+i*.13)+i*1.7))*S,y=(.5+.32*Math.cos(bgT*(.33+i*.11)+i))*S,g=bgx.createRadialGradient(x,y,0,x,y,S*.42);g.addColorStop(0,c);g.addColorStop(1,"transparent");bgx.globalAlpha=Math.min(1,.5+bgFlash*.3);bgx.fillStyle=g;bgx.fillRect(0,0,S,S)})}
 });
+BGS.push( // ---- nouveaux fonds ----
+  {id:"clouds",n:"Nuages",r:"c",sw:"linear-gradient(#2563eb,#bfdbfe)",wrap:"linear-gradient(#1d4ed8,#60a5fa 70%,#bfdbfe)",tint:"rgba(96,165,250,.24)",init:()=>mk_(7,i=>({x:Math.random(),y:.08+Math.random()*.6,s:.07+Math.random()*.08,v:.01+Math.random()*.02}))},
+  {id:"confetti",n:"Fête",r:"c",sw:"linear-gradient(135deg,#f43f5e,#facc15,#22d3ee)",wrap:"linear-gradient(#1e1b4b,#3b1d6e)",tint:"rgba(244,114,182,.22)",init:()=>mk_(42,i=>({x:Math.random(),y:Math.random(),v:.05+Math.random()*.08,ph:Math.random()*6,w:3+Math.random()*4,c:["#f43f5e","#facc15","#22d3ee","#a78bfa","#4ade80"][i%5]}))},
+  {id:"pixels",n:"Pixels",r:"c",sw:"linear-gradient(135deg,#1e1b4b,#818cf8)",wrap:"linear-gradient(#0f0e2a,#1b1a4a)",tint:"rgba(129,140,248,.22)",init:()=>mk_(90,()=>({x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16),ph:Math.random()*9}))},
+  {id:"sunrise",n:"Aube",r:"c",sw:"linear-gradient(#1e1b4b,#be185d 55%,#fde047)",wrap:"linear-gradient(#1e1b4b,#be185d 55%,#f97316 85%,#fde047)",tint:"rgba(249,115,22,.22)",init:()=>[]},
+  {id:"meteors",n:"Étoiles filantes",r:"r",sw:"linear-gradient(135deg,#020617,#38bdf8)",wrap:"linear-gradient(#020617,#0b1b3a)",tint:"rgba(56,189,248,.2)",init:()=>mk_(9,()=>({x:Math.random()*1.4,y:Math.random()*.7,v:.25+Math.random()*.35,len:.07+Math.random()*.09}))},
+  {id:"radar",n:"Radar",r:"r",sw:"radial-gradient(circle,#14532d,#020a05)",wrap:"radial-gradient(circle at 50% 45%,#06210f,#010603 75%)",tint:"rgba(74,222,128,.2)",init:()=>mk_(7,()=>({a:Math.random()*6.28,d:.1+Math.random()*.32}))},
+  {id:"milky",n:"Voie lactée",r:"r",sw:"linear-gradient(120deg,#020617,#6366f1 50%,#020617)",wrap:"linear-gradient(#020617,#0b0f2e)",tint:"rgba(129,140,248,.2)",init:()=>mk_(110,()=>({x:Math.random(),y:Math.random(),z:Math.random(),ph:Math.random()*9}))},
+  {id:"lava",n:"Lac de lave",r:"e",sw:"linear-gradient(#450a0a,#f97316)",wrap:"linear-gradient(#1c0505,#450a0a)",tint:"rgba(239,68,68,.24)",init:()=>mk_(16,()=>({x:Math.random(),y:Math.random(),r:2+Math.random()*5,v:.03+Math.random()*.07,ph:Math.random()*6}))},
+  {id:"tunnel",n:"Tunnel temporel",r:"e",sw:"repeating-radial-gradient(circle,#4c1d95 0 6px,#0b0620 6px 12px)",wrap:"#070415",tint:"rgba(139,92,246,.26)",init:()=>[]},
+  {id:"lasers",n:"Lasers",r:"l",sw:"linear-gradient(135deg,#020617,#22d3ee,#e879f9)",wrap:"#04030f",tint:"rgba(232,121,249,.22)",init:()=>[]},
+  {id:"vortex",n:"Vortex",r:"l",sw:"conic-gradient(#0b0620,#7c3aed,#22d3ee,#0b0620)",wrap:"radial-gradient(circle at 50% 45%,#1b0b3a,#02010a 75%)",tint:"rgba(124,58,237,.26)",init:()=>mk_(130,()=>({a:Math.random()*6.28,d:.04+Math.random()*.5,v:.4+Math.random()*.6}))}
+);
+Object.assign(BGD,{
+  clouds(dt,stk,S){const sp=spd(stk);bgx.fillStyle="#fff";for(const q of bgP){q.x+=dt*q.v*sp;if(q.x>1.25)q.x=-.25;const x=q.x*S,y=q.y*S,r=q.s*S;bgx.globalAlpha=.4;bgx.beginPath();bgx.arc(x,y,r,0,7);bgx.arc(x+r*.9,y+r*.15,r*.8,0,7);bgx.arc(x-r*.9,y+r*.2,r*.7,0,7);bgx.arc(x+r*.2,y-r*.4,r*.7,0,7);bgx.fill()}},
+  confetti(dt,stk,S){const sp=spd(stk);for(const q of bgP){q.y+=dt*q.v*sp;q.ph+=dt*2;q.x+=Math.sin(q.ph)*dt*.02;if(q.y>1.03){q.y=-.03;q.x=Math.random()}bgx.fillStyle=q.c;bgx.globalAlpha=.75;bgx.save();bgx.translate(q.x*S,q.y*S);bgx.rotate(q.ph);bgx.fillRect(-q.w/2,-q.w/4,q.w,q.w/2);bgx.restore()}},
+  pixels(dt,stk,S){const c=S/16;bgx.fillStyle="#818cf8";for(const q of bgP){bgx.globalAlpha=Math.min(1,(.04+.3*Math.max(0,Math.sin(bgT*(.8+stk*.02)+q.ph)))*(1+bgFlash));bgx.fillRect(q.x*c+1,q.y*c+1,c-2,c-2)}},
+  sunrise(dt,stk,S){const cx=S/2,cy=S*(.66-.07*Math.sin(bgT*.15)),g=bgx.createRadialGradient(cx,cy,0,cx,cy,S*.5);g.addColorStop(0,"rgba(253,224,71,.9)");g.addColorStop(.25,"rgba(249,115,22,.35)");g.addColorStop(1,"transparent");bgx.globalAlpha=1;bgx.fillStyle=g;bgx.fillRect(0,0,S,S);bgx.fillStyle="#fef08a";bgx.beginPath();bgx.arc(cx,cy,S*.07,0,7);bgx.fill();bgx.fillStyle="#2a0f3d";bgx.globalAlpha=.9;bgx.beginPath();bgx.moveTo(0,S);for(let x=0;x<=S+8;x+=8)bgx.lineTo(x,S*.8+Math.sin(x*.015+1)*S*.03);bgx.lineTo(S,S);bgx.fill()},
+  meteors(dt,stk,S){const sp=spd(stk);for(const q of stars){bgx.globalAlpha=.2+.5*q.z*(.5+.5*Math.sin(bgT*2+q.y*20));bgx.fillStyle="#e0f2fe";bgx.fillRect(q.x*S,q.y*S*.9,1.4,1.4)}bgx.lineWidth=2;for(const q of bgP){q.x-=dt*q.v*sp*.6;q.y+=dt*q.v*sp*.6;if(q.x<-.1||q.y>1.1){q.x=.4+Math.random()*.9;q.y=-.1-Math.random()*.4}const x=q.x*S,y=q.y*S,l=q.len*S,g=bgx.createLinearGradient(x,y,x+l,y-l);g.addColorStop(0,"#e0f2fe");g.addColorStop(1,"transparent");bgx.globalAlpha=.9;bgx.strokeStyle=g;bgx.beginPath();bgx.moveTo(x,y);bgx.lineTo(x+l,y-l);bgx.stroke()}},
+  radar(dt,stk,S){const cx=S/2,cy=S*.45,R=S*.46,a0=bgT*(1.1+Math.min(stk,30)*.03);bgx.strokeStyle="#4ade80";bgx.lineWidth=1;for(let i=1;i<=4;i++){bgx.globalAlpha=.16;bgx.beginPath();bgx.arc(cx,cy,R*i/4,0,7);bgx.stroke()}bgx.globalAlpha=.12;bgx.beginPath();bgx.moveTo(cx-R,cy);bgx.lineTo(cx+R,cy);bgx.moveTo(cx,cy-R);bgx.lineTo(cx,cy+R);bgx.stroke();bgx.fillStyle="#4ade80";for(let k=0;k<22;k++){bgx.globalAlpha=.22*(1-k/22);bgx.beginPath();bgx.moveTo(cx,cy);bgx.arc(cx,cy,R,a0-k*.045-.045,a0-k*.045);bgx.closePath();bgx.fill()}for(const q of bgP){const da=((a0-q.a)%6.2832+6.2832)%6.2832,al=Math.max(0,1-da/3);if(al>0){bgx.globalAlpha=al;bgx.beginPath();bgx.arc(cx+Math.cos(q.a)*q.d*S,cy+Math.sin(q.a)*q.d*S,3,0,7);bgx.fill()}}},
+  milky(dt,stk,S){bgx.save();bgx.translate(S/2,S/2);bgx.rotate(-.55);const g=bgx.createLinearGradient(0,-S*.3,0,S*.3);g.addColorStop(0,"transparent");g.addColorStop(.5,"rgba(165,180,252,.4)");g.addColorStop(1,"transparent");bgx.globalAlpha=Math.min(1,.7+bgFlash*.3);bgx.fillStyle=g;bgx.fillRect(-S,-S*.3,S*2,S*.6);bgx.restore();bgx.fillStyle="#fff";for(const q of bgP){bgx.globalAlpha=.25+.65*q.z*(.5+.5*Math.sin(bgT*(1+q.z*2)+q.ph));const r=.6+q.z*1.6;bgx.fillRect(q.x*S,q.y*S,r,r)}},
+  lava(dt,stk,S){const sp=spd(stk);["#7f1d1d","#c2410c","#f97316"].forEach((col,i)=>{bgx.fillStyle=col;bgx.globalAlpha=Math.min(1,.55+.12*i+bgFlash*.1);bgx.beginPath();bgx.moveTo(0,S);const base=S*(.7+.07*i);for(let x=0;x<=S+8;x+=8)bgx.lineTo(x,base+Math.sin(x*.025+bgT*(.5+i*.2)+i*2)*S*.025);bgx.lineTo(S,S);bgx.fill()});bgx.fillStyle="#fdba74";for(const q of bgP){q.y-=dt*q.v*sp;q.ph+=dt*2;if(q.y<.35){q.y=1.02;q.x=Math.random()}bgx.globalAlpha=Math.max(0,Math.min(1,(q.y-.3)*1.6))*(.5+.4*Math.sin(q.ph));bgx.beginPath();bgx.arc((q.x+Math.sin(q.ph*.5)*.015)*S,q.y*S,q.r,0,7);bgx.fill()}},
+  tunnel(dt,stk,S){for(let i=11;i>=0;i--){const z=(i+bgOff)/12,sz=S*(.05+z*z*1.3),a=bgT*.25+z*.9;bgx.save();bgx.translate(S/2,S*.45);bgx.rotate(a);bgx.strokeStyle="hsl("+(265+z*70)+",80%,"+(35+z*30)+"%)";bgx.lineWidth=1+z*2;bgx.globalAlpha=Math.min(1,(.08+z*.55)*(1+bgFlash));bgx.strokeRect(-sz/2,-sz/2,sz,sz);bgx.restore()}},
+  lasers(dt,stk,S){bgx.lineCap="round";const n=6,sp=1+Math.min(stk,30)*.04;for(let k=0;k<n;k++){const x0=S*(k+.5)/n,a=Math.PI/2+Math.sin(bgT*.5*sp+k*1.3)*.7,L=S*1.5,col=k%2?"#22d3ee":"#e879f9";bgx.strokeStyle=col;bgx.lineWidth=7;bgx.globalAlpha=Math.min(1,.08+bgFlash*.15);bgx.beginPath();bgx.moveTo(x0,0);bgx.lineTo(x0+Math.cos(a)*L,Math.sin(a)*L);bgx.stroke();bgx.lineWidth=1.6;bgx.globalAlpha=Math.min(1,.55+bgFlash*.3);bgx.stroke()}},
+  vortex(dt,stk,S){const cx=S/2,cy=S*.45,sp=spd(stk);for(const q of bgP){q.a+=dt*q.v*sp/(q.d*3+.25);const r=q.d*S*.95,a=q.a+q.d*7;bgx.globalAlpha=.4+.55*Math.max(0,1-q.d*1.4);bgx.fillStyle=q.d<.18?"#e0f2fe":q.d<.34?"#22d3ee":"#a78bfa";bgx.fillRect(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.8,2.4,2.4)}}
+});
 function drawBg(dt,stk){
   const S=fxS;
   bgx.clearRect(0,0,S,S);
@@ -799,6 +851,42 @@ SK.push( // skins réservés aux n°1 de chaque classement (jamais dans les pack
   {id:"cr_ranked",n:"Couronne Classée",r:"k",crown:"ranked",body:0x080c1f,sw:"linear-gradient(135deg,#60a5fa,#c084fc)",an:"hue",anim:(s,i,T)=>[.6+.16*(.5+.5*Math.sin(T*.7+s*.5)),.85,.55+.08*Math.sin(T*2.1+i*.25)]},
   {id:"cr_daily",n:"Couronne du Jour",r:"k",crown:"daily",body:0x061420,sw:"linear-gradient(135deg,#fde047,#22d3ee)",an:"hue",anim:(s,i,T)=>[.14+.38*(.5+.5*Math.sin(T*.8+s*.7)),.9,.52+.08*Math.sin(T*2+i*.3)]}
 );
+SK.push( // ---- nouveaux skins de cube ----
+  // Communs
+  {id:"corail",n:"Corail",r:"c",c:0xff7f6e,e:0x4a1a14,body:0x1c0b08,sw:"#ff7f6e"},
+  {id:"citron",n:"Citron",r:"c",c:0xfde047,e:0x4a4200,body:0x1a1705,sw:"#fde047"},
+  {id:"indigo",n:"Indigo",r:"c",c:0x6366f1,e:0x1e1b4b,body:0x0d0d24,sw:"#6366f1"},
+  {id:"ardoise",n:"Ardoise",r:"c",c:0x94a3b8,e:0x1e293b,body:0x0f1722,sw:"#94a3b8"},
+  {id:"peche",n:"Pêche",r:"c",c:0xfdba74,e:0x4a2a0a,body:0x1c1008,sw:"#fdba74"},
+  {id:"bordeaux",n:"Bordeaux",r:"c",c:0xbe123c,e:0x3b0714,body:0x15040a,sw:"#be123c"},
+  {id:"lilas",n:"Lilas",r:"c",c:0xe9d5ff,e:0x3b1d5e,body:0x170d24,sw:"#e9d5ff"},
+  {id:"ciel",n:"Ciel",r:"c",c:0x7dd3fc,e:0x0c3552,body:0x07182a,sw:"#7dd3fc"},
+  {id:"cacao",n:"Cacao",r:"c",c:0xd6a37c,e:0x3d2410,body:0x180e07,sw:"#d6a37c"},
+  // Rares
+  {id:"saphir",n:"Saphir",r:"r",c:0x2563eb,e:0x0a1f5e,body:0x050c22,sw:"#2563eb"},
+  {id:"ambre",n:"Ambre",r:"r",c:0xf59e0b,e:0x5a3300,body:0x1c1204,sw:"#f59e0b"},
+  {id:"amethyste",n:"Améthyste",r:"r",c:0xc026d3,e:0x4a044e,body:0x1a0420,sw:"#c026d3"},
+  {id:"quartz",n:"Quartz rose",r:"r",c:0xfda4af,e:0x4c0519,body:0x1d0a10,sw:"#fda4af"},
+  {id:"turquoise",n:"Turquoise",r:"r",c:0x14b8a6,e:0x042f2e,body:0x04171a,sw:"#14b8a6"},
+  {id:"opale",n:"Opale",r:"r",c:0xe0e7ff,e:0x312e81,body:0x14153a,sw:"#e0e7ff"},
+  {id:"titane",n:"Titane",r:"r",c:0x64748b,e:0x0f172a,body:0x0a0f1c,sw:"#64748b"},
+  // Épiques (animés)
+  {id:"cyber",n:"Cyber",r:"e",body:0x070a1c,sw:"linear-gradient(135deg,#22d3ee,#e879f9)",an:"hue",anim:(s,i,T)=>[.5+.33*(.5+.5*Math.sin(T*.9+s*.5)),.9,.55]},
+  {id:"couchant",n:"Couchant",r:"e",body:0x1a0a10,sw:"linear-gradient(135deg,#be123c,#fb923c)",an:"hue",anim:(s,i,T)=>[.02+.1*(.5+.5*Math.sin(T*.6+s*.7)),.95,.5]},
+  {id:"neonrose",n:"Néon pulsé",r:"e",body:0x14061a,sw:"linear-gradient(135deg,#be185d,#f0abfc)",an:"glow",anim:(s,i,T)=>[.88,1,.35+.2*Math.sin(T*3+i*.1)]},
+  {id:"givre",n:"Givre vivant",r:"e",body:0x0a1a28,sw:"linear-gradient(135deg,#bae6fd,#38bdf8)",an:"hue",anim:(s,i,T)=>[.55+.04*Math.sin(T+i*.2),.6,.65+.1*Math.sin(T*1.5+s)]},
+  {id:"venin",n:"Venin",r:"e",body:0x0d0618,sw:"linear-gradient(135deg,#6d28d9,#bef264)",an:"hue",anim:(s,i,T)=>[.25+.55*(.5+.5*Math.sin(T*.5+s*.4)),.85,.45+.08*Math.sin(T*2+i)]},
+  {id:"radar",n:"Radar",r:"e",body:0x03120a,sw:"linear-gradient(135deg,#052e16,#4ade80)",an:"glow",anim:(s,i,T)=>[.37,1,.28+.38*Math.max(0,Math.sin(T*2-s*.9))]},
+  {id:"orage",n:"Électrique",r:"e",body:0x0a0a18,sw:"linear-gradient(135deg,#1e293b,#fde047)",an:"glow",anim:(s,i,T)=>[.15,1,.3+Math.max(0,Math.sin(T*7+i*2.3)-.7)*1.5]},
+  {id:"cristal",n:"Cristal",r:"e",body:0x0c1626,sw:"linear-gradient(135deg,#e0f2fe,#a5b4fc)",an:"hue",anim:(s,i,T)=>[.5+.08*Math.sin(T+i*.1),.5,.7]},
+  // Légendaires (animés)
+  {id:"liquide",n:"Arc liquide",r:"l",body:0x070a1c,sw:"linear-gradient(135deg,#f43f5e,#facc15,#22d3ee,#a855f7)",an:"hue",anim:(s,i,T)=>[(T*.25+s*.12)%1,.95,.55]},
+  {id:"supernova",n:"Supernova",r:"l",body:0x120606,sw:"linear-gradient(135deg,#7f1d1d,#fef08a)",an:"glow",anim:(s,i,T)=>[.08+.06*Math.sin(T+s),1,.28+.55*Math.pow(Math.max(0,Math.sin(T*1.2-s*.5)),4)]},
+  {id:"matrice",n:"Matrice",r:"l",body:0x010a04,sw:"linear-gradient(135deg,#022c0e,#4ade80)",an:"glow",anim:(s,i,T)=>[.33,1,.2+.4*Math.max(0,Math.sin(T*5+i*13.7))]},
+  {id:"dragon",n:"Dragon",r:"l",body:0x180404,sw:"linear-gradient(135deg,#991b1b,#fbbf24)",an:"hue",anim:(s,i,T)=>[.1*(.5+.5*Math.sin(T*.5+s)),1,.45+.15*Math.sin(T*3+i*.4)]},
+  {id:"spectre",n:"Spectre",r:"l",body:0x0a0d1a,sw:"linear-gradient(135deg,#c7d2fe,#6366f1)",an:"glow",anim:(s,i,T)=>[.7+.08*Math.sin(T*.5+s*.3),.35,.55+.3*Math.sin(T*1.1+i*.2)]},
+  {id:"eclipse",n:"Éclipse",r:"l",body:0x050505,sw:"linear-gradient(135deg,#000,#f59e0b)",an:"glow",anim:(s,i,T)=>[.11,1,.18+.5*Math.pow(Math.max(0,Math.sin(T*.8+s*.6)),3)]}
+);
 const RAR={k:{n:"Couronne",col:"#fde047",w:0,v:0},c:{n:"Commun",col:"#94a3b8",w:60,v:1},r:{n:"Rare",col:"#38bdf8",w:28,v:3},e:{n:"Épique",col:"#a855f7",w:9,v:8},l:{n:"Légendaire",col:"#fbbf24",w:3,v:25}},RK=["c","r","e","l","k"];
 {const m={neon:"c",rose:"c",violet:"c",lime:"c",menthe:"c",or:"r",lave:"r",glace:"r",chrome:"r",aurore:"e",pulsar:"e",arc:"e",braise:"e",galaxie:"l",prisme:"l"};SK.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
 {const m={grid:"c",space:"r",rain:"c",aurora:"e",waves:"c",bubbles:"c",snow:"c",embers:"r",synth:"e"};BGS.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
@@ -827,6 +915,7 @@ if(!save.ach||typeof save.ach!=="object")save.ach={};
 if(!save.ranks||typeof save.ranks!=="object")save.ranks={};
 if(!save.crowns||typeof save.crowns!=="object")save.crowns={};
 if(!save.crownPrev||typeof save.crownPrev!=="object")save.crownPrev={};
+if(!save.bids||typeof save.bids!=="object"||Array.isArray(save.bids))save.bids={}; // enchères en cours : éclats bloqués {id d’annonce: {amt,kind,item}}
 const goldOn=()=>Object.values(save.crowns).some(Boolean); // pseudo en or tant qu’on est n°1 d’un classement
 const crownSkin=m=>SK.find(k=>k.crown===m);
 const crownOf=id=>{const k=SK.find(x=>x.id===id);return k&&k.crown};
@@ -1676,7 +1765,7 @@ document.querySelectorAll(".ov").forEach(o=>{
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".ov.open"))closeAll();else if(!$("menuPop").hidden)popTo(false);else if(curPage)pageBack()}});
 const blocked=()=>{if(playing){$("msg").textContent="Termine la manche avant d’ouvrir ce menu.";return true}return false};
 
-/* ============ Boutique (2 onglets, sans achat) ============ */
+/* ============ Skins (2 onglets : cubes et fonds) ============ */
 function cardEl(t,id,tag,delay){
   const k=info(t,id),R=RAR[k.r],d=document.createElement("div");
   d.className="sk"+(delay!==undefined?" rv":"");d.style.setProperty("--rc",R.col);d.dataset.r=k.r;
@@ -1745,107 +1834,381 @@ $("packbtn").onclick=()=>showPage("packs",null);
 $("packOpen").onclick=()=>openPacks(1);
 $("packAll").onclick=()=>openPacks(99);
 
-/* ============ Marché : vendre ses doubles (éclats) ============ */
-let mkTab="buy",mkSel=null;
+/* ============ Marché : prix fixe, enchères, vente en lot, courbes de prix ============ */
+let mkTab="buy",mkQ={},mkFilter="all",mkBidSel=null,mkOpen=false,mkMode="fixed",mkF={buy:"",fix:"",start:"",dur:60},mkDetail=null,mkRange="all",mkCurT="c",mkSkew=0,mkTok=0;
+const MKMAX=99999;
 const okRow=m=>(m.kind==="c"||m.kind==="b")&&!!info(m.kind,m.item);
 const setGem=()=>{$("mkGem").textContent="Éclats : "+save.gems};
+const nowS=()=>Date.now()+mkSkew;
+const keyOf=(t,id)=>t+":"+id,splitKey=k=>({t:k[0],id:k.slice(2)});
+const leftTxt=ms=>{if(ms<=0)return"terminée";const s=Math.ceil(ms/1000);if(s<60)return s+" s";const m=Math.floor(s/60);if(m<60)return m+" min";const h=Math.floor(m/60);if(h<24)return h+" h "+String(m%60).padStart(2,"0");return Math.floor(h/24)+" j "+(h%24)+" h"};
+const fmtDate=t=>new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function mkSpan(txt,cls){const s=document.createElement("span");s.textContent=txt;if(cls)s.className=cls;return s}
+function mkCd(m){const s=mkSpan(leftTxt(Date.parse(m.ends_at)-nowS()));s.dataset.end=Date.parse(m.ends_at);return s}
+function mkBtn(txt,fn,o){const b=document.createElement("button");b.textContent=txt;if(o&&o.sec)b.className="sec";if(o&&o.dis)b.disabled=true;b.onclick=fn;return b}
+const mkMinBid=m=>m.high_bid?m.high_bid+Math.max(1,Math.ceil(m.high_bid*.05)):m.start_price;
+setInterval(()=>{if(!pageOpen("market"))return;document.querySelectorAll("#pg-market [data-end]").forEach(s=>{s.textContent=leftTxt(+s.dataset.end-nowS())})},1000);
+const mkMsg=e=>{const m=String(e&&e.message||e);
+  const j=m.match(/"message":"([^"]+)"/);
+  if(/PGRST202|Could not find the function|mk_(sweep|list|buy|bid)/i.test(m)&&/404|PGRST202/.test(m))return "le marché a été mis à jour : colle à nouveau supabase.sql dans SQL Editor puis Run, et réessaie.";
+  if(/404|PGRST205|42P01|schema cache|relation/i.test(m))return "la table du marché n’existe pas encore dans Supabase : colle supabase.sql dans SQL Editor puis Run, et réessaie. ("+m.slice(0,60)+")";
+  if(/401|403|42501|row-level|permission/i.test(m))return "accès refusé par Supabase : relance supabase.sql dans SQL Editor. ("+m.slice(0,60)+")";
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return "connexion à Supabase impossible : vérifie ta connexion et que le projet n’est pas en pause.";
+  return j?j[1]:m};
+const mkErr={gone:"Annonce déjà vendue ou terminée",own:"C’est ta propre annonce",ended:"Enchère terminée",self:"Tu es déjà le meilleur enchérisseur",buynow:"Offre trop proche du prix d’achat instantané : utilise l’achat instantané"};
+async function mkRpc(fn,args){const r=await sb("rpc/"+fn,{method:"POST",body:JSON.stringify(args||{})});if(!r.ok)throw new Error(await errText(r));const t=await r.text();return t?JSON.parse(t):null}
+const mkSweep=()=>mkRpc("mk_sweep");
+
+/* --- historique des prix (courbe de chaque skin) --- */
+let mkSalesC={},mkSalesAll=null,mkSalesAt=0;
+async function mkSalesOf(t,id){
+  const k=keyOf(t,id),c=mkSalesC[k];if(c&&Date.now()-c.at<45000)return c.pts;
+  const r=await sb("market_sales?select=price,created_at&kind=eq."+t+"&item=eq."+encodeURIComponent(id)+"&order=created_at.asc&limit=500");
+  if(!r.ok)throw new Error(await errText(r));
+  const pts=(await r.json()).map(x=>({p:x.price,t:Date.parse(x.created_at)}));
+  mkSalesC[k]={at:Date.now(),pts};return pts;
+}
+async function mkSalesBulk(){
+  if(mkSalesAll&&Date.now()-mkSalesAt<45000)return mkSalesAll;
+  const r=await sb("market_sales?select=kind,item,price,created_at&order=created_at.desc&limit=3000");
+  if(!r.ok)throw new Error(await errText(r));
+  const g={};(await r.json()).reverse().forEach(x=>{if(!okRow(x))return;(g[keyOf(x.kind,x.item)]=g[keyOf(x.kind,x.item)]||[]).push({p:x.price,t:Date.parse(x.created_at)})});
+  mkSalesAll=g;mkSalesAt=Date.now();return g;
+}
+const mkStats=pts=>{if(!pts.length)return null;const ps=pts.map(x=>x.p),sum=ps.reduce((a,b)=>a+b,0);return{last:ps[ps.length-1],avg:Math.round(sum/ps.length),min:Math.min(...ps),max:Math.max(...ps),n:ps.length,chg:ps.length>1?Math.round((ps[ps.length-1]/ps[0]-1)*100):0}};
+function sparkSVG(pts){
+  if(pts.length<2)return"";
+  const W=70,H=22,ps=pts.slice(-24).map(x=>x.p),mn=Math.min(...ps),mx=Math.max(...ps),sp=mx-mn||1;
+  const d=ps.map((p,i)=>(i/(ps.length-1)*(W-2)+1).toFixed(1)+","+(H-2-(p-mn)/sp*(H-4)).toFixed(1)).join(" ");
+  const up=ps[ps.length-1]>=ps[0];
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${d}" fill="none" stroke="${up?"#16a34a":"#ef4444"}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function curveSVG(pts){ // grande courbe : prix de chaque vente dans le temps
+  const W=320,H=170,L=38,R=10,T=12,B=22;
+  if(!pts.length)return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Aucune vente"><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="12">Aucune vente sur cette période</text></svg>`;
+  let mn=Math.min(...pts.map(x=>x.p)),mx=Math.max(...pts.map(x=>x.p));
+  if(mn===mx){mn=Math.max(0,mn-1);mx=mx+1}
+  const pad=(mx-mn)*.12;mn=Math.max(0,mn-pad);mx+=pad;
+  const t0=pts[0].t,t1=pts[pts.length-1].t,sx=t=>t1===t0?(L+W-R)/2:L+(t-t0)/(t1-t0)*(W-L-R),sy=p=>T+(1-(p-mn)/(mx-mn))*(H-T-B);
+  let g="";
+  for(let i=0;i<=3;i++){const p=mn+(mx-mn)*i/3,y=sy(p);g+=`<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" opacity=".13"/><text x="${L-5}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="currentColor" opacity=".7">${Math.round(p)}</text>`}
+  const line=pts.map(x=>sx(x.t).toFixed(1)+","+sy(x.p).toFixed(1)).join(" "),area=pts.length>1?`<polygon points="${sx(t0).toFixed(1)},${H-B} ${line} ${sx(t1).toFixed(1)},${H-B}" style="fill:var(--ac2)" opacity=".14"/>`:"";
+  const dots=pts.length<=80?pts.map(x=>`<circle cx="${sx(x.t).toFixed(1)}" cy="${sy(x.p).toFixed(1)}" r="2.6" style="fill:var(--ac2)"/>`).join(""):"";
+  const lab=`<text x="${L}" y="${H-5}" font-size="9.5" fill="currentColor" opacity=".7">${fmtDate(t0)}</text>`+(t1>t0?`<text x="${W-R}" y="${H-5}" text-anchor="end" font-size="9.5" fill="currentColor" opacity=".7">${fmtDate(t1)}</text>`:"");
+  return `<svg viewBox="0 0 ${W} ${H}" id="curveSvg" role="img" aria-label="Courbe des prix de vente" style="touch-action:pan-y">${g}${area}<polyline points="${line}" fill="none" style="stroke:var(--ac2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<circle id="cvDot" r="5" fill="none" style="stroke:var(--fg)" stroke-width="1.6" visibility="hidden"/><text id="cvTip" x="${L}" y="9" font-size="10.5" font-weight="700" fill="currentColor"></text>${lab}</svg>`;
+}
+function curveHover(box,pts){
+  const svg=box.querySelector("#curveSvg");if(!svg||!pts.length)return;
+  const W=320,L=38,R=10,H=170,T=12,B=22,mnA=Math.min(...pts.map(x=>x.p)),mxA=Math.max(...pts.map(x=>x.p));
+  let mn=mnA,mx=mxA;if(mn===mx){mn=Math.max(0,mn-1);mx=mx+1}const pad=(mx-mn)*.12;mn=Math.max(0,mn-pad);mx+=pad;
+  const t0=pts[0].t,t1=pts[pts.length-1].t,sx=t=>t1===t0?(L+W-R)/2:L+(t-t0)/(t1-t0)*(W-L-R),sy=p=>T+(1-(p-mn)/(mx-mn))*(H-T-B);
+  const show=e=>{
+    const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let best=pts[0],bd=1e9;
+    pts.forEach(p=>{const d=Math.abs(sx(p.t)-x);if(d<bd){bd=d;best=p}});
+    const dot=svg.querySelector("#cvDot");dot.setAttribute("cx",sx(best.t));dot.setAttribute("cy",sy(best.p));dot.setAttribute("visibility","visible");
+    svg.querySelector("#cvTip").textContent=best.p+" éclats · "+fmtDate(best.t);
+  };
+  svg.addEventListener("pointermove",show);svg.addEventListener("pointerdown",show);
+}
+
+/* --- affichage --- */
 function renderMarket(){
   setGem();
+  mkTok++;
   const T=$("mkTabs");T.textContent="";
-  [["buy","Acheter"],["sell","Vendre"],["mine","Mes annonces"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===mkTab?" on":"");b.textContent=n;b.onclick=()=>{mkTab=k;mkSel=null;renderMarket()};T.appendChild(b)});
+  [["buy","Acheter"],["sell","Vendre"],["mine","Mes annonces"],["bids","Mes enchères"],["curve","Cours"]].forEach(([k,n])=>{
+    const b=document.createElement("button");b.className="chip"+(k===mkTab?" on":"");b.textContent=n;
+    b.onclick=()=>{mkTab=k;mkBidSel=null;mkOpen=false;if(k!=="curve")mkDetail=null;renderMarket()};T.appendChild(b)});
   const L=$("mkList"),F=$("mkForm"),N=$("mkNote");L.textContent="";F.textContent="";N.textContent="";
   if(mkTab==="sell")return mkSellUI(L,F,N);
   if(!ONLINE){N.textContent="Le marché a besoin du classement en ligne (Supabase), qui n’est pas configuré.";return}
   N.textContent="Chargement…";
-  (mkTab==="buy"?mkBuyUI:mkMineUI)(L,N);
+  ({buy:mkBuyUI,mine:mkMineUI,bids:mkBidsUI,curve:mkCurveUI})[mkTab](L,F,N);
 }
+
+/* ---------- Vendre : sélection de plusieurs skins, vente rapide ou annonce ---------- */
+function mkSellable(){const it=[];[["c",SK],["b",BGS]].forEach(([t,arr])=>arr.forEach(k=>{const n=cnt(t,k.id)-keep(t,k.id);if(n>0&&!k.crown)it.push({t,k,n})}));it.sort((a,b)=>RK.indexOf(b.k.r)-RK.indexOf(a.k.r));return it}
 function mkSellUI(L,F,N){
-  const it=[];
-  [["c",SK],["b",BGS]].forEach(([t,arr])=>arr.forEach(k=>{const n=cnt(t,k.id)-keep(t,k.id);if(n>0&&!k.crown)it.push({t,k,n})}));
-  it.sort((a,b)=>RK.indexOf(b.k.r)-RK.indexOf(a.k.r));
+  const it=mkSellable(),avail={};it.forEach(x=>avail[keyOf(x.t,x.k.id)]=x.n);
+  Object.keys(mkQ).forEach(k=>{if(!avail[k])delete mkQ[k];else mkQ[k]=Math.min(mkQ[k],avail[k]);if(mkQ[k]<1)delete mkQ[k]});
   if(!it.length){N.textContent="Rien à vendre pour l’instant : ouvre des packs pour avoir des doubles. Ton skin équipé et les skins de base restent toujours avec toi.";return}
-  N.textContent="Vente rapide : des éclats tout de suite. Marché : tu fixes ton prix, un autre joueur l’achète.";
+  N.textContent="Choisis combien d’exemplaires vendre avec − et +. Ton skin équipé et les skins de base restent toujours avec toi.";
+  const keys=Object.keys(mkQ),total=keys.reduce((s,k)=>s+mkQ[k],0),gain=keys.reduce((s,k)=>{const x=splitKey(k);return s+mkQ[k]*RAR[info(x.t,x.id).r].v},0);
+  const bar=document.createElement("div");bar.className="mi mkbar";
+  bar.innerHTML=`<div class="mt"><b></b><span></span></div><div class="btns" style="margin-top:8px"><button class="ghost" id="mkAll">Tous les doubles</button><button class="ghost" id="mkClr">Vider</button></div><div class="btns"><button class="main" id="mkQuick">Vente rapide</button><button class="ghost" id="mkOpenF">Mettre en vente…</button></div>`;
+  bar.querySelector("b").textContent=total?`Sélection : ${total} skin${total>1?"s":""}`:"Aucune sélection";
+  bar.querySelector(".mt span").textContent=keys.length>1?keys.length+" types":"";
+  bar.querySelector("#mkQuick").textContent=total?`Vente rapide : +${gain} éclat${gain>1?"s":""}`:"Vente rapide";
+  bar.querySelector("#mkQuick").disabled=!total;bar.querySelector("#mkOpenF").disabled=keys.length!==1;bar.querySelector("#mkClr").disabled=!total;
+  bar.querySelector("#mkAll").onclick=()=>{it.forEach(x=>mkQ[keyOf(x.t,x.k.id)]=x.n);renderMarket()};
+  bar.querySelector("#mkClr").onclick=()=>{mkQ={};mkOpen=false;renderMarket()};
+  bar.querySelector("#mkQuick").onclick=()=>{
+    let n=0,g=0;keys.forEach(k=>{const x=splitKey(k);for(let i=0;i<mkQ[k];i++){takeOne(x.t,x.id);n++;g+=RAR[info(x.t,x.id).r].v}});
+    save.gems+=g;persist();sfx.coin();toast(`${n} skin${n>1?"s":""} vendu${n>1?"s":""} : +${g} éclats`);mkQ={};mkOpen=false;renderMarket();
+  };
+  bar.querySelector("#mkOpenF").onclick=()=>{
+    if(mkOpen){mkOpen=false;renderMarket();return}
+    const x=splitKey(keys[0]),last=mkSalesC[keyOf(x.t,x.id)],ls=last&&last.pts.length?last.pts[last.pts.length-1].p:RAR[info(x.t,x.id).r].v*2;
+    mkMode="fixed";mkF={buy:String(ls),fix:String(ls),start:String(Math.max(1,Math.round(ls*.6))),dur:60};mkOpen=true;renderMarket();
+  };
+  if(keys.length>1){const h=document.createElement("div");h.className="note";h.textContent="Pour une annonce au marché, choisis un seul skin (tu peux en vendre plusieurs exemplaires d’un coup).";bar.appendChild(h)}
+  if(mkOpen&&keys.length===1)bar.appendChild(mkListForm(splitKey(keys[0]),mkQ[keys[0]]));
+  F.appendChild(bar);
   it.forEach(x=>{
-    const d=cardEl(x.t,x.k.id,"×"+x.n+" à vendre");
-    if(mkSel&&mkSel.t===x.t&&mkSel.id===x.k.id)d.classList.add("eq");
-    const b=document.createElement("button");b.textContent="Vendre";b.onclick=()=>{mkSel={t:x.t,id:x.k.id};renderMarket();$("pgBody").scrollTop=0};
-    d.appendChild(b);L.appendChild(d);
+    const key=keyOf(x.t,x.k.id),q=mkQ[key]||0,d=cardEl(x.t,x.k.id,"×"+x.n+" à vendre");
+    if(q)d.classList.add("eq");
+    const st=document.createElement("div");st.className="step";
+    const m=mkBtn("−",()=>{mkQ[key]=Math.max(0,q-1);if(!mkQ[key])delete mkQ[key];renderMarket()},{dis:q<1});m.setAttribute("aria-label","Un de moins");
+    const c=document.createElement("b");c.textContent=q;
+    const p=mkBtn("+",()=>{mkQ[key]=Math.min(x.n,q+1);renderMarket()},{dis:q>=x.n});p.setAttribute("aria-label","Un de plus");
+    st.append(m,c,p);d.appendChild(st);L.appendChild(d);
   });
-  if(!mkSel)return;
-  const k=info(mkSel.t,mkSel.id),R=RAR[k.r];
-  F.innerHTML=`<div class="mi"><div class="mt"><b>${k.n}</b><span>${R.n}</span></div><div class="mrow" style="margin-top:8px"><input id="mkPrice" type="number" min="1" max="9999" value="${R.v*2}" aria-label="Prix en éclats"><button class="main" id="mkPost">Mettre en vente</button></div><div class="btns" style="margin-top:8px"><button class="ghost" id="mkQuick">Vente rapide : +${R.v} éclat${R.v>1?"s":""}</button></div></div>`;
-  $("mkQuick").onclick=()=>{takeOne(mkSel.t,mkSel.id);save.gems+=R.v;persist();sfx.coin();toast(`${k.n} vendu : +${R.v} éclats`);mkSel=null;renderMarket()};
-  $("mkPost").onclick=()=>{
-    const pr=Math.round(+$("mkPrice").value);
-    if(!(pr>=1&&pr<=9999)){toast("Prix entre 1 et 9999 éclats");return}
+}
+function mkListForm(x,q){
+  const k=info(x.t,x.id),R=RAR[k.r],f=document.createElement("div");f.className="mf";
+  f.innerHTML=`<div class="tabs"><button class="chip" data-m="fixed">Prix fixe</button><button class="chip" data-m="auction">Enchère</button></div><div id="mkFields"></div><div class="note" id="mkHint" style="margin:0"></div><div class="btns" style="margin:0"><button class="ghost" id="mkCv">📈 Voir la courbe</button><button class="main" id="mkPost"></button></div>`;
+  f.querySelectorAll("[data-m]").forEach(b=>{b.classList.toggle("on",b.dataset.m===mkMode);b.onclick=()=>{mkMode=b.dataset.m;mkF.buy=mkMode==="fixed"?mkF.fix:"";renderMarket()}});
+  const fl=f.querySelector("#mkFields");
+  const field=(lab,id,val,ph)=>`<label>${lab}<input id="${id}" type="number" inputmode="numeric" min="1" max="${MKMAX}" value="${val}" placeholder="${ph||""}"></label>`;
+  fl.innerHTML=mkMode==="fixed"
+    ?field("Prix d’achat instantané (éclats, par exemplaire)","mkBuy",mkF.buy)
+    :field("Mise de départ (éclats)","mkStart",mkF.start)+`<label>Durée<select id="mkDur">${[[15,"15 minutes"],[60,"1 heure"],[360,"6 heures"],[1440,"24 heures"],[4320,"3 jours"]].map(([v,n])=>`<option value="${v}"${+mkF.dur===v?" selected":""}>${n}</option>`).join("")}</select></label>`+field("Prix d’achat instantané (optionnel)","mkBuy",mkF.buy,"aucun");
+  const bind=(id,key)=>{const e=fl.querySelector("#"+id);if(e)e.oninput=()=>{mkF[key]=e.value}};bind("mkBuy","buy");bind("mkStart","start");bind("mkDur","dur");
+  f.querySelector("#mkPost").textContent="Mettre en vente"+(q>1?" ×"+q:"");
+  f.querySelector("#mkCv").onclick=()=>{mkTab="curve";mkDetail={t:x.t,id:x.id};mkOpen=false;renderMarket()};
+  f.querySelector("#mkPost").onclick=()=>{
+    const buy=Math.round(+mkF.buy)||0,start=Math.round(+mkF.start)||0;
+    if(mkMode==="fixed"){if(!(buy>=1&&buy<=MKMAX)){toast("Prix entre 1 et "+MKMAX+" éclats");return}}
+    else{
+      if(!(start>=1&&start<=MKMAX)){toast("Mise de départ entre 1 et "+MKMAX+" éclats");return}
+      if(buy&&!(buy>start&&buy<=MKMAX)){toast("Le prix d’achat instantané doit dépasser la mise de départ");return}
+    }
     if(!ONLINE){toast("Marché indisponible : classement en ligne non configuré");return}
     if(!save.name){toast("Choisis d’abord un pseudo");askName();return}
-    listItem(mkSel.t,mkSel.id,pr);
+    listBatch(x.t,x.id,q,mkMode==="fixed"?{buy}:{buy:buy||null,start,min:+mkF.dur||60});
   };
+  if(ONLINE)mkSalesOf(x.t,x.id).then(pts=>{const h=document.querySelector("#mkHint"),s=mkStats(pts);if(h)h.textContent=s?`Cours : dernier prix ${s.last} · moyenne ${s.avg} · ${s.n} vente${s.n>1?"s":""}`:"Pas encore de vente pour ce skin : à toi de fixer le prix."}).catch(()=>{});
+  return f;
 }
-async function listItem(t,id,price){
-  takeOne(t,id);persist();
+async function listBatch(t,id,q,o){
+  for(let i=0;i<q;i++)takeOne(t,id);persist();
   try{
-    const r=await sb("market",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({seller_pid:save.pid,seller_name:save.name,kind:t,item:id,price})});
-    if(!r.ok)throw new Error(await errText(r));
-    toast(`${info(t,id).n} en vente pour ${price} éclats`);mkTab="mine";
-  }catch(e){ownArr(t).push(id);persist();toast("Mise en vente impossible : "+mkMsg(e))}
-  mkSel=null;renderMarket();
-}
-const mkMsg=e=>{const m=String(e&&e.message||e);
-  if(/404|PGRST205|42P01|schema cache|relation/i.test(m))return "la table du marché n’existe pas encore dans Supabase : colle supabase.sql dans SQL Editor puis Run, et réessaie. ("+m.slice(0,60)+")";
-  if(/401|403|42501|row-level|permission/i.test(m))return "accès refusé par Supabase : relance supabase.sql (règles du marché) dans SQL Editor. ("+m.slice(0,60)+")";
-  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return "connexion à Supabase impossible : vérifie ta connexion et que le projet n’est pas en pause.";
-  return m};
-async function mkBuyUI(L,N){
-  try{
-    const r=await sb("market?select=id,seller_pid,seller_name,kind,item,price&sold=eq.false&order=created_at.desc&limit=60");
-    if(!r.ok)throw new Error(await errText(r));
-    const rows=(await r.json()).filter(okRow);if(mkTab!=="buy")return;
-    N.textContent=rows.length?"Annonces des autres joueurs.":"Aucune annonce pour l’instant : mets un skin en vente !";
-    rows.forEach(m=>{
-      const d=cardEl(m.kind,m.item),sp=document.createElement("span"),mine=m.seller_pid===save.pid;
-      sp.textContent=m.price+" éclats · "+(mine?"ton annonce":"par "+m.seller_name);d.appendChild(sp);
-      const b=document.createElement("button");b.textContent="Acheter";b.disabled=mine||save.gems<m.price;b.onclick=()=>buyItem(m);d.appendChild(b);L.appendChild(d);
-    });
-  }catch(e){if(mkTab==="buy")N.textContent="Marché indisponible : "+mkMsg(e)}
-}
-async function buyItem(m){
-  if(m.seller_pid===save.pid||save.gems<m.price){toast("Pas assez d’éclats");return}
-  try{
-    const r=await sb("market?id=eq."+m.id+"&sold=eq.false",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({sold:true,buyer_pid:save.pid})});
-    if(!r.ok)throw new Error(await errText(r));
-    if(!(await r.json()).length)toast("Trop tard, déjà vendu !");
-    else{save.gems-=m.price;ownArr(m.kind).push(m.item);persist();sfx.coin();toast(info(m.kind,m.item).n+" acheté !");checkAch()}
-  }catch(e){toast("Achat impossible : "+mkMsg(e))}
+    const n=await mkRpc("mk_list",{p_pid:save.pid,p_name:save.name,p_kind:t,p_item:id,p_qty:q,p_buy:o.buy||null,p_start:o.start||null,p_minutes:o.start?o.min:null});
+    const ok=Math.max(0,Math.min(q,+n||0));for(let i=ok;i<q;i++)ownArr(t).push(id);
+    persist();
+    toast(`${info(t,id).n} ×${ok} en ${o.start?"enchère":"vente"}`);
+    delete mkQ[keyOf(t,id)];mkOpen=false;mkTab="mine";
+  }catch(e){for(let i=0;i<q;i++)ownArr(t).push(id);persist();toast("Mise en vente impossible : "+mkMsg(e))}
   renderMarket();
 }
-async function mkMineUI(L,N){
-  try{
-    const r=await sb("market?select=id,kind,item,price,sold,claimed&seller_pid=eq."+encodeURIComponent(save.pid)+"&order=created_at.desc&limit=40");
-    if(!r.ok)throw new Error(await errText(r));
-    const rows=(await r.json()).filter(okRow);let tot=0;
-    for(const m of rows){ // les ventes sont encaissées automatiquement
-      if(!m.sold||m.claimed)continue;
-      const c=await sb("market?id=eq."+m.id+"&sold=eq.true&claimed=eq.false",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({claimed:true})});
-      if(c.ok&&(await c.json()).length){tot+=m.price;m.claimed=true;save.stats.sales++}
+
+/* ---------- Acheter : annonces à prix fixe et enchères ---------- */
+function listingCard(m,ctx,b){
+  const d=cardEl(m.kind,m.item),mine=m.seller_pid===save.pid,auc=!!m.ends_at;
+  d.appendChild(mkSpan(mine?"ton annonce":"par "+m.seller_name));
+  if(auc){
+    const l=document.createElement("span");l.append("Fin dans ");l.appendChild(mkCd(m));d.appendChild(l);
+    d.appendChild(mkSpan(m.high_bid?`Offre : ${m.high_bid} 💎 (${m.bids})`:`Départ : ${m.start_price} 💎`));
+  }
+  if(m.price)d.appendChild(mkSpan((auc?"Achat instantané : ":"")+m.price+" 💎"));
+  if(ctx==="bid"&&b)d.appendChild(mkSpan(`Ton offre : ${b.amt} 💎 · en tête`,"mkme"));
+  if(ctx==="buy"){
+    if(auc){
+      const min=mkMinBid(m),too=m.price&&min>=m.price;
+      d.appendChild(mkBtn("Enchérir · "+min,()=>{mkBidSel=mkBidSel===m.id?null:m.id;drawBuy()},{dis:mine||too||m.high_pid===save.pid||save.gems<min}));
     }
-    if(tot){save.gems+=tot;persist();checkAch();setGem();toast(`Ventes encaissées : +${tot} éclats`);sfx.coin()}
-    if(mkTab!=="mine")return;
-    N.textContent=rows.length?"Tes annonces. Tu peux retirer celles qui ne sont pas vendues.":"Tu n’as aucune annonce.";
+    if(m.price)d.appendChild(mkBtn((auc?"Acheter · ":"Acheter · ")+m.price,()=>buyNow(m),{dis:mine||save.gems<m.price}));
+  }
+  d.appendChild(mkBtn("📈 Cours",()=>{mkTab="curve";mkDetail={t:m.kind,id:m.item};renderMarket()},{sec:true}));
+  return d;
+}
+async function mkBuyUI(L,F,N){
+  const tok=mkTok;
+  try{
+    await mkSweep();await resolveBids();
+    const r=await sb("market?select=*&sold=eq.false&closed=eq.false&order=created_at.desc&limit=150");
+    if(!r.ok)throw new Error(await errText(r));
+    const sd=r.headers.get("date");if(sd&&!isNaN(Date.parse(sd)))mkSkew=Date.parse(sd)-Date.now();
+    mkRows=(await r.json()).filter(okRow);
+    if(tok!==mkTok)return;
+    drawBuy();
+  }catch(e){if(tok===mkTok)N.textContent="Marché indisponible : "+mkMsg(e)}
+}
+let mkRows=[];
+function drawBuy(){
+  const L=$("mkList"),F=$("mkForm"),N=$("mkNote");L.textContent="";F.textContent="";
+  setGem();
+  let rows=mkRows.filter(m=>!m.ends_at||Date.parse(m.ends_at)>nowS()-5000);
+  const ch=document.createElement("div");ch.className="tabs";ch.style.gridColumn="1/-1";
+  [["all","Tout"],["auction","Enchères"],["fixed","Prix fixe"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===mkFilter?" on":"");b.textContent=n;b.onclick=()=>{mkFilter=k;mkBidSel=null;drawBuy()};ch.appendChild(b)});
+  L.appendChild(ch);
+  if(mkFilter==="auction")rows=rows.filter(m=>m.ends_at).sort((a,b)=>Date.parse(a.ends_at)-Date.parse(b.ends_at));
+  else if(mkFilter==="fixed")rows=rows.filter(m=>!m.ends_at);
+  N.textContent=rows.length?"Annonces des autres joueurs. Enchère : le meilleur offrant gagne à la fin. Achat instantané : tu prends le skin tout de suite.":"Aucune annonce pour l’instant : mets un skin en vente !";
+  const sel=mkBidSel&&rows.find(m=>m.id===mkBidSel);
+  if(sel){
+    const min=mkMinBid(sel),k=info(sel.kind,sel.item),f=document.createElement("div");f.className="mi mkbar";
+    f.innerHTML=`<div class="mt"><b></b><span></span></div><div class="mrow" style="margin-top:8px"><input id="mkBidAmt" type="number" inputmode="numeric" min="${min}" value="${min}" aria-label="Ton offre en éclats"><button class="main" id="mkBidGo">Enchérir</button></div><div class="note" style="margin:6px 0 0">Tes éclats sont bloqués jusqu’à la fin de l’enchère ou jusqu’à ce qu’on te dépasse (ils te sont alors rendus). Offre dans les 30 dernières secondes : l’enchère est prolongée de 30 s.</div>`;
+    f.querySelector("b").textContent=k.n;f.querySelector(".mt span").textContent="Offre minimale : "+min;
+    f.querySelector("#mkBidGo").onclick=()=>placeBid(sel,Math.round(+f.querySelector("#mkBidAmt").value));
+    F.appendChild(f);
+  }
+  rows.forEach(m=>L.appendChild(listingCard(m,"buy")));
+}
+async function placeBid(m,amt){
+  const min=mkMinBid(m);
+  if(!save.name){toast("Choisis d’abord un pseudo");askName();return}
+  if(!(amt>=min)){toast("Offre minimale : "+min+" éclats");return}
+  if(m.price&&amt>=m.price){toast("Au prix d’achat instantané ("+m.price+"), utilise « Acheter »");return}
+  if(amt>MKMAX||save.gems<amt){toast("Pas assez d’éclats");return}
+  save.gems-=amt;save.bids[m.id]={amt,kind:m.kind,item:m.item};persist();setGem();
+  let net=false;
+  try{
+    const r=await mkRpc("mk_bid",{p_id:m.id,p_pid:save.pid,p_name:save.name,p_amount:amt});
+    if(r&&r.ok){sfx.coin();toast("Offre de "+amt+" éclats placée : tu es en tête")}
+    else{save.gems+=amt;delete save.bids[m.id];persist();toast(r&&r.err==="low"?"Quelqu’un a enchéri avant toi : minimum "+r.min+" éclats":(mkErr[r&&r.err]||"Offre refusée"))}
+  }catch(e){
+    if(e instanceof TypeError){net=true;toast("Réseau indisponible : si l’offre n’est pas passée, tes éclats te seront rendus à la prochaine ouverture du marché")}
+    else{save.gems+=amt;delete save.bids[m.id];persist();toast("Offre impossible : "+mkMsg(e))}
+  }
+  mkBidSel=null;renderMarket();
+}
+async function buyNow(m){
+  if(!save.name){toast("Choisis d’abord un pseudo");askName();return}
+  if(m.seller_pid===save.pid||save.gems<m.price){toast("Pas assez d’éclats");return}
+  try{
+    const r=await mkRpc("mk_buy",{p_id:m.id,p_pid:save.pid});
+    if(r&&r.ok){
+      save.gems-=r.price;ownArr(m.kind).push(m.item);
+      if(save.bids[m.id]){save.gems+=save.bids[m.id].amt;delete save.bids[m.id]} // ta propre enchère bloquée est rendue
+      persist();sfx.coin();toast(info(m.kind,m.item).n+" acheté !");checkAch();
+    }else toast(mkErr[r&&r.err]||"Achat impossible");
+  }catch(e){toast("Achat impossible : "+mkMsg(e))}
+  mkBidSel=null;renderMarket();
+}
+/* éclats bloqués par tes enchères : rendus si tu es dépassé, skin remis si tu gagnes */
+async function resolveBids(){
+  const ids=Object.keys(save.bids).map(x=>Math.floor(+x)).filter(x=>x>0);
+  if(!ids.length)return[];
+  const r=await sb("market?select=*&id=in.("+ids.join(",")+")");
+  if(!r.ok)throw new Error(await errText(r));
+  const by={};(await r.json()).forEach(m=>by[m.id]=m);
+  const act=[],won=[];let back=0;
+  for(const id of ids){
+    const b=save.bids[id],m=by[id];if(!b)continue;
+    const lost=()=>{save.gems+=b.amt;back+=b.amt;delete save.bids[id]};
+    if(!m){lost();continue}
+    if(m.sold||m.closed){
+      if(m.sold&&m.buyer_pid===save.pid&&m.high_pid===save.pid){
+        const c=await mkRpc("mk_claim_buyer",{p_id:m.id,p_pid:save.pid});
+        if(c&&info(m.kind,m.item)){ownArr(m.kind).push(m.item);won.push(info(m.kind,m.item).n)}
+        delete save.bids[id];
+      }else lost();
+    }else if(m.high_pid===save.pid)act.push({m,b});
+    else lost();
+  }
+  if(back||won.length){
+    persist();setGem();checkAch();
+    if(won.length){sfx.rec();toast("Enchère gagnée : "+won.join(", "))}
+    if(back){sfx.coin();setTimeout(()=>toast("Surenchéri : +"+back+" éclats rendus"),won.length?1800:0)}
+  }
+  return act;
+}
+async function mkBidsUI(L,F,N){
+  const tok=mkTok;
+  try{
+    await mkSweep();const act=await resolveBids();if(tok!==mkTok)return;
+    N.textContent=act.length?"Tes enchères en cours. Tes éclats sont bloqués jusqu’à la fin ou jusqu’à ce qu’on te dépasse.":"Tu n’as aucune enchère en cours.";
+    act.forEach(({m,b})=>L.appendChild(listingCard(m,"bid",b)));
+  }catch(e){if(tok===mkTok)N.textContent="Marché indisponible : "+mkMsg(e)}
+}
+
+/* ---------- Mes annonces : suivi, encaissement automatique, retrait ---------- */
+async function mkMineUI(L,F,N){
+  const tok=mkTok;
+  try{
+    await mkSweep();
+    const r=await sb("market?select=*&seller_pid=eq."+encodeURIComponent(save.pid)+"&order=created_at.desc&limit=100");
+    if(!r.ok)throw new Error(await errText(r));
+    const rows=(await r.json()).filter(okRow);let tot=0,back=0;
+    for(const m of rows){
+      if(!(m.sold||m.closed)||m.claimed)continue;
+      const c=await mkRpc("mk_claim_seller",{p_id:m.id,p_pid:save.pid});
+      if(c){m.claimed=true;if(c.back){ownArr(m.kind).push(m.item);back++}else{tot+=+c.gain||0;save.stats.sales++}}
+    }
+    if(tot||back){save.gems+=tot;persist();checkAch();setGem();sfx.coin();toast((tot?`Ventes encaissées : +${tot} éclats`:"")+(tot&&back?" · ":"")+(back?`${back} skin${back>1?"s":""} invendu${back>1?"s":""} rendu${back>1?"s":""}`:""))}
+    if(tok!==mkTok)return;
+    N.textContent=rows.length?"Tes annonces. Les ventes sont encaissées automatiquement. Tu peux retirer une annonce tant qu’aucune offre n’a été faite.":"Tu n’as aucune annonce.";
     rows.forEach(m=>{
-      const d=cardEl(m.kind,m.item,m.sold?"Vendu ✓":"En vente"),sp=document.createElement("span");sp.textContent=m.price+" éclats";d.appendChild(sp);
-      if(!m.sold){const b=document.createElement("button");b.textContent="Retirer";b.onclick=async()=>{
-        try{const x=await sb("market?id=eq."+m.id+"&sold=eq.false",{method:"DELETE",headers:{Prefer:"return=representation"}});
-          if(!x.ok)throw new Error(await errText(x));
-          if((await x.json()).length){ownArr(m.kind).push(m.item);persist();toast("Annonce retirée")}else toast("Déjà vendu !");
-        }catch(e){toast("Retrait impossible : "+mkMsg(e))}
-        renderMarket()};d.appendChild(b)}
+      const auc=!!m.ends_at,d=cardEl(m.kind,m.item,m.sold?"Vendu ✓":m.closed?"Invendu":auc?"Enchère":"En vente");
+      if(m.sold)d.appendChild(mkSpan((m.sale_price||m.price)+" 💎"));
+      else if(m.closed)d.appendChild(mkSpan("Aucune offre : skin rendu"));
+      else{
+        if(auc){const l=document.createElement("span");l.append("Fin dans ");l.appendChild(mkCd(m));d.appendChild(l);d.appendChild(mkSpan(m.high_bid?`Offre : ${m.high_bid} 💎 (${m.bids})`:`Départ : ${m.start_price} 💎 · aucune offre`))}
+        if(m.price)d.appendChild(mkSpan((auc?"Achat instantané : ":"")+m.price+" 💎"));
+        if(!m.high_pid)d.appendChild(mkBtn("Retirer",async()=>{
+          try{const ok=await mkRpc("mk_withdraw",{p_id:m.id,p_pid:save.pid});if(ok){ownArr(m.kind).push(m.item);persist();toast("Annonce retirée")}else toast("Impossible : une offre a été faite ou c’est vendu")}
+          catch(e){toast("Retrait impossible : "+mkMsg(e))}
+          renderMarket()}));
+      }
       L.appendChild(d);
     });
-  }catch(e){if(mkTab==="mine")N.textContent="Marché indisponible : "+mkMsg(e)}
+  }catch(e){if(tok===mkTok)N.textContent="Marché indisponible : "+mkMsg(e)}
 }
+
+/* ---------- Cours : courbe de prix de chaque skin ---------- */
+async function mkCurveUI(L,F,N){
+  const tok=mkTok;
+  try{
+    if(mkDetail)return await mkDetailUI(L,F,N,tok);
+    const g=await mkSalesBulk();if(tok!==mkTok)return;
+    N.textContent="Prix des ventes réellement conclues (prix fixe, achat instantané et fins d’enchères). Touche un skin pour voir sa courbe.";
+    const ch=document.createElement("div");ch.className="tabs";ch.style.gridColumn="1/-1";
+    [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===mkCurT?" on":"");b.textContent=n;b.onclick=()=>{mkCurT=k;renderMarket()};ch.appendChild(b)});
+    L.appendChild(ch);
+    const arr=(mkCurT==="c"?SK:BGS).filter(k=>!k.crown).map(k=>({k,pts:g[keyOf(mkCurT,k.id)]||[]}));
+    arr.sort((a,b)=>b.pts.length-a.pts.length||RK.indexOf(b.k.r)-RK.indexOf(a.k.r));
+    arr.forEach(({k,pts})=>{
+      const s=mkStats(pts),R=RAR[k.r],row=document.createElement("button");row.className="cv";row.style.setProperty("--rc",R.col);
+      row.innerHTML=`<i class="${k.an||""}" style="background:${k.sw}"></i><span class="cvn"><b>${k.n}</b><small>${R.n}</small></span><span class="px"></span>`;
+      const px=row.querySelector(".px");
+      if(s){px.innerHTML=`${s.last} 💎<small class="${s.chg>=0?"up":"dn"}">${s.chg>=0?"▲":"▼"} ${Math.abs(s.chg)} %</small>`+sparkSVG(pts)}
+      else{px.textContent="—";px.style.opacity=".5"}
+      row.onclick=()=>{mkDetail={t:mkCurT,id:k.id};renderMarket()};
+      L.appendChild(row);
+    });
+  }catch(e){if(tok===mkTok)N.textContent="Marché indisponible : "+mkMsg(e)}
+}
+async function mkDetailUI(L,F,N,tok){
+  const {t,id}=mkDetail,k=info(t,id);
+  if(!k){mkDetail=null;return renderMarket()}
+  const pts=await mkSalesOf(t,id);if(tok!==mkTok)return;
+  N.textContent="";
+  const R=RAR[k.r],box=document.createElement("div");box.style.gridColumn="1/-1";
+  box.innerHTML=`<div class="btns" style="justify-content:flex-start;margin:0 0 10px"><button class="ghost" id="cvBack">← Tous les cours</button></div><div class="plv"><div class="inf"><b></b><small></small></div><i class="${k.an||""} cvsw" style="background:${k.sw}"></i></div><div class="tabs" id="cvRg" style="margin-bottom:8px"></div><div class="cvbox" id="cvBox"></div><div class="trs" id="cvSt" style="margin-top:10px"></div><div class="note" id="cvLive"></div><div class="btns"><button class="main" id="cvSell">Vendre mes exemplaires</button></div>`;
+  box.querySelector(".inf b").textContent=k.n;box.querySelector(".inf small").textContent=`${t==="c"?"Cube":"Fond"} · ${R.n} · vente rapide ${R.v} éclat${R.v>1?"s":""}`;
+  box.querySelector("#cvBack").onclick=()=>{mkDetail=null;renderMarket()};
+  const rg=box.querySelector("#cvRg"),draw=()=>{
+    const lim=mkRange==="24h"?nowS()-864e5:mkRange==="7j"?nowS()-6048e5:0,p=pts.filter(x=>x.t>=lim),s=mkStats(p),cb=box.querySelector("#cvBox");
+    cb.innerHTML=curveSVG(p);curveHover(cb,p);
+    const st=box.querySelector("#cvSt");st.textContent="";
+    [["Dernier",s?s.last:"—"],["Moyen",s?s.avg:"—"],["Ventes",s?s.n:0],["Plus bas",s?s.min:"—"],["Plus haut",s?s.max:"—"],["Variation",s&&s.n>1?(s.chg>=0?"+":"")+s.chg+" %":"—"]].forEach(([n,v])=>{const dv=document.createElement("div"),b=document.createElement("b"),sp=document.createElement("span");b.textContent=v;sp.textContent=n;dv.append(b,sp);st.appendChild(dv)});
+    rg.textContent="";[["24h","24 h"],["7j","7 jours"],["all","Tout"]].forEach(([v,n])=>{const b=document.createElement("button");b.className="chip"+(v===mkRange?" on":"");b.textContent=n;b.onclick=()=>{mkRange=v;draw()};rg.appendChild(b)});
+  };
+  draw();
+  const have=mkSellable().find(x=>x.t===t&&x.k.id===id),sb2=box.querySelector("#cvSell");
+  if(have)sb2.onclick=()=>{mkQ={};mkQ[keyOf(t,id)]=1;mkTab="sell";mkOpen=false;renderMarket()};else sb2.hidden=true;
+  L.appendChild(box);
+  try{
+    const r=await sb("market?select=price,ends_at,start_price,high_bid&kind=eq."+t+"&item=eq."+encodeURIComponent(id)+"&sold=eq.false&closed=eq.false&limit=100");
+    if(r.ok&&tok===mkTok){const a=(await r.json()).filter(m=>!m.ends_at||Date.parse(m.ends_at)>nowS()),pr=a.filter(m=>m.price).map(m=>m.price),lv=box.querySelector("#cvLive");
+      lv.textContent=a.length?`${a.length} annonce${a.length>1?"s":""} en cours`+(pr.length?` · achat instantané le moins cher : ${Math.min(...pr)} éclats`:""):"Aucune annonce en cours pour ce skin."}
+  }catch(e){}
+}
+
 $("shopbtn").onclick=()=>{if(blocked())return;renderShop();openOv("shop")};
+$("shopSell").onclick=()=>{closeAll();mkTab="sell";showPage("market",null)};
+$("shopMk").onclick=()=>{closeAll();mkTab="buy";showPage("market",null)};
 $("snd").onclick=()=>{save.sound=!save.sound;persist();showSound();sfx.ok()};
 function showStill(){document.body.classList.toggle("still",!!save.still);$("miAnim").textContent=save.still?"Désactivées : le cube reste fixe (sauf rangée tournée et passage de niveau)":"Activées : secousses, effets, tours du cube et skins animés"}
 $("animBtn").onclick=()=>{save.still=!save.still;persist();showStill();toast(save.still?"Animations du cube désactivées":"Animations du cube activées")};
