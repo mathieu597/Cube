@@ -306,6 +306,73 @@ body.playing .tabbar{opacity:.45}
 .cvsw{width:44px;height:44px;border-radius:12px;flex:none;display:block}
 .cvsw.hue{animation:hue 6s linear infinite}.cvsw.glow{animation:glow 2.4s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===================== Menus v2 : plus lisibles, regroupés ===================== */
+/* Barre du bas : 4 onglets, l'onglet courant est marqué */
+.tabbar{padding-top:4px}
+.tab{font-size:.72rem;font-weight:600;gap:2px;min-height:52px}
+.tab.on{color:var(--ac2);font-weight:800}
+.tab.on::before{content:"";position:absolute;top:-5px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--ac2)}
+.tab .badge{top:2px;left:calc(50% + 6px);min-width:16px;box-sizing:border-box;text-align:center;font-size:.64rem;font-weight:800;padding:1px 5px}
+.tab .badge[hidden],.dot[hidden],#snd[hidden]{display:none}
+.fire small{text-transform:none;font-size:.62rem;letter-spacing:0}
+
+/* Voile + feuille du menu */
+#menuScrim{position:fixed;inset:0 0 calc(60px + env(safe-area-inset-bottom,0px)) 0;z-index:11;background:rgba(5,8,20,.55)}
+#menuScrim[hidden]{display:none}
+#menuPop{left:0;right:0;margin:0 auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 16px),440px);max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;padding:10px 10px 12px;border-radius:20px;transform-origin:bottom center;animation:sheetup .18s ease-out}
+@keyframes sheetup{from{transform:translateY(14px);opacity:0}}
+.mprofile{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.mprofile .mav{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:linear-gradient(135deg,var(--ac),#7c3aed)}
+.mprofile .mtx{flex:1;min-width:0}
+.mprofile b{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mprofile small{display:block;margin-top:1px;font-size:.78rem;color:var(--muted)}
+.mgrp{margin:14px 0 0}
+.mgrp h3{margin:0 0 6px 6px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mr{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;background:none;border:0;border-top:1px solid var(--line);color:var(--fg);font:inherit;font-size:.95rem;font-weight:600;text-align:left;cursor:pointer}
+.mr:first-child{border-top:0}
+.mr:active,.mprofile:active{background:var(--line)}
+.mr svg{width:22px;height:22px;flex:none;stroke:var(--ac2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mr .lbl{flex:1;min-width:0}
+.mr .val{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;font-weight:600;color:var(--muted)}
+.mr.glow .lbl,.mr.glow .val{color:var(--ac2)}
+.chev{flex:none;width:8px;height:8px;margin:0 2px 0 0;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);font-style:normal}
+.mr .nb{margin-left:-4px}
+.sw{flex:none;position:relative;width:42px;height:26px;border-radius:13px;background:var(--line);transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+[aria-checked="true"]>.sw{background:var(--ac)}
+[aria-checked="true"]>.sw::after{transform:translateX(16px)}
+
+/* Pages : en-tête fixe, titres de sections en phrase normale */
+.pgbar{position:sticky;top:0;padding:12px 14px 10px}
+.pgbar h2{font-size:1.3rem}
+.skh{margin:18px 0 8px;font-size:.85rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted)}
+.skh:first-child{margin-top:4px}
+.sk em,.sk small{letter-spacing:0}
+
+/* Page "Mode de jeu" : choix unique clair */
+.mopt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:14px}
+.mopt .rd{flex:none;width:20px;height:20px;margin-top:1px;box-sizing:border-box;border-radius:50%;border:2px solid var(--muted)}
+.mopt.on .rd{border-color:var(--ac2);background:radial-gradient(circle,var(--ac2) 0 4px,transparent 5px)}
+.mopt .mtxt{flex:1;min-width:0}
+.mopt b{font-size:.98rem}
+.mopt .s{margin-top:3px;font-size:.8rem;line-height:1.4;color:var(--muted)}
+.mopt.on{background:linear-gradient(0deg,var(--glow),var(--glow)),var(--card)}
+.modebar{min-height:44px;gap:10px;justify-content:flex-start;padding:0 14px}
+.modebar .k{color:var(--muted);font-weight:600}
+.modebar b{flex:1;text-align:left;font-size:.95rem}
+
+/* Fenêtres : onglets plus petits, alignés à gauche, en-têtes simples */
+.tabs{justify-content:flex-start;gap:6px}
+.tabs .chip{min-height:36px;padding:0 13px;font-size:.82rem}
+.sh h2{font-size:1.25rem}
+.pill2{margin-left:auto;font-size:.78rem;color:var(--muted)}
+.pill2 b{color:var(--fg)}
+.btns .main,.btns .ghost{min-height:44px}
+.note{font-size:.82rem}
+.pbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
+.pbtns .ghost{padding:0 6px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
@@ -317,7 +384,7 @@ body.playing .tabbar{opacity:.45}
   </div>
   <div class="topr">
     <button id="who" aria-label="Changer de pseudo"><span id="whoName">Invité</span></button>
-    <button id="snd" class="ibtn" aria-label="Activer ou couper le son"></button>
+    <button id="snd" class="ibtn" aria-label="Activer ou couper le son" hidden></button>
   </div>
 </div>
 
@@ -326,7 +393,7 @@ body.playing .tabbar{opacity:.45}
     <b id="lvNum">Niv. 1</b><span id="lvTitle">Novice</span><small id="xpTxt">0 / 100 XP</small>
     <div class="xpb"><i id="xpFill"></i></div>
   </button>
-  <button id="fireBtn" class="fire" aria-label="Série de jours et cadeau du jour"><small>Série</small><b id="fireN">0</b></button>
+  <button id="fireBtn" class="fire" aria-label="Série de jours et cadeau du jour"><small>Jours</small><b id="fireN">0</b></button>
 </div>
 
 <div class="stats">
@@ -360,26 +427,38 @@ body.playing .tabbar{opacity:.45}
 </details>
 
 
-<nav class="tabbar" aria-label="Menu">
+<nav class="tabbar" aria-label="Navigation">
+  <button id="hometab" class="tab on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>Jouer</span></button>
   <button id="boardbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-9h4v9M10 20V5h4v15M16 20v-6h4v6M3 20h18"/></svg><span>Classement</span></button>
-  <button id="shopbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Skins</span></button>
-  <button id="packbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v4H4zM6 13h12v7H6zM12 9v11M12 9c-2-4-5-3-4 0M12 9c2-4 5-3 4 0"/></svg><span>Packs</span><b class="badge" id="packBadge">0</b></button>
-  <button id="misbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg><span>Missions</span><b class="badge" id="misCount">0/3</b></button>
+  <button id="shopbtn" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Collection</span><b class="badge" id="packBadge" hidden>0</b></button>
   <button id="menutab" class="tab" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><span class="dot" id="menuDot" hidden></span></button>
 </nav>
 
-<!-- Mini onglet du menu (s'ouvre au-dessus de la barre du bas) -->
-<div id="menuPop" role="menu" aria-label="Menu" hidden>
+<!-- Menu : feuille au-dessus de la barre du bas -->
+<div id="menuScrim" hidden></div>
+<div id="menuPop" role="dialog" aria-label="Menu" hidden>
 <div id="menuList">
-    <button class="mitem" data-page="modes"><div class="mt"><b>Mode de jeu</b><span id="miMode"></span></div><i>›</i></button>
-        <button class="mitem" data-page="prof"><div class="mt"><b>Profil</b><span id="miProf"></span></div><i>›</i></button>
-        <button class="mitem" data-page="trophy"><div class="mt"><b>Trophées</b><span id="miTroph"></span></div><i>›</i></button>
-        <button class="mitem" data-page="market"><div class="mt"><b>Marché</b><span>Vendre et acheter des skins</span></div><i>›</i></button>
-        <button class="mitem" data-page="gift" id="giftbtn"><div class="mt"><b>Cadeau</b><span id="miGift"></span></div><em class="nb" id="giftDot" hidden>1</em><i>›</i></button>
-        <button class="mitem" data-page="friends"><div class="mt"><b>Amis</b><span>Ajouter un joueur et voir ses scores</span></div><i>›</i></button>
-        <button class="mitem" id="animBtn"><div class="mt"><b>Animations du cube</b><span id="miAnim"></span></div><i>⟳</i></button>
-        <button class="mitem" data-page="account"><div class="mt"><b>Compte et sauvegarde</b><span>Code pour retrouver ta progression</span></div><i>›</i></button>
-      </div>
+  <button class="mprofile" data-page="prof"><span class="mav" id="miAv">🧊</span><span class="mtx"><b id="miName">Invité</b><small id="miLvl">Niv. 1</small></span><i class="chev"></i></button>
+
+  <div class="mgrp"><h3>Chaque jour</h3><div class="mbox">
+    <button class="mr" data-page="gift" id="giftbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span class="lbl">Cadeau du jour</span><span class="val" id="miGift"></span><em class="nb" id="giftDot" hidden>1</em><i class="chev"></i></button>
+    <button class="mr" id="misbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 12h.01"/></svg><span class="lbl">Missions</span><span class="val" id="misCount">0/3</span><i class="chev"></i></button>
+    <button class="mr" id="packbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="lbl">Mes packs</span><span class="val" id="miPacks"></span><i class="chev"></i></button>
+  </div></div>
+
+  <div class="mgrp"><h3>Jouer</h3><div class="mbox">
+    <button class="mr" data-page="modes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span class="lbl">Mode de jeu</span><span class="val" id="miMode"></span><i class="chev"></i></button>
+    <button class="mr" data-page="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2.4-1.6-4.4-4-5"/></svg><span class="lbl">Amis</span><i class="chev"></i></button>
+    <button class="mr" data-page="trophy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/></svg><span class="lbl">Trophées</span><span class="val" id="miTroph"></span><i class="chev"></i></button>
+    <button class="mr" data-page="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9h7v7l-9 9-7-7zM15 7h.01"/></svg><span class="lbl">Marché</span><i class="chev"></i></button>
+  </div></div>
+
+  <div class="mgrp"><h3>Réglages</h3><div class="mbox">
+    <button class="mr" role="switch" aria-checked="true" id="sndRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zM16.5 9a4 4 0 0 1 0 6"/></svg><span class="lbl">Son</span><span class="sw" aria-hidden="true"></span></button>
+    <button class="mr" role="switch" aria-checked="true" id="animBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3L12 4z"/></svg><span class="lbl">Animations du cube</span><span class="sw" aria-hidden="true"></span></button>
+    <button class="mr" data-page="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/></svg><span class="lbl">Compte et sauvegarde</span><i class="chev"></i></button>
+  </div></div>
+</div>
 </div>
 
 <!-- Pages du menu : chacune remplace l'écran principal -->
@@ -393,7 +472,7 @@ body.playing .tabbar{opacity:.45}
 
     <section class="pg" id="pg-prof" hidden>
       <div class="hero"><div class="av" id="pAv">🧊</div><div class="inf"><b id="mName">Invité</b><small id="pTitle"></small><div class="xpb" style="margin:6px 0 3px"><i id="pFill"></i></div><small id="pXp"></small></div></div>
-      <div class="btns" style="justify-content:flex-start;margin:0 0 12px"><button class="ghost" id="mPseudo">Changer de pseudo</button><button class="ghost" id="pTroph">Mes trophées</button><button class="ghost" id="pShop">Mes skins</button></div>
+      <div class="pbtns"><button class="ghost" id="mPseudo">Pseudo</button><button class="ghost" id="pTroph">Trophées</button><button class="ghost" id="pShop">Collection</button></div>
       <h3 class="skh">Avatar</h3><div class="avs" id="avList"></div>
       <h3 class="skh">Statistiques</h3><div class="grid3" id="pStats"></div>
       <h3 class="skh">Meilleurs scores</h3><div id="pBests"></div>
@@ -453,10 +532,10 @@ body.playing .tabbar{opacity:.45}
 
 <!-- Skins -->
 <div class="ov" id="shop" role="dialog" aria-modal="true" aria-label="Mes skins"><div class="panel">
-  <div class="sh"><h2>Skins</h2><span>Packs : <b id="coinsShop">0</b></span><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="sh"><h2>Collection</h2><span class="pill2">Packs à ouvrir : <b id="coinsShop">0</b></span><button class="x" data-close aria-label="Fermer">✕</button></div>
   <div class="tabs" id="shopTabs"></div>
   <div class="note" id="shopNote"></div>
-  <div class="btns" style="margin:0 0 10px"><button class="ghost" id="shopSell">Vendre mes doubles</button><button class="ghost" id="shopMk">Marché</button></div>
+  <div class="btns" style="margin:0 0 10px"><button class="main" id="shopPacks">Ouvrir mes packs</button><button class="ghost" id="shopSell">Vendre mes doubles</button></div>
   <div id="skins" class="grid2"></div>
 </div></div>
 
@@ -804,12 +883,12 @@ const TIERS=[7,15,24,34,48]; // série nécessaire pour les niveaux 2 à 6
 const lvIdx=()=>streak>=TIERS[4]?5:streak>=TIERS[3]?4:streak>=TIERS[2]?3:streak>=TIERS[1]?2:streak>=TIERS[0]?1:0;
 
 const MODES={
-  chrono:{n:"Chrono",d:"60 secondes, un maximum de points. Une erreur coûte 2 s, les niveaux 4, 5 et 6 rendent du temps.",time:60,lives:0,lim:true,rank:true,bonus:true},
-  survie:{n:"Survie",d:"3 vies, aucune limite de temps. Une erreur coûte une vie.",time:0,lives:3,lim:false,rank:true},
-  subite:{n:"Mort subite",d:"1 seule vie, et le temps par cible diminue.",time:0,lives:1,lim:true,shrink:true,rank:true},
-  daily:{n:"Défi du jour",d:"Comme le Chrono, mais avec les mêmes cibles pour tout le monde. Un classement par jour.",time:60,lives:0,lim:true,rank:true,bonus:true,daily:true},
-  ranked:{n:"Classé",d:"Duel en ligne 1 contre 1 : un matchmaking te trouve un adversaire de ton niveau. 60 secondes, sans regagner de temps : le meilleur score gagne de l’Elo, l’autre en perd.",time:60,lives:0,lim:true,rank:true,bonus:false,elo:true},
-  zen:{n:"Zen",d:"Sans temps ni vies, pour s’entraîner. Pas de progression gagnée.",time:0,lives:0,lim:false,zen:true}
+  chrono:{n:"Chrono",s:"60 secondes pour marquer un maximum",d:"60 secondes, un maximum de points. Une erreur coûte 2 s, les niveaux 4, 5 et 6 rendent du temps.",time:60,lives:0,lim:true,rank:true,bonus:true},
+  survie:{n:"Survie",s:"3 vies, sans limite de temps",d:"3 vies, aucune limite de temps. Une erreur coûte une vie.",time:0,lives:3,lim:false,rank:true},
+  subite:{n:"Mort subite",s:"1 seule vie, le temps raccourcit",d:"1 seule vie, et le temps par cible diminue.",time:0,lives:1,lim:true,shrink:true,rank:true},
+  daily:{n:"Défi du jour",s:"Mêmes cibles pour tous, un classement par jour",d:"Comme le Chrono, mais avec les mêmes cibles pour tout le monde. Un classement par jour.",time:60,lives:0,lim:true,rank:true,bonus:true,daily:true},
+  ranked:{n:"Classé",s:"Duel en ligne 1 contre 1, tu gagnes ou perds de l’Elo",d:"Duel en ligne 1 contre 1 : un matchmaking te trouve un adversaire de ton niveau. 60 secondes, sans regagner de temps : le meilleur score gagne de l’Elo, l’autre en perd.",time:60,lives:0,lim:true,rank:true,bonus:false,elo:true},
+  zen:{n:"Zen",s:"Sans temps ni vies, pour s’entraîner",d:"Sans temps ni vies, pour s’entraîner. Pas de progression gagnée.",time:0,lives:0,lim:false,zen:true}
 };
 
 const SK=[
@@ -1042,7 +1121,7 @@ const sfx={
 };
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const SND_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',SND_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-const showSound=()=>{$("snd").innerHTML=save.sound?SND_ON:SND_OFF};
+const showSound=()=>{$("snd").innerHTML=save.sound?SND_ON:SND_OFF;const r=$("sndRow");if(r)r.setAttribute("aria-checked",!!save.sound)};
 
 /* ============ Aléatoire reproductible (défi du jour) ============ */
 function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
@@ -1779,7 +1858,7 @@ function renderShop(){
   const T=$("shopTabs");T.textContent="";
   [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;renderShop()};T.appendChild(b)});
   const arr=shopTab==="c"?SK:BGS,own=ownArr(shopTab),eqId=eqOf(shopTab);
-  $("shopNote").textContent=`Collection : ${new Set(own).size} / ${arr.length} · les skins se trouvent dans les packs · les skins Couronne se gagnent en étant n°1 d’un classement et se perdent si on te dépasse`;
+  $("shopNote").textContent=`Tu possèdes ${new Set(own).size} skin${new Set(own).size>1?"s":""} sur ${arr.length}. Les nouveaux se trouvent dans les packs.`;
   const list=$("skins");list.innerHTML="";
   [...arr].sort((a,b)=>RK.indexOf(a.r)-RK.indexOf(b.r)).forEach(k=>{
     const n=cnt(shopTab,k.id),eq=eqId===k.id,R=RAR[k.r],d=document.createElement("div");
@@ -1801,7 +1880,7 @@ function packTick(){
   p.n=Math.min(PK_MAX,p.n+g);p.t=p.n>=PK_MAX?now:p.t+g*PK_MS;persist();return true;
 }
 function packUI(){
-  const p=save.packs;$("packBadge").textContent=p.n;
+  const p=save.packs;$("packBadge").textContent=p.n;$("packBadge").hidden=!p.n;$("miPacks").textContent=p.n?p.n+" à ouvrir":"Aucun";
   if(!pageOpen("packs"))return;
   const full=p.n>=PK_MAX,left=PK_MS-(Date.now()-p.t);
   $("packN").textContent=p.n+" / "+PK_MAX;
@@ -2208,9 +2287,10 @@ async function mkDetailUI(L,F,N,tok){
 
 $("shopbtn").onclick=()=>{if(blocked())return;renderShop();openOv("shop")};
 $("shopSell").onclick=()=>{closeAll();mkTab="sell";showPage("market",null)};
-$("shopMk").onclick=()=>{closeAll();mkTab="buy";showPage("market",null)};
+$("shopPacks").onclick=()=>{closeAll();showPage("packs",null)};
 $("snd").onclick=()=>{save.sound=!save.sound;persist();showSound();sfx.ok()};
-function showStill(){document.body.classList.toggle("still",!!save.still);$("miAnim").textContent=save.still?"Désactivées : le cube reste fixe (sauf rangée tournée et passage de niveau)":"Activées : secousses, effets, tours du cube et skins animés"}
+$("sndRow").onclick=()=>$("snd").click();
+function showStill(){document.body.classList.toggle("still",!!save.still);$("animBtn").setAttribute("aria-checked",!save.still)}
 $("animBtn").onclick=()=>{save.still=!save.still;persist();showStill();toast(save.still?"Animations du cube désactivées":"Animations du cube activées")};
 
 /* ============ Pseudo ============ */
@@ -2370,19 +2450,26 @@ $("bref").onclick=loadBoard;
 
 /* ============ Menu (tiroir) : modes, profil, amis, compte ============ */
 function refreshMenu(){
-  const bar=$("modeBar");if(bar)bar.textContent="";
-  if(bar){const a=document.createElement("span"),b=document.createElement("span");a.textContent="Mode : "+MODES[mode].n;b.textContent="Changer ▾";b.style.cssText="font-weight:600;color:var(--muted);font-size:.78rem";bar.append(a,b)}
+  const MODE_GROUPS=[["Scores",["chrono","survie","subite"]],["Avec les autres",["daily","ranked"]],["S’entraîner",["zen"]]];
+  const bar=$("modeBar");
+  if(bar){bar.textContent="";const a=document.createElement("span"),b=document.createElement("b"),c=document.createElement("i");a.className="k";a.textContent="Mode";b.textContent=MODES[mode].n;c.className="chev";bar.append(a,b,c)}
   const list=$("mList");if(!list)return;list.textContent="";
-  Object.keys(MODES).forEach(k=>{
-    const b=document.createElement("button");b.className="mopt"+(k===mode?" on":"");b.setAttribute("aria-pressed",k===mode);
-    const t=document.createElement("b"),d=document.createElement("span");t.textContent=MODES[k].n;d.textContent=MODES[k].d;b.append(t,d);
-    b.onclick=()=>{if(playing)return;setMode(k);$("msg").textContent="Mode "+MODES[k].n+" : appuie sur Jouer.";hud();closePages()};
-    list.appendChild(b);
+  MODE_GROUPS.forEach(([title,keys])=>{
+    const h=document.createElement("h3");h.className="skh";h.textContent=title;list.appendChild(h);
+    keys.forEach(k=>{
+      const on=k===mode,b=document.createElement("button");b.className="mopt"+(on?" on":"");b.setAttribute("role","radio");b.setAttribute("aria-checked",on);
+      const r=document.createElement("span");r.className="rd";r.setAttribute("aria-hidden","true");
+      const w=document.createElement("div"),t=document.createElement("b"),d=document.createElement("span");
+      w.className="mtxt";t.textContent=MODES[k].n;d.className="s";d.textContent=on?MODES[k].d:MODES[k].s;w.append(t,d);b.append(r,w);
+      b.onclick=()=>{if(playing)return;setMode(k);$("msg").textContent="Mode "+MODES[k].n+" : appuie sur Jouer.";hud();closePages()};
+      list.appendChild(b);
+    });
   });
   $("miMode").textContent=MODES[mode].n;
   const li=lvlInfo(save.xp),g=giftInfo();
-  $("miProf").textContent=AVS[save.av]+" Niv. "+li.l+" · "+titleOf(li.l)+(save.name?" · "+save.name:"");$("miTroph").textContent=ACH.filter(a=>save.ach[a.id]).length+" / "+ACH.length+" débloqués";
-  $("miGift").textContent=g.avail?"À récupérer !":"Série : "+g.streak+" jour"+(g.streak>1?"s":"");
+  $("miAv").textContent=AVS[save.av];$("miName").textContent=save.name||"Invité";$("miLvl").textContent="Niv. "+li.l+" · "+titleOf(li.l);
+  $("miTroph").textContent=ACH.filter(a=>save.ach[a.id]).length+" / "+ACH.length;
+  $("miGift").textContent=g.avail?"À récupérer":"Jour "+g.streak;
 }
 function menuAccount(){$("acCode").value=makeCode();$("acNote").textContent="";$("acOk").hidden=true;pendingImport=null}
 
@@ -2501,16 +2588,23 @@ function showPage(id,from){ // from : page où revient le bouton retour (null = 
   curPage=id;pageFrom=from===undefined?(PAGES[id].up||null):from;
   $("pages").hidden=false;$("pgBody").scrollTop=0;syncTab();
 }
-function syncTab(){$("menutab").classList.toggle("on",!$("menuPop").hidden||!!curPage)}
+function syncTab(){
+  const pop=!$("menuPop").hidden,ov=document.querySelector(".ov.open"),id=ov?ov.id:null;
+  const cur=pop||(curPage&&!ov)?"menutab":id==="board"?"boardbtn":id==="shop"?"shopbtn":"hometab";
+  ["hometab","boardbtn","shopbtn","menutab"].forEach(k=>$(k).classList.toggle("on",k===cur));
+}
+const ovObs=new MutationObserver(syncTab);document.querySelectorAll(".ov").forEach(o=>ovObs.observe(o,{attributes:true,attributeFilter:["class"]}));
+$("hometab").onclick=()=>{closeAll();popTo(false);closePages()};
 function popTo(open){ // mini onglet du menu : liste de toutes les pages
   if(open&&blocked())return;
   if(open)refreshMenu();
-  $("menuPop").hidden=!open;syncTab();
+  $("menuPop").hidden=!open;$("menuScrim").hidden=!open;syncTab();
 }
 function closePages(){curPage=null;pageFrom=null;$("pages").hidden=true;syncTab()}
 function pageBack(){if(curPage&&pageFrom)showPage(pageFrom);else closePages()}
 document.querySelectorAll("#menuList [data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page,null));
 document.addEventListener("pointerdown",e=>{if(!$("menuPop").hidden&&!e.target.closest("#menuPop,#menutab"))popTo(false)});
+$("misbtn").addEventListener("click",()=>popTo(false));
 $("pgBack").onclick=pageBack;
 $("menutab").onclick=()=>popTo($("menuPop").hidden);
 $("modeBar").onclick=()=>showPage("modes",null);
