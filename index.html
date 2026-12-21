@@ -491,6 +491,7 @@ i.cvsw.face.face{width:64px;height:64px}
 
 <details class="hint">
   <summary>Comment jouer ?</summary>
+  <p><button class="ghost" id="tuAgain">Revoir le tuto</button></p>
   <p>Choisis un mode, puis fais glisser la rangée ou la colonne indiquée. Niveau 1 : un repère, sens libre. Niveau 2 (série de 7) : une flèche, il faut respecter son sens. Niveau 3 (série de 15) : deux flèches sont toujours visibles en file ; dès que tu valides la première, la 2 devient la 1 et une nouvelle flèche apparaît (l’une peut être rouge, à jouer à l’envers). Niveau 4 (série de 24) : même principe avec trois flèches. Niveau 5 « Piège » (série de 34) : deux flèches, avec beaucoup de <b>flèches rouges</b> à jouer dans le sens <b>inverse</b>. Niveau 6 « Triple piège » (série de 48) : trois flèches en même temps, avec autant de pièges rouges ; la troisième n’a pas de cercle. La flèche à jouer est la plus grande, entourée d’un cercle blanc ; la suivante a un cercle plus petit et transparent, et les autres sont plus petites et plus pâles. Le menu permet de couper les animations du cube (secousses, skins animés, tours de record et de série) ; seules la rotation d’une rangée et l’animation de passage de niveau restent actives. Touche la case de la flèche à jouer (sans glisser) pour un bonus de points, une fois par cible : ×1 au niveau 1, ×1,5, ×2, ×3, ×4 puis ×5 au niveau 6. Le mode Classé lance un matchmaking : un autre joueur de ton niveau est trouvé, puis un duel de 60 secondes (mêmes cibles, aucun temps regagné) commence ; le meilleur score gagne de l’Elo, l’autre en perd (Bronze, Argent, Or, Platine, Diamant, Maître). Quitter un duel en cours compte comme une défaite. Le n°1 de chaque classement (Chrono, Survie, Mort subite, Défi du jour, Classé) a son pseudo en or et gagne un skin Couronne différent pour chaque mode. Pendant une partie, le cube grandit : 4×4 à 60 de série, 5×5 à 90, avec +25 % / +50 % de points, mais il revient en 3×3 dès que tu perds ta série. Chaque bon coup rapporte des points (bonus de rapidité et multiplicateur de série). En Chrono et en Défi du jour, une erreur coûte 2 secondes, et les niveaux 4, 5 et 6 en rendent 0,5 ou 1. Le Défi du jour propose les mêmes cibles à tout le monde, avec un classement par jour (date UTC). Le jeu se met en pause quand tu quittes l’onglet. Reviens chaque jour : le cadeau (des packs) grossit avec les jours d’affilée, 3 missions te rapportent de l’XP, et ton niveau de joueur monte avec l’XP. Tu gagnes aussi un pack toutes les 10 minutes (10 maximum en stock) : ouvre-les pour trouver des skins de cube et des fonds, et vends tes doubles au marché. Cadeau et missions se renouvellent à minuit UTC.</p>
 </details>
 
@@ -670,6 +671,19 @@ i.cvsw.face.face{width:64px;height:64px}
   <div id="nameErr"></div>
   <div class="btns"><button class="main" id="nameOk">Valider</button></div>
 </div></div>
+<!-- Tutoriel -->
+<div class="ov" id="tuto" role="dialog" aria-modal="true" aria-label="Tutoriel"><div class="panel" style="text-align:center">
+  <h2 id="tuT"></h2>
+  <div id="tuG" aria-hidden="true"></div>
+  <p id="tuP" style="min-height:5.5em"></p>
+  <div class="note" id="tuN"></div>
+  <div class="btns" style="justify-content:center"><button class="ghost" id="tuSkip">Passer le tuto</button><button class="main" id="tuNext">Suivant</button></div>
+</div></div>
+<style>
+#tuG{display:grid;grid-template-columns:repeat(3,48px);gap:6px;justify-content:center;margin:14px auto}
+#tuG i{height:48px;border-radius:12px;background:var(--line);display:flex;align-items:center;justify-content:center;font:800 1.7rem/1 sans-serif;font-style:normal;color:#fff}
+#tuG i.on{background:var(--ac)}#tuG i.red{background:#e11d48}
+</style>
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 
 <script src="config.js"></script>
@@ -1081,6 +1095,7 @@ function addPacks(n){save.packs.n+=n}
 /* ============ Sauvegarde ============ */
 const newId=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "p"+Math.random().toString(36).slice(2)+Date.now().toString(36)};
 let save={friends:[],coins:0,owned:["neon"],skin:"neon",bests:{},sound:true,music:true,name:"",pid:"",local:{},dailyBest:null,xp:0,gift:null,mis:null,ach:{},stats:null,ranks:{},bg:"grid",bgOwned:["grid"],packs:null,gems:0,av:0};
+let isNew=false;try{isNew=!localStorage.getItem("cubefleche-save")}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("cubefleche-save")||"null");if(s&&Array.isArray(s.owned))save=Object.assign(save,s)}catch(e){}
 if(!save.bests||typeof save.bests!=="object")save.bests={};
 if(!save.local||typeof save.local!=="object")save.local={};
@@ -3245,6 +3260,27 @@ setInterval(()=>{ // compte à rebours et changement de jour (minuit UTC)
     if($("mis").classList.contains("open"))renderMis();
   }
 },1000);
+/* ---------- tutoriel des nouveaux joueurs ---------- */
+const TUTO=[ // titre, texte, rangée du milieu (symbole), rouge ?
+  ["Bienvenue !","Le but : marquer un maximum de points en faisant glisser les bonnes rangées du cube.",null],
+  ["Suis le repère","Un repère désigne une rangée ou une colonne. Fais-la glisser avec ton doigt ou la souris, dans le sens que tu veux.",["●","●","●"]],
+  ["Suis la flèche","À partir d’une série de 7, une flèche apparaît : glisse dans son sens.",["→","→","→"]],
+  ["Attention au rouge","Plus loin, certaines flèches sont rouges : glisse dans le sens inverse. Ici, vers la gauche.",["→","→","→"],true]
+];
+let tuI=0;
+function tuShow(i){
+  tuI=i;const [t,p,row,red]=TUTO[i],g=$("tuG");
+  $("tuT").textContent=t;$("tuP").textContent=p;$("tuN").textContent=(i+1)+" / "+TUTO.length;
+  $("tuNext").textContent=i===TUTO.length-1?"C’est parti !":"Suivant";
+  g.textContent="";
+  for(let n=0;n<9;n++){const c=document.createElement("i");if(row&&n>=3&&n<6){c.className=red?"red":"on";c.textContent=row[n-3]}g.appendChild(c)}
+}
+function startTuto(){if(blocked())return;tuShow(0);openOv("tuto")}
+const endTuto=()=>{$("tuto").classList.remove("open");persist()}; // enregistré : il ne revient plus
+$("tuNext").onclick=()=>tuI<TUTO.length-1?tuShow(tuI+1):endTuto();
+$("tuSkip").onclick=endTuto;
+$("tuAgain").onclick=startTuto;
+if(isNew){startTuto();persist()}
 if(giftInfo().avail)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
 setTimeout(refreshCrowns,1500);setInterval(refreshCrowns,300000);
 requestAnimationFrame(loop);
