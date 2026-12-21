@@ -3,5 +3,7 @@
 // La clé "anon / public" de Supabase est faite pour être publique : tu peux la mettre ici sans risque.
 window.CUBE_CONFIG = {
   supabaseUrl: "https://pgcjcoddqrdujcnvjqil.supabase.co",   // ex : "https://abcdefghijk.supabase.co"
-  supabaseKey: "sb_publishable_i_TgYxNU-gwnkv47VT8Dzg_Q9iJg6P0"    // ex : "eyJhbGciOi..." (clé « anon public » ou « publishable »)
+  supabaseKey: "sb_publishable_i_TgYxNU-gwnkv47VT8Dzg_Q9iJg6P0",    // ex : "eyJhbGciOi..." (clé « anon public » ou « publishable »)
+  premiumPrice: "0,01 €",  // prix affiché du skin payant
+  premiumLink: ""           // lien de paiement ; vide = « Bientôt disponible »
 };
