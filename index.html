@@ -930,11 +930,11 @@ const ARROWS={right:{ax:"y",dir:1,rot:0},left:{ax:"y",dir:-1,rot:Math.PI},up:{ax
 const KEYS=Object.keys(ARROWS);
 const LV=[
   {n:"Niveau 1 · Repère",tm:1,steps:1,arrow:false,base:30,time:5,c:"#22d3ee",g:"rgba(34,211,238,.45)"},
-  {n:"Niveau 2 · Flèche",tm:1.5,steps:1,arrow:true,base:50,time:4,c:"#a78bfa",g:"rgba(167,139,250,.5)"},
-  {n:"Niveau 3 · File de 2",tm:2,steps:2,roll:true,arrow:true,inv:.3,base:60,time:3.4,c:"#f472b6",g:"rgba(244,114,182,.5)"},
-  {n:"Niveau 4 · File de 3",tm:3,steps:3,roll:true,arrow:true,inv:.35,base:70,time:3,tb:.5,c:"#fb923c",g:"rgba(251,146,60,.55)"},
-  {n:"Niveau 5 · Piège",tm:4,steps:2,roll:true,arrow:true,inv:.5,base:90,time:3,tb:1,c:"#ef4444",g:"rgba(239,68,68,.55)"},
-  {n:"Niveau 6 · Triple piège",tm:5,steps:3,roll:true,arrow:true,inv:.5,base:110,time:3,tb:1,c:"#fde047",g:"rgba(253,224,71,.55)"},
+  {n:"Niveau 2 · Flèche",tm:2,steps:1,arrow:true,base:50,time:4,c:"#a78bfa",g:"rgba(167,139,250,.5)"},
+  {n:"Niveau 3 · File de 2",tm:3,steps:2,roll:true,arrow:true,inv:.3,base:60,time:3.4,c:"#f472b6",g:"rgba(244,114,182,.5)"},
+  {n:"Niveau 4 · File de 3",tm:4,steps:3,roll:true,arrow:true,inv:.35,base:70,time:3,tb:.5,c:"#fb923c",g:"rgba(251,146,60,.55)"},
+  {n:"Niveau 5 · Piège",tm:5,steps:2,roll:true,arrow:true,inv:.5,base:90,time:3,tb:1,c:"#ef4444",g:"rgba(239,68,68,.55)"},
+  {n:"Niveau 6 · Triple piège",tm:6,steps:3,roll:true,arrow:true,inv:.5,base:110,time:3,tb:1,c:"#fde047",g:"rgba(253,224,71,.55)"},
   {n:"Chaos",tm:3,steps:2,roll:true,arrow:true,base:60,time:4,c:"#ff2bd6",g:"rgba(255,43,214,.55)"}
 ];
 // flèches du mode Chaos : w = fréquence, col = couleur, ic = petit symbole dessiné en haut à droite
@@ -1120,15 +1120,15 @@ const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.ran
 function botTimeline(target,r){ // coups du bot : rythme, série, bonus de niveau, erreurs (−10 et −2 s) ; le total final est ramené à « target »
   const bases=[30,50,60,70,90,110],tiers=[7,15,24,34,48];
   const mean=Math.max(.9,Math.min(2.4,2.1-(r-1000)/700)),miss=Math.max(.03,Math.min(.14,.09-(r-1000)/9000));
-  const ev=[],tms=[1,1.5,2,3,4,5];let t=0,st=0,raw=0,raw0=0;
+  const ev=[],tms=[1,2,3,4,5,6];let t=0,st=0,raw=0,raw0=0;
   for(;;){
     t+=Math.max(.5,mean*(1+.28*gauss()));
     if(t>=60)break;
     if(Math.random()<miss){st=0;raw=Math.max(0,raw-10);raw0=Math.max(0,raw0-10);t+=2}
-    else{let lv=0;while(lv<5&&st>=tiers[lv])lv++;const sec=Math.max(.4,mean*(.5+Math.random()*.6));const v=(bases[lv]+Math.max(0,25*(1-sec/3)))*multOf(st);raw0+=Math.round(v);raw+=Math.round(v*tms[lv]);st++}
+    else{let lv=0;while(lv<5&&st>=tiers[lv])lv++;const sec=Math.max(.4,mean*(.5+Math.random()*.6));const v=(bases[lv]+Math.max(0,25*(1-sec/3)))*multOf(st);raw0+=Math.round(v);raw+=Math.round((bases[lv]+Math.max(0,25*(1-sec/3)))*tms[lv]);st++}
     ev.push({t,raw});
   }
-  if(raw0>0)target=Math.round(target*raw/raw0); // le bot profite aussi du multiplicateur de difficulté
+  if(raw0>0)target=Math.round(target*raw/raw0); // le bot suit le même calcul que les joueurs (difficulté seule)
   const f=raw>0?target/raw:1,tl=ev.map(e=>({t:e.t,s:Math.max(0,Math.round(e.raw*f))}));
   if(tl.length)tl[tl.length-1].s=target;else tl.push({t:59,s:target});
   return tl;
@@ -1666,7 +1666,7 @@ function hud(){
   else{$("best").textContent=best;$("best").style.color="";$("bestLbl").textContent="Record"}
   if(duel&&M.elo){$("coins").textContent=duel.oppScore;$("coinsLbl").textContent=duel.opp.name.slice(0,9)}else if(ghost&&M.elo&&playing){$("coins").textContent=ghostNow();$("coinsLbl").textContent=ghost.name.slice(0,9)}else{$("coins").textContent=save.packs.n+"/"+PK_MAX;$("coinsLbl").textContent="Packs"}
   $("modes").classList.toggle("lock",playing);document.body.classList.toggle("playing",playing);
-  const cb=$("combo");cb.textContent="×"+(multOf(streak)*(playing?LV[cur].tm:1)).toFixed(1);cb.classList.toggle("on",playing&&streak>=2);
+  const cb=$("combo");cb.textContent="×"+(playing?LV[cur].tm:1).toFixed(1);cb.classList.toggle("on",playing&&LV[cur].tm>1);
   $("go").classList.toggle("idle",!playing);
   $("whoName").textContent=save.name||"Invité";$("whoName").classList.toggle("gold",goldOn());
 }
@@ -1762,7 +1762,7 @@ function judge(ax,layer,dir){
   }
   if(ok){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
-    const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*LV[cur].tm*(1+.25*(N-3))*(s.t==="gold"?3:s.t==="bomb"?2:1)*(performance.now()<frenzyT?2:1)),g=0;
+    const pts=Math.round((LV[cur].base+bonus)*LV[cur].tm*(1+.25*(N-3))*(s.t==="gold"?3:s.t==="bomb"?2:1)*(performance.now()<frenzyT?2:1)),g=0;
     if(s.t==="time")left=Math.min(75,left+3);
     if(s.t==="ice")freezeT=performance.now()+3000;
     if(s.t==="frenzy")frenzyT=performance.now()+6000;
@@ -2455,9 +2455,9 @@ function musicTick(){
     if(want){musBus=actx.createGain();musBus.gain.setValueAtTime(0,now);musBus.gain.setTargetAtTime(1,now,.2);musBus.connect(actx.destination)}
   }
   if(!want||actx.state!=="running")return;
-  // en partie, le tempo suit le multiplicateur affiché (×1 à ×20) : jusqu’à +60 %, sans dépasser 210 BPM
-  const mult=playing?multOf(streak)*LV[cur].tm:1;
-  const e=30/Math.min(210,MUS[want].bpm*(1+.6*Math.sqrt(Math.min(1,Math.max(0,mult-1)/19))));if(musNext<now)musNext=now+.05;
+  // en partie, le tempo suit la difficulté (×1 à ×6) : jusqu’à +60 %
+  const diff=playing?LV[cur].tm:1;
+  const e=30/(MUS[want].bpm*(want==="chaos"?1:1+.12*(diff-1)));if(musNext<now)musNext=now+.05;
   while(musNext<now+.25){playStep(want,musStep++,musNext,e);musNext+=e}
 }
 function musicStart(){ // les navigateurs exigent un premier geste avant tout son
@@ -2666,6 +2666,21 @@ async function plRegister(){ // t’inscrit dans l’annuaire pour que tes amis 
   const k=save.pid+"|"+save.name;
   if(!ONLINE||!save.name||plDone===k)return;
   try{await mkRpc("pl_register",{p_pid:save.pid,p_name:save.name});plDone=k}catch(e){}
+}
+let invSent="";
+async function invSync(){ // envoie ta collection (nombre possédé, nombre échangeable) pour que tes amis la voient
+  if(!ONLINE||!save.name||trBusy)return;
+  await plRegister();
+  const inv={};ITEMS.forEach(x=>{const n=cnt(x.t,x.id);if(n)inv[keyOf(x.t,x.id)]=[n,trAvail(x.t,x.id)]});
+  const s=save.pid+JSON.stringify(inv);if(s===invSent)return;
+  try{await mkRpc("pl_set_inv",{p_pid:save.pid,p_inv:inv});invSent=s}catch(e){}
+}
+setInterval(()=>{if(!document.hidden&&!playing)invSync()},15000);
+setTimeout(invSync,2500);
+async function trLoadInv(D,pid){
+  try{D.inv=(await mkRpc("pl_inv",{p_pid:save.pid,p_friend:pid}))||null;D.invErr=D.inv?"":"Sa collection n’est pas encore disponible : ton ami doit ouvrir la nouvelle version du jeu."}
+  catch(e){D.inv=null;D.invErr="Impossible de voir sa collection : colle à nouveau supabase.sql dans Supabase, puis réessaie."}
+  if(trDraft===D&&frTab==="new"&&pageOpen("friends"))renderFriends(true);
 }
 function frBadges(){
   frAlert=frSrv.filter(f=>f.status==="in").length+trList.filter(t=>t.to_pid===save.pid&&t.status==="pending").length;
@@ -2909,7 +2924,7 @@ function drawTrades(){
   if(out.length){H("Propositions envoyées");out.forEach(t=>box.appendChild(tradeCard(t)))}
   if(done.length){H("Terminés");done.forEach(t=>box.appendChild(tradeCard(t)))}
 }
-function trStart(pid,name){trTo={pid,name};trDraft={give:{},want:{},gg:"",wg:"",side:"give",t:"c"};frTab="new";renderFriends(true);$("pgBody").scrollTop=0}
+function trStart(pid,name){trTo={pid,name};trDraft={give:{},want:{},gg:"",wg:"",side:"give",t:"c"};frTab="new";renderFriends(true);$("pgBody").scrollTop=0;invSync();trLoadInv(trDraft,pid)}
 function trCard(t,id,max,store,tag){
   const key=keyOf(t,id),q=store[key]||0,d=cardEl(t,id,tag);if(q)d.classList.add("eq");
   const st=fEl("div","step");
@@ -2946,8 +2961,10 @@ function drawCompose(box){
     const ch=fEl("div","tabs");ch.style.cssText="grid-column:1/-1";
     [["c","Cubes"],["b","Fonds"]].forEach(([k,n])=>{const b=fEl("button","chip"+(D.t===k?" on":""),n);b.onclick=()=>{D.t=k;renderFriends(true)};ch.appendChild(b)});
     grid.appendChild(ch);
-    box.appendChild(fEl("div","note","Choisis ce que tu voudrais recevoir. Ton ami ne pourra accepter que s’il possède ces skins en double."));
-    ITEMS.filter(x=>x.t===D.t).sort((a,b)=>RK.indexOf(b.r)-RK.indexOf(a.r)).forEach(x=>grid.appendChild(trCard(x.t,x.id,5,D.want,"")));
+    
+    const inv=D.inv,own=inv?ITEMS.filter(x=>x.t===D.t&&inv[keyOf(x.t,x.id)]).sort((a,b)=>RK.indexOf(b.r)-RK.indexOf(a.r)):[];
+    box.appendChild(fEl("div","note",D.inv===undefined?"Chargement de sa collection…":!inv?D.invErr:own.length?"Voici ce que "+to.name+" possède. Il garde toujours son skin équipé et ceux de base.":to.name+" ne possède rien dans cette catégorie."));
+    own.forEach(x=>{const [n,a]=inv[keyOf(x.t,x.id)];grid.appendChild(trCard(x.t,x.id,Math.max(0,Math.min(+a||0,20)),D.want,"×"+(+n||0)+(a>0?"":" · non échangeable")))});
   }
   box.appendChild(grid);
 }
