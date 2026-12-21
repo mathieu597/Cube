@@ -3310,6 +3310,7 @@ $("admFind").onclick=()=>admRun(async()=>{
   const q=$("admQ").value.trim();if(!q)return;
   const rows=await admCall("adm_find",{p_q:q});$("admList").textContent="";$("admNote").textContent=rows.length?"":"Aucun joueur trouvé.";
   rows.forEach(x=>admRow(x.name+" · "+x.scores+" scores",[
+    ["Gérer",()=>admManage(x)],
     ["Scores ✕",(r,b)=>admRun(async()=>{
       if(!confirm("Supprimer TOUS les scores de "+x.name+" ?"))return;
       const n=await admCall("adm_del_scores",{p_pid:x.pid});$("admNote").textContent=n+" score(s) supprimé(s).";r.firstChild.textContent=x.name+" · 0 scores"})],
@@ -3318,6 +3319,59 @@ $("admFind").onclick=()=>admRun(async()=>{
       await admCall("adm_grant_paid",{p_pid:x.pid});$("admNote").textContent="Skin payant débloqué pour "+x.name+"."})]
   ]));
 });
+/* --- gestion d’un joueur (voir admin2.sql) --- */
+function admManage(p){
+  const L=$("admList");L.textContent="";$("admNote").textContent="";
+  const el=(tag,props,par)=>{const e=Object.assign(document.createElement(tag),props);(par||L).appendChild(e);return e};
+  const row=()=>el("div",{className:"mrow",style:"margin:6px 0;flex-wrap:wrap;gap:6px"});
+  const sel=(r,opts)=>{const s=el("select",{style:"padding:8px;border-radius:10px;background:#111827;color:#fff;max-width:100%"},r);opts.forEach(([v,t])=>el("option",{value:v,textContent:t},s));return s};
+  const num=(r,v)=>el("input",{type:"number",value:v,style:"width:100px"},r);
+  const act=(r,label,fn)=>el("button",{className:"ghost",textContent:label,onclick:()=>admRun(fn)},r);
+  const give=async(kind,item,n)=>{await admCall("adm_give",{p_pid:p.pid,p_kind:kind,p_item:item,p_n:n});$("admNote").textContent="Envoyé à "+p.name+" (reçu à sa prochaine connexion au jeu)."};
+  el("h3",{textContent:"Joueur : "+p.name});
+  [["c","Skin de cube",SK],["b","Fond",BGS]].forEach(([t,title,list])=>{
+    const r=row(),s=sel(r,list.filter(k=>!k.crown&&!k.paid).map(k=>[k.id,title+" : "+k.n]));
+    act(r,"Donner",()=>give(t,s.value,1));
+    act(r,"Retirer",async()=>{if(confirm("Retirer ce skin à "+p.name+" ?"))await give("rm_"+t,s.value,1)});
+  });
+  let r=row();const what=sel(r,[["packs","Packs"],["gems","Éclats 💎"],["xp","XP"]]),q=num(r,10);
+  act(r,"Ajouter",()=>give(what.value,"",Math.trunc(+q.value)||0));
+  r=row();const mode=sel(r,[["chrono","Chrono"],["survie","Survie"],["subite","Mort subite"],["daily","Défi du jour"],["ranked","Classé (Elo)"]]),sc=num(r,0);
+  act(r,"Fixer le score",async()=>{const v=Math.max(0,Math.trunc(+sc.value)||0);
+    if(!confirm("Fixer le score de "+p.name+" à "+v+" (0 = retiré du classement) ?"))return;
+    await admCall("adm_set_score",{p_pid:p.pid,p_mode:mode.value,p_score:v});$("admNote").textContent="Score modifié."});
+  r=row();const nm=el("input",{maxLength:16,value:p.name},r);
+  act(r,"Renommer",async()=>{const v=nm.value.trim();await admCall("adm_rename",{p_pid:p.pid,p_name:v});p.name=v;$("admNote").textContent="Pseudo modifié."});
+}
+/* --- cadeaux reçus de l’admin --- */
+let giftBusy=false;
+async function giftPoll(){
+  if(!ONLINE||giftBusy||playing||frozen||document.hidden)return;giftBusy=true;
+  try{
+    await sync(); // d’abord la dernière sauvegarde en ligne, pour ne pas perdre le cadeau
+    if(!playing&&!frozen){
+      const list=await mkRpc("gift_take",{p_pid:save.pid});
+      (list||[]).forEach(g=>{
+        const n=g.n|0;
+        if(g.kind==="c"||g.kind==="b"){if(info(g.kind,g.item))ownArr(g.kind).push(g.item)}
+        else if(g.kind==="rm_c"){save.owned=save.owned.filter(x=>x!==g.item||x==="neon");if(!save.owned.includes(save.skin)){save.skin="neon";applySkin("neon")}}
+        else if(g.kind==="rm_b"){save.bgOwned=save.bgOwned.filter(x=>x!==g.item||x==="grid");if(!save.bgOwned.includes(save.bg))save.bg="grid"}
+        else if(g.kind==="packs")save.packs.n=Math.max(0,save.packs.n+n);
+        else if(g.kind==="gems")save.gems=Math.max(0,save.gems+n);
+        else if(g.kind==="xp"){if(n>0)addXp(n)}
+        else if(g.kind==="name")save.name=g.item;
+        else if(g.kind==="best"){
+          if(g.item==="ranked"){const v=n?Math.max(100,n):1000;save.elo.r=v;save.elo.peak=Math.max(v,save.elo.peak)}
+          else if(g.item!=="daily")save.bests[g.item]=n;
+        }
+      });
+      if(list&&list.length){persist();hud();packUI();refreshMenu();toast("🎁 Ton compte a été mis à jour par l’admin");
+        if(list.some(g=>g.kind==="rm_b"))location.reload()}
+    }
+  }catch(e){}
+  giftBusy=false;
+}
+setTimeout(giftPoll,1500);setInterval(giftPoll,60000);
 /* --- ouverture / boutons du menu --- */
 /* ============ Pages du menu : elles remplacent l'écran principal ============ */
 const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis et échanges"},account:{t:"Mon compte"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"},admin:{t:"Admin"}};
