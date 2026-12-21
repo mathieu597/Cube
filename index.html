@@ -132,7 +132,6 @@ noscript{display:block;margin:20px;text-align:center}
 .mrow{display:flex;gap:8px}.mrow input{flex:1;min-width:0;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:1rem;user-select:text;-webkit-user-select:text}
 .mrow .main{min-height:44px;padding:0 16px}
 .mp{margin:0 0 8px;font-size:.74rem;line-height:1.45;color:var(--muted)}
-#acCode,#acIn{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:.72rem;padding:8px 10px;resize:none;word-break:break-all;user-select:text;-webkit-user-select:text}
 .fr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:8px 12px;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .fr b{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fr small{grid-column:1;font-size:.7rem;color:var(--muted);line-height:1.4}
@@ -204,7 +203,6 @@ body.playing .tabbar{opacity:.45}
 .mitem i{font-style:normal;color:var(--muted);font-size:1.4rem;line-height:1}
 .nb{font-style:normal;background:#ef4444;color:#fff;border-radius:10px;font-size:.68rem;font-weight:800;padding:2px 8px}
 .tab.on{color:var(--ac2)}
-#acCode,#acIn{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:.8rem;user-select:text;-webkit-user-select:text}
 
 /* --- fidélité : niveau, cadeau, missions, succès, rivalité --- */
 .ret{width:var(--w);display:flex;gap:8px;margin-bottom:8px}
@@ -447,6 +445,10 @@ i.face.mega{animation:megaPulse .9s ease-in-out infinite alternate}
 i.face.mega::after{animation:hue 1.2s linear infinite}
 @keyframes megaPulse{from{transform:scale(.9) rotate(-6deg)}to{transform:scale(1.12) rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){i.face.mega,i.face.mega::after{animation:none}}
+.acf{display:flex;flex-direction:column;gap:8px}
+.acf[hidden]{display:none}
+.acf input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:1rem;user-select:text;-webkit-user-select:text}
+#pg-account .btns{justify-content:flex-start;flex-wrap:wrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap">
@@ -536,7 +538,7 @@ i.face.mega::after{animation:hue 1.2s linear infinite}
     <button class="mr" role="switch" aria-checked="true" id="sndRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zM16.5 9a4 4 0 0 1 0 6"/></svg><span class="lbl">Son</span><span class="sw" aria-hidden="true"></span></button>
     <button class="mr" role="switch" aria-checked="true" id="musRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0zM20 16a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0z"/></svg><span class="lbl">Musique</span><span class="sw" aria-hidden="true"></span></button>
     <button class="mr" role="switch" aria-checked="true" id="animBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3L12 4z"/></svg><span class="lbl">Animations du cube</span><span class="sw" aria-hidden="true"></span></button>
-    <button class="mr" data-page="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/></svg><span class="lbl">Compte et sauvegarde</span><i class="chev"></i></button>
+    <button class="mr" data-page="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/></svg><span class="lbl">Mon compte</span><i class="chev"></i></button>
   </div></div>
 </div>
 </div>
@@ -602,10 +604,6 @@ i.face.mega::after{animation:hue 1.2s linear infinite}
     </section>
 
     <section class="pg msec" id="pg-admin" hidden>
-      <div id="admLock">
-        <p class="mp">Accès réservé. Entre ton mot de passe admin (celui défini dans <code>admin.sql</code>).</p>
-        <div class="mrow"><input id="admPw" type="password" autocomplete="off" placeholder="Mot de passe admin"><button class="main" id="admGo">Entrer</button></div>
-      </div>
       <div id="admTools" hidden>
         <h3>Sur mon compte (cet appareil)</h3>
         <div class="btns" style="justify-content:flex-start;flex-wrap:wrap;margin-bottom:14px">
@@ -618,19 +616,30 @@ i.face.mega::after{animation:hue 1.2s linear infinite}
         </div>
         <div class="mrow" style="margin-top:8px"><input id="admQ" maxlength="16" autocomplete="off" placeholder="Pseudo d’un joueur"><button class="main" id="admFind">Chercher</button></div>
         <div id="admList"></div>
-        <div class="btns" style="justify-content:flex-start;margin-top:14px"><button class="ghost" id="admOut">Verrouiller et oublier le mot de passe</button></div>
       </div>
       <div class="note" id="admNote"></div>
     </section>
 
     <section class="pg msec" id="pg-account" hidden>
-      <p class="mp">Ton compte est lié à cet appareil. Ton code de sauvegarde te permet de retrouver pseudo, packs, skins, progression et place au classement sur un autre téléphone. Ne le partage avec personne.</p>
-      <textarea id="acCode" readonly rows="3" aria-label="Mon code de sauvegarde"></textarea>
-      <div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="acCopy">Copier mon code</button></div>
-      <p class="mp" style="margin-top:12px">Importer un code (remplace les données de cet appareil) :</p>
-      <textarea id="acIn" rows="2" placeholder="Colle ici un code CF1:…"></textarea>
-      <div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="acImp">Importer</button><button class="main" id="acOk" hidden>Oui, remplacer</button></div>
-      <div class="note" id="acNote"></div>
+      <div id="acOut">
+        <p class="mp">Connecte-toi pour retrouver ton pseudo, tes packs, tes skins et ta progression sur tous tes appareils. Pas encore de compte ? Entre ton e-mail, choisis un mot de passe, puis « Créer un compte ».</p>
+        <form id="acForm" class="acf">
+          <input id="acMail" type="email" autocomplete="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail">
+          <input id="acPw" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" aria-label="Mot de passe">
+          <div class="btns"><button class="main" type="submit">Se connecter</button><button class="ghost" type="button" id="acNew">Créer un compte</button></div>
+          <div class="btns"><button class="ghost" type="button" id="acForgot">Mot de passe oublié</button></div>
+        </form>
+      </div>
+      <div id="acLogged" hidden>
+        <p class="mp">Connecté avec <b id="acWho"></b>. Ta progression est enregistrée en ligne automatiquement.</p>
+        <div class="btns"><button class="ghost" type="button" id="acLogout">Se déconnecter</button></div>
+      </div>
+      <form id="acReset" class="acf" hidden>
+        <p class="mp">Choisis ton nouveau mot de passe.</p>
+        <input id="acPw2" type="password" autocomplete="new-password" placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe">
+        <div class="btns"><button class="main" type="submit">Enregistrer</button></div>
+      </form>
+      <div class="note" id="acNote" role="status"></div>
     </section>
 
   </div>
@@ -1229,7 +1238,8 @@ if(!BGS.some(b=>b.id===save.bg&&save.bgOwned.includes(b.id)))save.bg="grid";
 save.packs=Object.assign({n:3,t:Date.now(),opened:0},save.packs&&typeof save.packs==="object"?save.packs:{});
 save.packs.n=Math.max(0,Math.floor(+save.packs.n||0));if(!(save.packs.t>0))save.packs.t=Date.now();
 save.gems=Math.max(0,Math.floor(+save.gems||0));save.av=Math.max(0,Math.min(AVS.length-1,Math.floor(+save.av||0)));
-const persist=()=>{try{localStorage.setItem("cubefleche-save",JSON.stringify(save))}catch(e){}};
+let frozen=false,cloudHook=null; // frozen : la page va se recharger, plus rien ne doit écraser la sauvegarde
+const persist=()=>{if(frozen)return;try{localStorage.setItem("cubefleche-save",JSON.stringify(save))}catch(e){}if(cloudHook)cloudHook()};
 persist();
 
 /* ============ Sons et vibrations ============ */
@@ -2756,7 +2766,6 @@ function refreshMenu(){
   $("miTroph").textContent=ACH.filter(a=>save.ach[a.id]).length+" / "+ACH.length;
   $("miGift").textContent=g.avail?"À récupérer":"Jour "+g.streak;
 }
-function menuAccount(){$("acCode").value=makeCode();$("acNote").textContent="";$("acOk").hidden=true;pendingImport=null}
 
 /* --- amis : annuaire + demandes réciproques, échanges entre amis (Supabase) --- */
 const friendsArr=()=>Array.isArray(save.friends)?save.friends:(save.friends=[]); // anciens amis (liste locale à sens unique)
@@ -3124,46 +3133,153 @@ async function frPoll(){ // vérifie les demandes et les échanges en arrière-p
 setTimeout(frPoll,2500);setInterval(frPoll,60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)frPoll()});
 
-/* --- compte : code de sauvegarde portable --- */
-const CODE_P="CF1:";let pendingImport=null;
-function makeCode(){try{return CODE_P+btoa(unescape(encodeURIComponent(JSON.stringify(save))))}catch(e){return""}}
-function readCode(t){
-  t=String(t||"").replace(/\s+/g,"");
-  if(t.indexOf(CODE_P)!==0||t.length>400000)throw new Error("Ce n’est pas un code de sauvegarde valide.");
-  let o;try{o=JSON.parse(decodeURIComponent(escape(atob(t.slice(CODE_P.length)))))}catch(e){throw new Error("Code illisible : copie-le en entier.")}
-  if(!o||typeof o!=="object"||!Array.isArray(o.owned)||typeof o.pid!=="string"||o.pid.length<8)throw new Error("Ce code ne contient pas de sauvegarde du jeu.");
-  return o;
+/* ============ Compte e-mail + mot de passe (Supabase Auth) et sauvegarde en ligne (voir admin.sql) ============ */
+const AUTH_KEY="cubefleche-auth",REV_KEY="cubefleche-rev",OWNER_KEY="cubefleche-owner",SENT_KEY="cubefleche-sent";
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+let session=null,recovering=false;
+try{session=JSON.parse(lsGet(AUTH_KEY)||"null")}catch(e){}
+let rev=+lsGet(REV_KEY)||0,sent=lsGet(SENT_KEY)||"",pushT=null,syncing=Promise.resolve(),refreshing=null;
+const AC_ERR={invalid_credentials:"E-mail ou mot de passe incorrect.",email_not_confirmed:"Confirme d’abord ton adresse avec le lien reçu par e-mail.",user_already_exists:"Un compte existe déjà avec cet e-mail : utilise « Se connecter ».",weak_password:"Mot de passe trop faible : choisis-en un plus long.",same_password:"Choisis un mot de passe différent de l’ancien.",over_email_send_rate_limit:"Trop d’e-mails envoyés, réessaie plus tard.",over_request_rate_limit:"Trop d’essais, réessaie dans quelques minutes.",email_address_not_authorized:"L’envoi d’e-mails n’est pas encore configuré pour cette adresse.",email_address_invalid:"Adresse e-mail refusée."};
+async function api(path,opt,token){
+  const h={apikey:CFG.supabaseKey,"Content-Type":"application/json"};
+  if(token)h.Authorization="Bearer "+token;
+  const r=await fetch(String(CFG.supabaseUrl).replace(/\/$/,"")+path,{method:opt.method||"POST",headers:h,body:opt.body,keepalive:!!opt.body&&opt.body.length<15000});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const c=j&&(j.error_code||j.code),e=new Error(AC_ERR[c]||(j&&(j.msg||j.message||j.error_description))||("Erreur "+r.status));e.status=r.status;throw e}
+  return j;
 }
-$("acCopy").onclick=async()=>{
-  const t=$("acCode");t.value=makeCode();
-  try{await navigator.clipboard.writeText(t.value);$("acNote").textContent="Code copié. Colle-le dans « Importer » sur ton autre appareil."}
-  catch(e){t.focus();t.select();$("acNote").textContent="Sélectionne le code ci-dessus et copie-le."}
-};
-$("acImp").onclick=()=>{
-  try{
-    const o=readCode($("acIn").value);pendingImport=o;
-    $("acNote").textContent="Code valide : "+(o.name||"Invité")+", "+((o.packs&&o.packs.n)||0)+" packs, "+(o.xp||0)+" XP. Remplacer les données de cet appareil ?";
-    $("acOk").hidden=false;
-  }catch(e){pendingImport=null;$("acOk").hidden=true;$("acNote").textContent=e.message}
-};
-$("acOk").onclick=()=>{
-  if(!pendingImport)return;
-  try{localStorage.setItem("cubefleche-save",JSON.stringify(pendingImport));location.reload()}
-  catch(e){$("acNote").textContent="Impossible d’écrire la sauvegarde sur cet appareil."}
-};
-
-
-/* ============ Admin : réservé au propriétaire (mot de passe vérifié par la base, voir admin.sql) ============ */
-const ADM_KEY="cubefleche-adm";let admSecret="",admOk=false;
-try{admSecret=localStorage.getItem(ADM_KEY)||""}catch(e){}
-const admCall=(fn,args)=>rpcJson(fn,Object.assign({p_secret:admSecret},args||{}));
-function admShow(on){admOk=on;$("admGrp").hidden=!on;if(pageOpen("admin"))renderAdmin()}
-function admForget(){admSecret="";try{localStorage.removeItem(ADM_KEY)}catch(e){}admShow(false)}
-if(ONLINE&&admSecret)rpcJson("adm_check",{p_secret:admSecret}).then(ok=>{if(ok===true)admShow(true);else admForget()}).catch(()=>{}); // hors ligne : on garde le mot de passe
-function renderAdmin(){
-  $("admLock").hidden=admOk;$("admTools").hidden=!admOk;$("admList").textContent="";
-  $("admNote").textContent=ONLINE?"":"Le classement en ligne n’est pas configuré : seuls les outils « Sur mon compte » existent.";
+function setSession(j){
+  session=j?{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}:null;
+  if(session)lsSet(AUTH_KEY,JSON.stringify(session));else lsDel(AUTH_KEY);
 }
+async function getToken(){
+  if(!session)throw new Error("Connecte-toi d’abord.");
+  try{const s=JSON.parse(lsGet(AUTH_KEY)||"null");if(s&&s.uid===session.uid)session=s}catch(e){} // un autre onglet a pu renouveler le jeton
+  if(session.exp>Date.now()+60000)return session.access;
+  refreshing=refreshing||api("/auth/v1/token?grant_type=refresh_token",{body:JSON.stringify({refresh_token:session.refresh})})
+    .then(setSession).catch(e=>{if(e.status>=400&&e.status<500&&e.status!==429){setSession(null);acUI();admShow(false)}throw e}).finally(()=>{refreshing=null});
+  await refreshing;return session.access;
+}
+const userRpc=async(fn,args)=>api("/rest/v1/rpc/"+fn,{body:JSON.stringify(args||{})},await getToken());
+const cloudRow=async()=>(await api("/rest/v1/saves?select=data,rev&user_id=eq."+session.uid,{method:"GET"},await getToken()))[0]||null;
+const validSave=o=>o&&typeof o==="object"&&Array.isArray(o.owned)&&typeof o.pid==="string"&&o.pid.length>=8;
+// texte identique quel que soit l’ordre des clés (la base les réordonne) : évite d’enregistrer quand rien n’a changé
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const setSent=v=>{sent=v;lsSet(SENT_KEY,v)};
+function reloadWith(data,newRev){ // remplace la sauvegarde de l’appareil (null = repartir de zéro) puis recharge
+  if(data&&!lsSet("cubefleche-save",JSON.stringify(data)))throw new Error("Impossible d’écrire la sauvegarde sur cet appareil.");
+  if(!data)lsDel("cubefleche-save");
+  frozen=true;lsDel("cubefleche-best");setSent(data?stable(data):"");lsSet(REV_KEY,String(newRev));
+  if(session)lsSet(OWNER_KEY,session.uid);else lsDel(OWNER_KEY);
+  location.reload();
+}
+async function push(){
+  if(!session||frozen)return;
+  const body=stable(save);if(body===sent)return;
+  const n=await userRpc("save_put",{p_data:JSON.parse(body),p_rev:rev});
+  if(n){rev=n;setSent(body);lsSet(REV_KEY,String(n));return}
+  const row=await cloudRow(); // un autre appareil a enregistré entre-temps : sa version gagne
+  if(!row){rev=0;return}
+  if(!playing&&validSave(row.data))reloadWith(row.data,row.rev);
+}
+async function pull(){
+  if(!session||frozen||playing)return;
+  const row=await cloudRow();
+  if(row&&row.rev>rev&&!playing&&validSave(row.data))reloadWith(row.data,row.rev);
+}
+const queue=fn=>syncing=syncing.catch(()=>{}).then(fn); // une seule synchro à la fois
+const sync=()=>queue(async()=>{if(lsGet(OWNER_KEY)!==(session&&session.uid))return;await pull();await push()}).catch(()=>{}); // hors ligne : on réessaiera
+cloudHook=()=>{if(session&&!pushT)pushT=setTimeout(()=>{pushT=null;sync()},4000)};
+
+async function enter(j){ // après connexion : charge le compte, ou y enregistre la progression de cet appareil
+  setSession(j);
+  const owner=lsGet(OWNER_KEY),row=await cloudRow();
+  if(row){
+    if(!validSave(row.data)){setSession(null);throw new Error("La sauvegarde de ce compte est illisible.")}
+    if(owner!==session.uid&&(save.xp>0||save.name)&&!confirm("Ce compte a déjà une progression. Elle va remplacer celle de cet appareil. Continuer ?")){setSession(null);return}
+    reloadWith(row.data,row.rev);return;
+  }
+  if(owner&&owner!==session.uid){reloadWith(null,0);return} // la progression d’un autre compte n’est pas copiée
+  rev=0;setSent("");lsSet(REV_KEY,"0");lsSet(OWNER_KEY,session.uid);
+  await queue(push);admRefresh();
+}
+function acUI(){
+  $("acReset").hidden=!recovering;
+  $("acOut").hidden=!!session||recovering;$("acLogged").hidden=!session||recovering;
+  $("acWho").textContent=session?session.email:"";
+}
+function menuAccount(){$("acNote").textContent=ONLINE?"":"Les comptes ont besoin de Supabase (voir config.js).";acUI()}
+let acBusy=false;
+async function acRun(fn){
+  if(acBusy||!ONLINE)return;acBusy=true;$("acNote").textContent="Un instant…";
+  try{const msg=await fn();$("acNote").textContent=msg||""}
+  catch(e){$("acNote").textContent=e instanceof TypeError?"Pas de connexion au serveur.":e.message}
+  acBusy=false;acUI();
+}
+const creds=()=>{
+  const email=$("acMail").value.trim(),password=$("acPw").value;
+  if(!/^\S+@\S+\.\S+$/.test(email))throw new Error("Entre une adresse e-mail valide.");
+  if(password.length<6)throw new Error("Le mot de passe doit avoir au moins 6 caractères.");
+  return{email,password};
+};
+const back=()=>"?redirect_to="+encodeURIComponent(location.origin+location.pathname);
+$("acForm").onsubmit=e=>{e.preventDefault();acRun(async()=>{
+  const j=await api("/auth/v1/token?grant_type=password",{body:JSON.stringify(creds())});
+  $("acPw").value="";await enter(j);
+})};
+$("acNew").onclick=()=>acRun(async()=>{
+  const j=await api("/auth/v1/signup"+back(),{body:JSON.stringify(creds())});
+  $("acPw").value="";
+  if(j.access_token){await enter(j);return"Compte créé !"}
+  return"Vérifie ta boîte mail et clique sur le lien pour activer ton compte.";
+});
+$("acForgot").onclick=()=>acRun(async()=>{
+  const email=$("acMail").value.trim();if(!email)throw new Error("Entre d’abord ton adresse e-mail.");
+  await api("/auth/v1/recover"+back(),{body:JSON.stringify({email})});
+  return"Si ce compte existe, un e-mail de réinitialisation vient d’être envoyé.";
+});
+$("acReset").onsubmit=e=>{e.preventDefault();acRun(async()=>{
+  const password=$("acPw2").value;if(password.length<6)throw new Error("Le mot de passe doit avoir au moins 6 caractères.");
+  await api("/auth/v1/user",{method:"PUT",body:JSON.stringify({password})},await getToken());
+  $("acPw2").value="";recovering=false;return"Mot de passe changé.";
+})};
+$("acLogout").onclick=()=>acRun(async()=>{
+  try{await queue(push)}catch(e){if(!confirm("Tes derniers changements n’ont pas pu être enregistrés en ligne. Te déconnecter quand même ?"))return}
+  if(session)try{await api("/auth/v1/logout?scope=local",{},await getToken())}catch(e){}
+  setSession(null);reloadWith(null,0);
+});
+async function authBoot(){
+  const h=new URLSearchParams(location.hash.slice(1)),access=h.get("access_token");
+  if(access||h.get("error_description")){ // retour d’un lien reçu par e-mail
+    history.replaceState(null,"",location.pathname+location.search);
+    if(!access){toast("Lien expiré ou déjà utilisé");return}
+    try{
+      const user=await api("/auth/v1/user",{method:"GET"},access);
+      const j={access_token:access,refresh_token:h.get("refresh_token"),expires_in:+h.get("expires_in"),user};
+      recovering=h.get("type")==="recovery";
+      if(recovering){setSession(j);showPage("account",null)}else await enter(j);
+    }catch(e){toast(e.message)}
+    return;
+  }
+  await admRefresh();await sync();
+}
+window.addEventListener("storage",e=>{if(e.key===AUTH_KEY){let s=null;try{s=JSON.parse(e.newValue||"null")}catch(x){}
+  if((s&&s.uid)!==(session&&session.uid)){frozen=true;location.reload()}}});
+document.addEventListener("visibilitychange",sync);
+setInterval(()=>{if(!document.hidden)sync()},60000);
+
+/* ============ Admin : réservé au compte du propriétaire (vérifié par la base, voir admin.sql) ============ */
+lsDel("cubefleche-adm"); // ancien mot de passe admin
+let admOk=false;
+const admCall=userRpc;
+function admShow(on){admOk=on;$("admGrp").hidden=!on;if(!on&&pageOpen("admin"))closePages()}
+async function admRefresh(){
+  if(!session){admShow(false);return}
+  try{admShow(await userRpc("adm_check")===true)}catch(e){admShow(false)}
+}
+function renderAdmin(){$("admList").textContent="";$("admNote").textContent=""}
 function admRow(text,btns){
   const r=document.createElement("div");r.className="admrow";
   const t=document.createElement("span");t.textContent=text;r.appendChild(t);
@@ -3171,17 +3287,6 @@ function admRow(text,btns){
   $("admList").appendChild(r);return r;
 }
 async function admRun(fn){try{await fn()}catch(e){$("admNote").textContent="Erreur : "+(e&&e.message?e.message.slice(0,160):"réseau")}}
-$("admGo").onclick=()=>admRun(async()=>{
-  const s=$("admPw").value.trim();if(!s)return;
-  $("admNote").textContent="Vérification…";
-  const ok=await rpcJson("adm_check",{p_secret:s});
-  $("admPw").value="";
-  if(ok!==true){$("admNote").textContent="Mot de passe incorrect.";return}
-  admSecret=s;try{localStorage.setItem(ADM_KEY,s)}catch(e){}
-  $("admNote").textContent="";admShow(true);
-});
-$("admPw").addEventListener("keydown",e=>{if(e.key==="Enter")$("admGo").click()});
-$("admOut").onclick=()=>{admForget();renderAdmin();toast("Admin verrouillé")};
 const admMine=(msg)=>{persist();packUI();refreshMenu();toast(msg)};
 $("admP1").onclick=()=>{addPacks(1);admMine("+1 pack")};
 $("admP10").onclick=()=>{addPacks(10);admMine("+10 packs")};
@@ -3213,12 +3318,9 @@ $("admFind").onclick=()=>admRun(async()=>{
       await admCall("adm_grant_paid",{p_pid:x.pid});$("admNote").textContent="Skin payant débloqué pour "+x.name+"."})]
   ]));
 });
-/* accès caché : 7 appuis rapides sur le titre « Réglages » du menu */
-(()=>{let n=0,t=0;$("setH").addEventListener("click",()=>{const now=Date.now();n=now-t>1500?1:n+1;t=now;if(n>=7){n=0;showPage("admin",null)}})})();
-
 /* --- ouverture / boutons du menu --- */
 /* ============ Pages du menu : elles remplacent l'écran principal ============ */
-const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis et échanges"},account:{t:"Compte et sauvegarde"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"},admin:{t:"Admin"}};
+const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis et échanges"},account:{t:"Mon compte"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"},admin:{t:"Admin"}};
 let curPage=null,pageFrom=null;
 const pageOpen=id=>curPage===id;
 function showPage(id,from){ // from : page où revient le bouton retour (null = retour au jeu)
@@ -3422,7 +3524,7 @@ const TIPS={
   trophy:["Succès","Chaque objectif atteint te rapporte une récompense."],
   friends:["Amis","Cherche un joueur par son pseudo pour l’ajouter, puis échange des skins avec lui."],
   prof:["Profil","Ton niveau, tes statistiques et ton équipement."],
-  account:["Compte","Note ton code de sauvegarde : il permet de retrouver ta progression sur un autre appareil."],
+  account:["Compte","Connecte-toi avec ton e-mail pour retrouver ta progression sur un autre appareil."],
   modes:["Modes","Chaque mode a ses règles. Commence par Zen pour t’entraîner sans temps ni vies."]
 };
 let tipId=null;
@@ -3434,7 +3536,8 @@ function showTip(id){
 const hideTip=k=>{save.seen[k]=1;persist();$("tip").hidden=true};
 $("tipOk").onclick=()=>hideTip(tipId);$("tipOff").onclick=()=>hideTip("off");
 ["board","shop","mis"].forEach(id=>new MutationObserver(()=>{if($(id).classList.contains("open"))showTip(id)}).observe($(id),{attributes:true,attributeFilter:["class"]}));
-if(isNew)startTuto();
+if(isNew&&!location.hash.includes("access_token"))startTuto();
+if(ONLINE)authBoot();
 setTimeout(checkPaid,1200);setInterval(checkPaid,60000);
 if(giftInfo().avail)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
 setTimeout(refreshCrowns,1500);setInterval(refreshCrowns,300000);

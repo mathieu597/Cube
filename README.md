@@ -20,10 +20,10 @@ Un cube 3×3 est vu de face. Un repère ou une flèche est posé sur une pièce 
 - **Packs et collection** : plus de pièces ni d’achat. Tu reçois **1 pack toutes les 10 minutes** (même hors ligne, 10 en stock maximum) ; chaque pack contient 3 skins (cubes ou fonds, le dernier au moins Rare). 4 raretés (Commun, Rare, Épique, Légendaire), **56 skins de cube** dont 26 animés et **30 fonds d’écran** animés. L’onglet **Skins** (ex-Boutique) a 2 onglets (Cubes, Fonds) pour équiper tes skins ; les skins verrouillés se trouvent dans les packs
 - Écran de résultat avec partage du score
 - Sons (désactivables), vibration sur mobile, pause quand tu quittes l'onglet
-- **Navigation simplifiée** : la barre du bas a 5 onglets (Jouer, Classement, Collection, **Marché**, Menu). Le **Menu** s’ouvre en feuille, avec des rubriques claires : *Chaque jour* (cadeau, missions, packs), *Jouer* (mode de jeu, amis et échanges, trophées) et *Réglages* (son et animations avec interrupteurs, compte et sauvegarde). Ton profil est en haut de la feuille ; chaque choix ouvre une page avec un bouton retour
+- **Navigation simplifiée** : la barre du bas a 5 onglets (Jouer, Classement, Collection, **Marché**, Menu). Le **Menu** s’ouvre en feuille, avec des rubriques claires : *Chaque jour* (cadeau, missions, packs), *Jouer* (mode de jeu, amis et échanges, trophées) et *Réglages* (son et animations avec interrupteurs, compte). Ton profil est en haut de la feuille ; chaque choix ouvre une page avec un bouton retour
 - **Amis** : cherche un joueur par son pseudo (début du pseudo suffisant) ou touche l'étoile ☆ du classement pour lui envoyer une **demande d'ami** ; quand il accepte, vous êtes amis et tu vois ses meilleurs scores. Chaque joueur s'inscrit tout seul dans un annuaire dès qu'il a un pseudo, donc on peut le trouver même sans score. Tes anciens amis (liste d'avant, à sens unique) restent affichés avec un bouton *Inviter*
 - **Échanges entre amis** : Menu → Amis et échanges → *Échanger* sur un ami. Choisis les skins (doubles) que tu donnes et ceux que tu demandes, avec des éclats en plus si tu veux. Tes objets sont **mis de côté** jusqu'à sa réponse : s'il refuse, si tu annules ou si la proposition expire (7 jours), ils te sont rendus. Il ne peut accepter que s'il possède ce que tu demandes ; les deux côtés reçoivent leurs objets une seule fois. Une pastille rouge prévient des demandes et des propositions reçues (2 trophées : *Entre amis*, *Négociateur*)
-- **Compte et sauvegarde** : un code `CF1:…` à copier pour retrouver pseudo, packs, skins et progression sur un autre appareil (pas de mot de passe ni d’e-mail : il n’y a pas de serveur de comptes)
+- **Compte** : connexion par e-mail et mot de passe ; pseudo, packs, skins et progression sont enregistrés en ligne et retrouvés sur tous les appareils. On peut aussi jouer sans compte
 - Le cube grandit pendant une partie : 4×4 à 60 de série, 5×5 à 90, avec des points bonus ; il revient en 3×3 dès que la série est perdue
 - Animations de passage de niveau, de record et de série
 - Records et skins sauvegardés dans le navigateur (`localStorage`)
@@ -77,6 +77,16 @@ GitHub Pages ne peut pas enregistrer de scores. Le jeu utilise donc [Supabase](h
 - Le classement est basé sur la confiance : le jeu tourne chez le joueur, donc un joueur motivé peut envoyer un faux score. La base limite les valeurs absurdes, mais ne peut pas tout empêcher.
 - Le défi du jour change à minuit UTC (1 h du matin en hiver à Paris, 2 h en été).
 - Un projet Supabase gratuit se met en pause après une semaine sans activité : il suffit de le relancer depuis le tableau de bord.
+
+## Activer les comptes et l’admin
+
+1. Lance d’abord `supabase.sql` (voir plus haut).
+2. **Authentication → Users → Add user → Create new user** : `m01855935@gmail.com`, ton mot de passe, case **Auto Confirm User** cochée.
+3. **SQL Editor** : colle `admin.sql`, puis **Run**.
+4. **Authentication → URL Configuration** : mets l’adresse du jeu dans **Site URL** et dans **Redirect URLs**.
+5. Pour que les autres joueurs puissent créer un compte, au choix :
+   - configurer un **SMTP personnalisé** (Authentication → SMTP Settings) : les e-mails de confirmation et « mot de passe oublié » fonctionnent ;
+   - ou désactiver **Confirm email** (Authentication → Sign In / Providers → Email) : inscription immédiate, mais adresses non vérifiées et pas de « mot de passe oublié ». À faire seulement après les étapes 2 et 3.
 
 ## Technique
 
