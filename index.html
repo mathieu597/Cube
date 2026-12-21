@@ -931,8 +931,26 @@ const LV=[
   {n:"Niveau 3 · File de 2",tm:2,steps:2,roll:true,arrow:true,inv:.3,base:60,time:3.4,c:"#f472b6",g:"rgba(244,114,182,.5)"},
   {n:"Niveau 4 · File de 3",tm:3,steps:3,roll:true,arrow:true,inv:.35,base:70,time:3,tb:.5,c:"#fb923c",g:"rgba(251,146,60,.55)"},
   {n:"Niveau 5 · Piège",tm:4,steps:2,roll:true,arrow:true,inv:.5,base:90,time:3,tb:1,c:"#ef4444",g:"rgba(239,68,68,.55)"},
-  {n:"Niveau 6 · Triple piège",tm:5,steps:3,roll:true,arrow:true,inv:.5,base:110,time:3,tb:1,c:"#fde047",g:"rgba(253,224,71,.55)"}
+  {n:"Niveau 6 · Triple piège",tm:5,steps:3,roll:true,arrow:true,inv:.5,base:110,time:3,tb:1,c:"#fde047",g:"rgba(253,224,71,.55)"},
+  {n:"Chaos",tm:3,steps:2,roll:true,arrow:true,base:60,time:4,c:"#ff2bd6",g:"rgba(255,43,214,.55)"}
 ];
+// flèches du mode Chaos : w = fréquence, col = couleur, ic = petit symbole dessiné en haut à droite
+const CH={
+  n:{w:16,col:"#fff",ic:"",n:"Normale",d:"suis la flèche"},
+  inv:{w:10,col:"#ef4444",ic:"↺",n:"Inverse",d:"sens opposé"},
+  quart:{w:8,col:"#c084fc",ic:"↻",n:"Quart de tour",d:"tourne de 90° vers la droite"},
+  joker:{w:7,col:"#4ade80",ic:"★",n:"Joker",d:"rangée ou colonne, sens libre"},
+  gold:{w:7,col:"#fbbf24",ic:"×3",n:"Dorée",d:"points ×3"},
+  time:{w:7,col:"#34d399",ic:"+3",n:"Chrono",d:"+3 secondes"},
+  ice:{w:6,col:"#7dd3fc",ic:"❄",n:"Glace",d:"chrono gelé 3 s"},
+  bomb:{w:8,col:"#fb923c",ic:"💣",n:"Bombe",d:"vite ! sinon −50 et −3 s"},
+  dbl:{w:8,col:"#f472b6",ic:"×2",n:"Double",d:"à faire deux fois"},
+  ghost:{w:8,col:"#e2e8f0",ic:"👻",n:"Fantôme",d:"elle disparaît, mémorise !"},
+  spin:{w:8,col:"#22d3ee",ic:"🌀",n:"Toupie",d:"attends qu’elle s’arrête"},
+  frenzy:{w:5,col:"#ff2bd6",ic:"🔥",n:"Frénésie",d:"points doublés 6 s"}
+};
+const CW={right:"down",down:"left",left:"up",up:"right"};
+let freezeT=0,frenzyT=0;
 // pièce bonus : sa couleur et sa valeur dépendent du niveau en cours
 const COINS=[
   {v:5,a:"#ffe0b8",b:"#cd7f32",e:"#6b3a0a",c:"#cd7f32"},   // bronze
@@ -943,7 +961,7 @@ const COINS=[
 ];
 const TAPB=10; // bonus de base quand on touche la case de la flèche (× tm du niveau)
 const TIERS=[7,15,24,34,48]; // série nécessaire pour les niveaux 2 à 6
-const lvIdx=()=>streak>=TIERS[4]?5:streak>=TIERS[3]?4:streak>=TIERS[2]?3:streak>=TIERS[1]?2:streak>=TIERS[0]?1:0;
+const lvIdx=()=>MODES[mode].chaos?6:streak>=TIERS[4]?5:streak>=TIERS[3]?4:streak>=TIERS[2]?3:streak>=TIERS[1]?2:streak>=TIERS[0]?1:0;
 
 const MODES={
   chrono:{n:"Chrono",s:"60 secondes pour marquer un maximum",d:"60 secondes, un maximum de points. Une erreur coûte 2 s, les niveaux 4, 5 et 6 rendent du temps.",time:60,lives:0,lim:true,rank:true,bonus:true},
@@ -951,6 +969,7 @@ const MODES={
   subite:{n:"Mort subite",s:"1 seule vie, le temps raccourcit",d:"1 seule vie, et le temps par cible diminue.",time:0,lives:1,lim:true,shrink:true,rank:true},
   daily:{n:"Défi du jour",s:"Mêmes cibles pour tous, un classement par jour",d:"Comme le Chrono, mais avec les mêmes cibles pour tout le monde. Un classement par jour.",time:60,lives:0,lim:true,rank:true,bonus:true,daily:true},
   ranked:{n:"Classé",s:"Duel en ligne 1 contre 1, tu gagnes ou perds de l’Elo",d:"Duel en ligne 1 contre 1 : un matchmaking te trouve un adversaire de ton niveau. 60 secondes, sans regagner de temps : le meilleur score gagne de l’Elo, l’autre en perd.",time:60,lives:0,lim:true,rank:true,bonus:false,elo:true},
+  chaos:{n:"Chaos",s:"12 flèches à effets, tout peut arriver",d:"60 secondes avec des flèches folles : inverse, bombe, glace, double, fantôme, toupie… L’effet de la flèche à jouer s’affiche sous le cube. Hors classement.",time:60,lives:0,lim:true,chaos:true},
   zen:{n:"Zen",s:"Sans temps ni vies, pour s’entraîner",d:"Sans temps ni vies, pour s’entraîner. Pas de progression gagnée.",time:0,lives:0,lim:false,zen:true}
 };
 
@@ -1472,14 +1491,16 @@ function makeMk(s,num){
     const g=x.createRadialGradient(-6,-6,2,0,0,28);g.addColorStop(0,k.a);g.addColorStop(1,k.b);
     x.fillStyle=g;x.strokeStyle=k.e;x.lineWidth=5;x.beginPath();x.arc(0,0,28,0,7);x.fill();x.stroke();
     x.lineWidth=3;x.beginPath();x.arc(0,0,17,0,7);x.stroke();
-  }else if(s.any){x.beginPath();x.arc(0,0,20,0,7);x.stroke();x.fill()}
-  else{if(s.inv)x.fillStyle="#ef4444";x.rotate(-s.rot);x.beginPath();x.moveTo(-28,-9);x.lineTo(2,-9);x.lineTo(2,-23);x.lineTo(32,0);x.lineTo(2,23);x.lineTo(2,9);x.lineTo(-28,9);x.closePath();x.stroke();x.fill()}
+  }else if(s.any&&!s.t){x.beginPath();x.arc(0,0,20,0,7);x.stroke();x.fill()}
+  else{if(s.inv)x.fillStyle="#ef4444";if(s.t)x.fillStyle=CH[s.t].col;x.rotate(-s.rot);x.beginPath();x.moveTo(-28,-9);x.lineTo(2,-9);x.lineTo(2,-23);x.lineTo(32,0);x.lineTo(2,23);x.lineTo(2,9);x.lineTo(-28,9);x.closePath();x.stroke();x.fill()}
   x.restore();
+  if(s.t&&CH[s.t].ic){const ic=s.t==="dbl"?"×"+s.hits:CH[s.t].ic;x.font="bold 34px system-ui,sans-serif";x.textAlign="center";x.lineWidth=6;x.strokeStyle="#000";x.strokeText(ic,100,34);x.fillStyle=CH[s.t].col;x.fillText(ic,100,34)}
   if(num){x.font="bold 30px system-ui,sans-serif";x.textAlign="center";x.lineWidth=5;x.strokeText(num,108,28);x.fillText(num,108,28)}
   const m=new THREE.Mesh(new THREE.PlaneGeometry(.65,.65),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));
   m.renderOrder=10;return m;
 }
 function clearMk(){mk.forEach(m=>{holder.remove(m.mesh);m.mesh.material.map.dispose();m.mesh.material.dispose();m.mesh.geometry.dispose()});mk=[]}
+function chaosLabel(){const s=tg&&tg.steps[tg.i];if(s&&s.t){$("lvl").textContent=CH[s.t].n+" : "+CH[s.t].d;$("lvl").style.setProperty("--lvc",CH[s.t].col);if(s.t==="bomb")tg.limit=2200}}
 function setMarks(){mk.forEach((m,j)=>{m.mesh.visible=j>=tg.i;const d=j-tg.i;m.mesh.material.opacity=d<=0?1:d===1?(m.s.inv?.8:.62):(m.s.inv?.45:.3)})}
 
 function burst(color,n){
@@ -1595,6 +1616,9 @@ function loop(t){
     const d=tg?j-tg.i:0; // 0 = flèche à jouer (grande, pulse), 1 = la suivante, 2 = la dernière (plus petites)
     m.mesh.scale.setScalar(SC*(d<=0?1.5+.05*Math.sin(t/260):d===1?1.05:.85));
   });
+  if(tg)mk.forEach((m,j)=>{const t=m.s.t;if(j!==tg.i||(t!=="ghost"&&t!=="spin"))return;const e=nowP-tg.t0;
+    if(t==="ghost")m.mesh.material.opacity=Math.max(0,Math.min(1,(1100-e)/300));
+    else m.mesh.rotation.z=Math.pow(Math.max(0,1-e/1100),2)*Math.PI*6});
   halos.forEach((h,k)=>{
     const m=tg&&mk[tg.i+k];h.visible=!!m&&m.mesh.visible;
     if(h.visible){h.position.set(m.mesh.position.x,m.mesh.position.y,1.6);
@@ -1664,7 +1688,14 @@ function makeStep(L,coin,used,R,f){ // une cible sur une case libre de la grille
   if(f&&f.cx<N&&f.cy<N&&!used.has(f.cx+","+f.cy)){cx=f.cx;cy=f.cy;k=cx+","+cy}
   else do{cx=Math.floor(R()*N);cy=Math.floor(R()*N);k=cx+","+cy}while(used.has(k));
   used.add(k);
-  const a=ARROWS[KEYS[Math.floor(R()*4)]],inv=!coin&&!!L.inv&&R()<L.inv;
+  const key=KEYS[Math.floor(R()*4)];
+  if(MODES[mode].chaos&&!coin){
+    let r=R()*Object.values(CH).reduce((n,v)=>n+v.w,0),t="n";
+    for(const k in CH){r-=CH[k].w;if(r<0){t=k;break}}
+    const shown=ARROWS[key],a=t==="quart"?ARROWS[CW[key]]:shown;
+    return{cx,cy,ax:a.ax,dir:a.dir,rot:shown.rot,layer:a.ax==="y"?cy:cx,any:t==="joker",coin:false,inv:t==="inv",t,hits:t==="dbl"?2:1,ct:0};
+  }
+  const a=ARROWS[key],inv=!coin&&!!L.inv&&R()<L.inv;
   return{cx,cy,ax:a.ax,dir:a.dir,rot:a.rot,layer:a.ax==="y"?cy:cx,any:coin||!L.arrow,coin:!!coin,inv,ct:Math.min(cur,4)};
 }
 function addMarks(steps){
@@ -1673,7 +1704,7 @@ function addMarks(steps){
 }
 function limitFor(L,coin){
   const M=MODES[mode];if(!M.lim)return 0;
-  let lim=(coin?4:L.time)*1000;if(M.shrink&&!coin)lim=Math.max(1800,lim-nMoves*120);return lim;
+  if(M.chaos)return 4000;let lim=(coin?4:L.time)*1000;if(M.shrink&&!coin)lim=Math.max(1800,lim-nMoves*120);return lim;
 }
 function rollNext(){ // la 1re flèche est faite : la 2e devient la 1re, une nouvelle arrive en dernière position
   const L=LV[cur],M=MODES[mode];
@@ -1683,7 +1714,7 @@ function rollNext(){ // la 1re flèche est faite : la 2e devient la 1re, une nou
   tg.steps.push(makeStep(L,coin,new Set(tg.steps.map(x=>x.cx+","+x.cy)),R));
   clearMk();addMarks(tg.steps);
   const now=performance.now();tg.i=0;tg.t0=now;tg.st0=now;tg.limit=limitFor(L,tg.steps[0].coin);
-  setMarks();
+  setMarks();chaosLabel();
 }
 
 function newTarget(coin){
@@ -1708,6 +1739,7 @@ function newTarget(coin){
   const now=performance.now();
   tg={steps,i:0,t0:now,st0:now,limit:lim};
   setMarks();setLevelLook(L);$("lvl").textContent=L.n+(N>3?" · "+N+"×"+N:"");
+  chaosLabel();
 }
 
 function judge(ax,layer,dir){
@@ -1720,9 +1752,15 @@ function judge(ax,layer,dir){
     else $("msg").textContent="La pièce a disparu…";
     advance();hud();return;
   }
+  if(ok&&s.hits>1){ // flèche double : premier des deux coups
+    s.hits--;clearMk();addMarks(tg.steps);setMarks();tg.t0=performance.now();sfx.pop();fx(true,"Encore !");$("msg").textContent="Encore une fois !";return;
+  }
   if(ok){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
-    const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*(1+.25*(N-3))),g=0;
+    const pts=Math.round((LV[cur].base+bonus)*multOf(streak)*(1+.25*(N-3))*(s.t==="gold"?3:s.t==="bomb"?2:1)*(performance.now()<frenzyT?2:1)),g=0;
+    if(s.t==="time")left=Math.min(75,left+3);
+    if(s.t==="ice")freezeT=performance.now()+3000;
+    if(s.t==="frenzy")frenzyT=performance.now()+6000;
     streak++;maxStreak=Math.max(maxStreak,streak);score+=pts;if(!M.zen)mEvt("streak",streak);
     if(ghost&&!ghost.passed&&score>ghostNow()){ghost.passed=true;toast("Tu passes devant "+ghost.name+" !")}save.coins+=g;runCoins+=g;persist();
     burst(LV[cur].c,streak>=10?22:12);punch=Math.max(punch,.6);bgFlash=Math.max(bgFlash,.25);sfx.ok();fx(true,"+"+pts);
@@ -1752,10 +1790,12 @@ function judge(ax,layer,dir){
     if(M.lives){lives--;fx(false,"♥ −1");$("msg").textContent=why+" Une vie en moins.";if(lives<=0){stop();return}}
     else if(M.zen){fx(false,"Raté");$("msg").textContent=why}
     else{score=Math.max(0,score-10);let pen=" −10";if(M.time){left=Math.max(0,left-2);if(duel)duel.endAt-=2000;pen+=" · −2 s"}fx(false,"−10");$("msg").textContent=why+pen}
+    if(s.t==="bomb")boomPenalty();
     next();
   }
   hud();
 }
+function boomPenalty(){score=Math.max(0,score-50);left=Math.max(0,left-3);shake=2;punch=-1;fx(false,"💥 −50");$("msg").textContent="Boum ! −50 points et −3 s"}
 
 function tick(){
   if(!tg)return;
@@ -1770,17 +1810,18 @@ function tick(){
     else{
       streak=0;sfx.ko();$("msg").textContent="Trop lent !";
       if(M.lives){lives--;fx(false,"♥ −1");$("msg").textContent="Trop lent ! Une vie en moins.";if(lives<=0){stop();return}}
+      if(tg.steps[tg.i].t==="bomb")boomPenalty();
       next();
     }
   }
-  if(M.time&&!duel){left-=dt/1000;if(left<=0){left=0;stop();return}}
+  if(M.time&&!duel){if(now>=freezeT)left-=dt/1000;if(left<=0){left=0;stop();return}}
   hud();
 }
 
 function start(){
   const M=MODES[mode];
   closeAll();closePages();popTo(false);
-  playing=true;score=0;streak=0;maxStreak=0;cur=0;nMoves=0;targetNo=0;runCoins=0;left=M.time;lives=M.lives;
+  playing=true;score=0;streak=0;maxStreak=0;cur=0;nMoves=0;targetNo=0;runCoins=0;left=M.time;lives=M.lives;freezeT=0;frenzyT=0;if(M.chaos)cur=6;
   runDay=dayKey();lastTick=performance.now();noteBuf=[];ensureMissions();
   $("go").textContent="Terminer";anim=null;animBlock=0;recFired=false;runBest=getBest(mode);
   if(N!==3||builtN!==3){setSize(3);buildCube()}
@@ -2521,7 +2562,7 @@ $("bref").onclick=loadBoard;
 
 /* ============ Menu (tiroir) : modes, profil, amis, compte ============ */
 function refreshMenu(){
-  const MODE_GROUPS=[["Scores",["chrono","survie","subite"]],["Avec les autres",["daily","ranked"]],["S’entraîner",["zen"]]];
+  const MODE_GROUPS=[["Scores",["chrono","survie","subite"]],["Avec les autres",["daily","ranked"]],["Délire",["chaos"]],["S’entraîner",["zen"]]];
   const bar=$("modeBar");
   if(bar){bar.textContent="";const a=document.createElement("span"),b=document.createElement("b"),c=document.createElement("i");a.className="k";a.textContent="Mode";b.textContent=MODES[mode].n;c.className="chev";bar.append(a,b,c)}
   const list=$("mList");if(!list)return;list.textContent="";
