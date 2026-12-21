@@ -2418,7 +2418,7 @@ $("sndRow").onclick=()=>$("snd").click();
 /* ============ Musique générée (aucun fichier) : calme au repos, rythmée en partie ============ */
 const MUS={
   chill:{bpm:76,ch:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]]},
-  game:{bpm:126,ch:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]},
+  game:{bpm:110,sub:2,ch:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]}, // synthwave, en doubles croches
   chaos:{bpm:150,ch:[[57,60,64],[58,62,65],[55,58,62],[56,60,63]]}
 };
 let musBus=null,musName="",musStep=0,musNext=0,musNoise=null;
@@ -2433,7 +2433,16 @@ function hit(t,d,freq,vol){ // caisse claire et charleston : bruit filtré
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(musBus);s.start(t);s.stop(t+d);
 }
 function kick(t){const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(musBus);o.start(t);o.stop(t+.18)}
+function synthStep(i,t,e){ // e = durée d’une double croche
+  const c=MUS.game.ch[Math.floor(i/16)%4],s=i%16;
+  if(s===0)c.forEach(m=>note_(m,t,e*16,"sawtooth",.007,.3));
+  if(s%4===0)kick(t);
+  if(s===4||s===12)hit(t,.18,1500,.07);
+  if(s%4===2)hit(t,.04,7000,.035);
+  if(s%2===0){note_(c[0]-24,t,e*1.8,"sawtooth",.045);note_(c[[0,1,2,1][(s/2)%4]]+12,t,e*2,"square",.016)}
+}
 function playStep(k,i,t,e){ // i = croche, 8 par accord ; e = durée d’une croche
+  if(k==="game")return synthStep(i,t,e);
   const c=MUS[k].ch[Math.floor(i/8)%4],s=i%8;
   if(k==="chill"){
     if(s===0){c.forEach(m=>note_(m,t,e*8.5,"sine",.018,.6));note_(c[0]-12,t,e*7,"triangle",.035,.05)}
@@ -2457,7 +2466,7 @@ function musicTick(){
   if(!want||actx.state!=="running")return;
   // en partie, le tempo suit la difficulté (×1 à ×6) : jusqu’à +60 %
   const diff=playing?LV[cur].tm:1;
-  const e=30/(MUS[want].bpm*(want==="chaos"?1:1+.12*(diff-1)));if(musNext<now)musNext=now+.05;
+  const e=30/(MUS[want].bpm*(want==="chaos"?1:1+.12*(diff-1)))/(MUS[want].sub||1);if(musNext<now)musNext=now+.05;
   while(musNext<now+.25){playStep(want,musStep++,musNext,e);musNext+=e}
 }
 function musicStart(){ // les navigateurs exigent un premier geste avant tout son
