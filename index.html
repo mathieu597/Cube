@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cube Flèche – jeu de réflexes en 3D avec classement</title>
+<title>Flèkub – jeu de réflexes en 3D avec classement</title>
 <meta name="description" content="Cube 3×3 en 3D : fais glisser la rangée désignée par le repère ou la flèche. 4 niveaux, défi du jour, classement en ligne et skins animés.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Flèkub">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='8' width='84' height='84' rx='18' fill='%230b1020'/%3E%3Crect x='24' y='24' width='52' height='52' rx='10' fill='%2322d3ee'/%3E%3C/svg%3E">
 <style>
@@ -524,7 +525,7 @@ i.face.mega::after{animation:hue 3s linear infinite}
 <body>
 <div class="top">
   <div class="topl">
-    <h1>Cube Flèche</h1>
+    <h1>Flèkub</h1>
   </div>
   <div class="topr">
     <button id="who" aria-label="Changer de pseudo"><span id="whoName">Invité</span></button>
@@ -3334,7 +3335,8 @@ async function errText(r){let t="";try{t=(await r.text()).slice(0,140)}catch(e){
 /* ===== Installation sur l'écran d'accueil (Android) ===== */
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 let instEvt=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;$("instw").hidden=false});
+const isAndroid=/android/i.test(navigator.userAgent),isApp=matchMedia("(display-mode: standalone)").matches;
+addEventListener("beforeinstallprompt",e=>{if(!isAndroid||isApp)return;e.preventDefault();instEvt=e;$("instw").hidden=false});
 addEventListener("appinstalled",()=>{instEvt=null;$("instw").hidden=true});
 $("inst").onclick=async()=>{if(!instEvt)return;const e=instEvt;instEvt=null;$("instw").hidden=true;e.prompt()};
 /* ===== Joueurs en ligne : signal toutes les 25 s tant que la page est visible ===== */
@@ -4230,9 +4232,9 @@ $("rAgain").onclick=()=>{closeOv("result");launch()};
 $("rBoard").onclick=()=>{closeOv("result");openBoard(lastRun&&lastRun.mode)};
 $("rShare").onclick=async()=>{
   if(!lastRun)return;
-  const txt=`J’ai fait ${lastRun.score} points à Cube Flèche (${MODES[lastRun.mode].n}) ! Peux-tu me battre ?`;
+  const txt=`J’ai fait ${lastRun.score} points à Flèkub (${MODES[lastRun.mode].n}) ! Peux-tu me battre ?`;
   try{
-    if(navigator.share){await navigator.share({title:"Cube Flèche",text:txt,url:location.href})}
+    if(navigator.share){await navigator.share({title:"Flèkub",text:txt,url:location.href})}
     else{await navigator.clipboard.writeText(txt+" "+location.href);$("rRank").textContent="Texte copié, colle-le où tu veux !"}
   }catch(e){}
 };
