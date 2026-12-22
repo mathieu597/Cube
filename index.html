@@ -82,6 +82,30 @@ details.hint p{margin:8px 0 0;line-height:1.5}
 #skins{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .shtools{display:flex;gap:8px;margin:0 0 10px}.shtools select{flex:1;min-width:0;box-sizing:border-box;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:.82rem;font-weight:600}
 .shpager{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 2px}.shpager span{font-size:.82rem;font-weight:700;text-align:center}.shpager .chip{min-width:46px;padding:0 12px}.shpager .chip:disabled{opacity:.35;cursor:default}
+.cuEd{display:flex;flex-direction:column;gap:12px}
+.cuRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cuRow small{flex:1;font-weight:700;min-width:80px}
+.cuNet{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,auto);gap:6px}
+.cuMini{display:grid;gap:1px;padding:3px;border-radius:8px;border:2px solid var(--line);background:#0b1020;aspect-ratio:1;cursor:pointer;min-width:0}
+.cuMini.on{border-color:var(--ac2);box-shadow:0 0 0 2px var(--ac2)}
+.cuC{border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.5rem;min-width:0;min-height:0;overflow:hidden;line-height:1}
+.cuC.def{opacity:.5}
+.cuFaceT{font-weight:800;font-size:.9rem}
+.cuFace{display:grid;gap:5px;padding:8px;border-radius:16px;background:#0b1020;width:min(100%,320px);aspect-ratio:1;margin:0 auto;box-sizing:border-box}
+.cuC.big{border-radius:8px;font-size:1.5rem;cursor:pointer;border:2px solid transparent}
+.cuC.big.sel{border-color:#fff;box-shadow:0 0 0 3px var(--ac2)}
+.cuP{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.cuP h4{margin:0;font-size:.82rem}
+.cuPal,.cuEm,.cuThs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cuSwb{width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+.cuEm button{font-size:1.4rem;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;padding:0}
+.cuSk{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cuSk b{flex:1;font-size:.85rem;min-width:90px}
+.cuTh{position:relative;width:64px;height:64px;border-radius:12px;border:2px solid var(--line);background-size:cover;background-position:center;cursor:pointer}
+.cuTh.on{border-color:var(--ac2);box-shadow:0 0 0 2px var(--ac2)}
+.cuTh i{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#ef4444;color:#fff;font-style:normal;font-size:.8rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--card)}
+.cuP input[type=color]{width:44px;height:36px;border:none;background:none;padding:0;cursor:pointer}
+.cuP input[type=text]{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit}
+#fbText{width:100%;box-sizing:border-box;min-height:150px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;resize:vertical;margin:10px 0 6px}
+.fbRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .skh{grid-column:1/-1;margin:6px 0 0;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .sk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .sk.eq{border-color:var(--ac2);box-shadow:0 0 0 1px var(--ac2)}
@@ -536,6 +560,7 @@ i.face.mega::after{animation:hue 3s linear infinite}
   <div class="mgrp"><h3>Jouer</h3><div class="mbox">
     <button class="mr" data-page="modes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span class="lbl">Mode de jeu</span><span class="val" id="miMode"></span><i class="chev"></i></button>
     <button class="mr" data-page="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2.4-1.6-4.4-4-5"/></svg><span class="lbl">Amis et échanges</span><em class="nb" id="frDot" hidden>0</em><i class="chev"></i></button>
+    <button class="mr" id="cuBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="lbl">Personnaliser mon cube</span><i class="chev"></i></button>
     <button class="mr" data-page="trophy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/></svg><span class="lbl">Trophées</span><span class="val" id="miTroph"></span><i class="chev"></i></button>
   </div></div>
 
@@ -547,6 +572,7 @@ i.face.mega::after{animation:hue 3s linear infinite}
     <button class="mr" role="switch" aria-checked="true" id="sndRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zM16.5 9a4 4 0 0 1 0 6"/></svg><span class="lbl">Son</span><span class="sw" aria-hidden="true"></span></button>
     <button class="mr" role="switch" aria-checked="true" id="musRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0zM20 16a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0z"/></svg><span class="lbl">Musique</span><span class="sw" aria-hidden="true"></span></button>
     <button class="mr" role="switch" aria-checked="true" id="animBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3L12 4z"/></svg><span class="lbl">Animations du cube</span><span class="sw" aria-hidden="true"></span></button>
+    <button class="mr" data-page="feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5"/></svg><span class="lbl">Recommandations</span><i class="chev"></i></button>
     <button class="mr" data-page="account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/></svg><span class="lbl">Mon compte</span><i class="chev"></i></button>
   </div></div>
 </div>
@@ -624,6 +650,14 @@ i.face.mega::after{animation:hue 3s linear infinite}
           <div class="admg"><button class="ghost" id="admP1">+1 pack</button><button class="ghost" id="admP10">+10 packs</button><button class="ghost" id="admXp">+500 XP</button><button class="ghost" id="admAll">Tout débloquer</button></div></div>
         <div class="admc adm-x"><h3>Tester les animations</h3><div class="admg" id="admFx"></div></div>
       </div>
+    </section>
+
+    <section class="pg msec" id="pg-feedback" hidden>
+      <p class="note">Une idée, un bug, une envie de skin ou de mode de jeu ? Écris-nous : chaque message est lu.</p>
+      <div class="tabs" id="fbKinds"></div>
+      <textarea id="fbText" maxlength="1000" placeholder="Décris ton idée ou ce qui ne va pas…" aria-label="Ta recommandation"></textarea>
+      <div class="fbRow"><small id="fbCount">0 / 1000</small><button class="chip on" id="fbSend">Envoyer</button></div>
+      <p class="note" id="fbNote"></p>
     </section>
 
     <section class="pg msec" id="pg-account" hidden>
@@ -793,8 +827,8 @@ function buildCube(){
   for(let ix=0;ix<N;ix++)for(let iy=0;iy<N;iy++)for(let iz=0;iz<N;iz++){
     const m=new THREE.Mesh(bodyG,bodyM);m.position.set(ix-OFF,iy-OFF,iz-OFF);
     const p=[ix,iy,iz];
-    DIRS.forEach(d=>{const i=d.findIndex(v=>v!==0);if(p[i]!==(d[i]>0?N-1:0))return;
-      const s=new THREE.Mesh(stG,stM),n=new THREE.Vector3(...d);
+    DIRS.forEach((d,di)=>{const i=d.findIndex(v=>v!==0);if(p[i]!==(d[i]>0?N-1:0))return;
+      const s=new THREE.Mesh(stG,stM),n=new THREE.Vector3(...d);s.userData.pk=pieceKey(di,ix,iy,iz,N);
       s.position.copy(n).multiplyScalar(.485);s.lookAt(n.clone().multiplyScalar(2));m.add(s)});
     cube.add(m);cubies.push(m);
   }
@@ -1258,7 +1292,7 @@ if(!save.bgOwned.includes("grid"))save.bgOwned.unshift("grid");
 if(!BGS.some(b=>b.id===save.bg&&save.bgOwned.includes(b.id)))save.bg="grid";
 save.packs=Object.assign({n:3,t:Date.now(),opened:0},save.packs&&typeof save.packs==="object"?save.packs:{});
 save.packs.n=Math.max(0,Math.floor(+save.packs.n||0));if(!(save.packs.t>0))save.packs.t=Date.now();
-save.gems=Math.max(0,Math.floor(+save.gems||0));delete save.av;if(typeof save.photo!=="string"||save.photo.length>60000||!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(save.photo))save.photo="";
+save.gems=Math.max(0,Math.floor(+save.gems||0));pcClean();delete save.av;if(typeof save.photo!=="string"||save.photo.length>60000||!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(save.photo))save.photo="";
 let frozen=false,cloudHook=null; // frozen : la page va se recharger, plus rien ne doit écraser la sauvegarde
 const persist=()=>{if(frozen)return;try{localStorage.setItem("cubefleche-save",JSON.stringify(save))}catch(e){}if(cloudHook)cloudHook()};
 persist();
@@ -1968,6 +2002,47 @@ function previewFx(id){ // ferme les fenêtres et joue l’effet sur le cube
 }
 
 /* ============ Skins ============ */
+/* ===== Personnalisation du cube : chaque petit carré peut avoir sa couleur, un emoji ou une photo ===== */
+function pieceKey(fd,ix,iy,iz,n){const m=n-1;let r,c; // face (0 droite, 1 gauche, 2 haut, 3 bas, 4 devant, 5 derrière), ligne et colonne vues de l’extérieur
+  switch(fd){case 0:c=m-iz;r=m-iy;break;case 1:c=iz;r=m-iy;break;case 2:c=ix;r=iz;break;case 3:c=ix;r=m-iz;break;case 4:c=ix;r=m-iy;break;default:c=m-ix;r=m-iy}
+  return fd+":"+r+":"+c}
+function pcClean(){ // vérifie ce qui vient de la sauvegarde (appareil ou cloud)
+  const hexRe=/^#[0-9a-f]{6}$/i;
+  save.photos=(Array.isArray(save.photos)?save.photos:[]).slice(0,6).map(p=>typeof p==="string"&&p.length<=26000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)?p:"");
+  while(save.photos.length&&!save.photos[save.photos.length-1])save.photos.pop();
+  const out={},src=save.pieces&&typeof save.pieces==="object"?save.pieces:{};
+  for(const n of [3,4,5]){const o=src[n];if(!o||typeof o!=="object")continue;const set={};
+    for(const k of Object.keys(o).slice(0,200)){const m=/^([0-5]):(\d):(\d)$/.exec(k);if(!m||+m[2]>=n||+m[3]>=n)continue;const p=o[k];if(!p||typeof p!=="object")continue;
+      if(p.t==="c"&&typeof p.v==="string"&&hexRe.test(p.v))set[k]={t:"c",v:p.v.toLowerCase()};
+      else if(p.t==="e"&&typeof p.v==="string"&&p.v.length>0&&p.v.length<=12&&typeof p.bg==="string"&&hexRe.test(p.bg))set[k]={t:"e",v:p.v,bg:p.bg.toLowerCase()};
+      else if(p.t==="p"&&Number.isInteger(p.v)&&save.photos[p.v]){const q={t:"p",v:p.v};
+        if(Array.isArray(p.tile)&&p.tile.length===3&&p.tile.every(Number.isInteger)&&p.tile[2]===n&&p.tile[0]>=0&&p.tile[0]<n&&p.tile[1]>=0&&p.tile[1]<n)q.tile=p.tile;set[k]=q}}
+    if(Object.keys(set).length)out[n]=set}
+  save.pieces=out;if(typeof save.pcOn!=="boolean")save.pcOn=true;
+}
+const PCM=new Map(),PCI=new Map();let PCT=[];
+function pcImg(i,cb){let im=PCI.get(i);if(!im){im=new Image();im.ok=false;im.cbs=[];im.onload=()=>{im.ok=true;im.cbs.splice(0).forEach(f=>f())};im.src=save.photos[i];PCI.set(i,im)}
+  if(im.ok)cb();else im.cbs.push(cb);return im}
+function pcCanvasTex(draw){const k=document.createElement("canvas");k.width=k.height=128;draw(k.getContext("2d"),128);
+  const t=new THREE.CanvasTexture(k);t.offset.set(.5,.5);t.repeat.set(1/.81,1/.81);PCT.push(t);return t} // le carré va de -0,405 à +0,405 : on recale l’image dessus
+function pcMaterial(p){
+  const key=p.t+"|"+p.v+"|"+(p.bg||"")+"|"+(p.tile||"");let m=PCM.get(key);if(m)return m;
+  if(p.t==="c"){const c=new THREE.Color(p.v);m=new THREE.MeshLambertMaterial({color:c.clone().multiplyScalar(.85),emissive:c.clone().multiplyScalar(.1)})}
+  else{let tex;
+    if(p.t==="e")tex=pcCanvasTex((x,s)=>{x.fillStyle=p.bg;x.fillRect(0,0,s,s);x.font="84px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(p.v,s/2,s/2+6)});
+    else{if(!save.photos[p.v])return null;
+      tex=pcCanvasTex((x,s)=>{x.fillStyle="#222";x.fillRect(0,0,s,s)});
+      pcImg(p.v,()=>{const x=tex.image.getContext("2d"),im=PCI.get(p.v),q=Math.min(im.naturalWidth,im.naturalHeight),ox=(im.naturalWidth-q)/2,oy=(im.naturalHeight-q)/2;
+        if(p.tile){const t=q/p.tile[2];x.drawImage(im,ox+p.tile[1]*t,oy+p.tile[0]*t,t,t,0,0,128,128)}else x.drawImage(im,ox,oy,q,q,0,0,128,128);tex.needsUpdate=true})}
+    m=new THREE.MeshLambertMaterial({map:tex,color:0xb4b4b4})} // un peu assombri : la lumière de la scène ferait virer les couleurs claires au blanc
+  PCM.set(key,m);return m}
+function applyPieces(){
+  PCM.forEach(m=>m.dispose());PCM.clear();PCT.forEach(t=>t.dispose());PCT=[];
+  const set=save.pcOn!==false&&save.pieces&&save.pieces[builtN];if(!set)return;
+  const used=new Set();
+  cubies.forEach(c=>c.children.forEach(s=>{const p=set[s.userData.pk];if(!p)return;const m=pcMaterial(p);if(m){s.material=m;used.add(s)}}));
+  if(used.size)AM=AM.filter(a=>!used.has(a.s));
+}
 let AM=[],AN=null;
 /* Neige à l’intérieur des carrés colorés (Zéro absolu) : calculée dans le matériau du carré, donc jamais sur les lignes noires entre eux */
 const SNOWT={value:0};
@@ -2007,6 +2082,7 @@ function applySkin(id){
     }else s.material=stM;
     n++;
   }));
+  applyPieces();
 }
 
 /* ============ Animations spéciales : niveau, record, série ============ */
@@ -2490,11 +2566,118 @@ function renderPager(pages,total){
   const sp=document.createElement("span");sp.textContent="Page "+(shopPage+1)+" / "+pages+" · "+total+" objets";
   P.append(mk("‹",-1,"Page précédente"),sp,mk("›",1,"Page suivante"));
 }
+/* ===== Onglet « Personnaliser » de la Collection ===== */
+const PC_EMOJI="🔥 ⚡ 💎 ⭐ 🌙 ☀️ ❄️ 🌸 🍀 🍒 🍋 🍇 🐉 🦊 🐱 🐶 🐼 🦄 👾 🤖 💀 👑 🎯 🚀 🎲 ❤️ 💜 💙 💚 💛 🧡 🖤 🤍 🌈 🌊 🍕 🍩 ⚽ 🏆 🎵 🧊 ✨ 💥 🎃 🎄 🐝".split(" ");
+const PC_COLORS=["#ef4444","#f97316","#facc15","#84cc16","#22c55e","#14b8a6","#22d3ee","#3b82f6","#6366f1","#a855f7","#ec4899","#f43f5e","#ffffff","#cbd5e1","#64748b","#1e293b","#0b0b0f","#92400e"];
+const PC_FACES=[["Droite",0],["Gauche",1],["Haut",2],["Bas",3],["Devant",4],["Derrière",5]];
+const cu={n:3,face:4,sel:new Set(),tab:"c",color:"#22d3ee",bg:"#f1f5f9",ph:-1};
+const cuKey=(fd,r,c)=>fd+":"+r+":"+c,cuSetOf=n=>save.pieces[n]||(save.pieces[n]={});
+function skinBaseHex(){const k=SK.find(x=>x.id===save.skin)||SK[0];return k.c!==undefined?"#"+k.c.toString(16).padStart(6,"0"):(k.fx?(k.fx[1]||k.fx[0]):"#475569")}
+function cuCell(p){const e=document.createElement("div");e.className="cuC";
+  if(!p||save.pcOn===false){e.classList.add("def");e.style.background=skinBaseHex()}
+  else if(p.t==="c")e.style.background=p.v;
+  else if(p.t==="e"){e.style.background=p.bg;e.textContent=p.v}
+  else if(save.photos[p.v]){const u='url("'+save.photos[p.v]+'")';
+    if(p.tile){const n=p.tile[2],pc=n>1?100/(n-1):0;e.style.background=u+" "+(p.tile[1]*pc)+"% "+(p.tile[0]*pc)+"%/"+(n*100)+"% "+(n*100)+"% no-repeat"}
+    else e.style.background=u+" center/cover no-repeat"}
+  return e}
+function cuCommit(){if(save.pcOn===false)save.pcOn=true;
+  for(const n of Object.keys(save.pieces))if(!Object.keys(save.pieces[n]).length)delete save.pieces[n];
+  persist();cuDrawNet();cuDrawFace();cuDrawOn();if(builtN===cu.n)applySkin(save.skin)}
+function cuApply(fn){if(!cu.sel.size){toast("Touche d’abord un ou plusieurs carrés.");return}
+  const set=cuSetOf(cu.n);cu.sel.forEach(k=>{const p=fn(k);if(p)set[k]=p});cuCommit()}
+function cuDrawSizes(){const h=$("cuSizes");h.textContent="";
+  [3,4,5].forEach(n=>{const b=document.createElement("button");b.className="chip"+(n===cu.n?" on":"");b.textContent=n+"×"+n;b.onclick=()=>{cu.n=n;cu.sel.clear();cuDraw()};h.appendChild(b)})}
+function cuDrawNet(){const h=$("cuNet");h.textContent="";const pos={2:[2,1],1:[1,2],4:[2,2],0:[3,2],5:[4,2],3:[2,3]},set=save.pieces[cu.n]||{};
+  PC_FACES.forEach(([nm,fd])=>{const f=document.createElement("button");f.className="cuMini"+(fd===cu.face?" on":"");f.setAttribute("aria-label","Face "+nm);
+    f.style.gridColumn=pos[fd][0];f.style.gridRow=pos[fd][1];f.style.gridTemplateColumns="repeat("+cu.n+",1fr)";
+    for(let r=0;r<cu.n;r++)for(let c=0;c<cu.n;c++)f.appendChild(cuCell(set[cuKey(fd,r,c)]));
+    f.onclick=()=>{cu.face=fd;cuDrawNet();cuDrawFace()};h.appendChild(f)})}
+function cuCount(){$("cuCount").textContent=cu.sel.size?cu.sel.size+" carré"+(cu.sel.size>1?"s":"")+" choisi"+(cu.sel.size>1?"s":""):"Aucun carré choisi"}
+function cuDrawFace(){const h=$("cuFace"),set=save.pieces[cu.n]||{};h.textContent="";h.style.gridTemplateColumns="repeat("+cu.n+",1fr)";
+  $("cuFaceT").textContent="Face : "+PC_FACES.find(f=>f[1]===cu.face)[0];
+  for(let r=0;r<cu.n;r++)for(let c=0;c<cu.n;c++){const k=cuKey(cu.face,r,c),e=cuCell(set[k]);e.classList.add("big");if(cu.sel.has(k))e.classList.add("sel");
+    e.onclick=()=>{if(cu.sel.has(k))cu.sel.delete(k);else cu.sel.add(k);e.classList.toggle("sel");cuCount()};h.appendChild(e)}
+  cuCount()}
+function cuDrawOn(){const b=$("cuOn");b.textContent=save.pcOn!==false?"Activée":"Désactivée";b.classList.toggle("on",save.pcOn!==false)}
+function cuDrawTabs(){const h=$("cuTabs");h.textContent="";
+  [["c","Couleur"],["s","Mes skins"],["e","Emoji"],["p","Photo"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===cu.tab?" on":"");b.textContent=n;b.onclick=()=>{cu.tab=k;cuDrawTabs();cuDrawPanel()};h.appendChild(b)})}
+const cuHex=k=>"#"+k.c.toString(16).padStart(6,"0");
+function cuPalette(host,cur,pick){PC_COLORS.forEach(h=>{const b=document.createElement("button");b.className="cuSwb";b.style.background=h;b.setAttribute("aria-label","Couleur "+h);b.onclick=()=>pick(h);host.appendChild(b)});
+  const ci=document.createElement("input");ci.type="color";ci.value=cur;ci.setAttribute("aria-label","Couleur libre");ci.onchange=()=>pick(ci.value);host.appendChild(ci)}
+function pcPhotoData(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{try{const k=document.createElement("canvas");k.width=k.height=192;const x=k.getContext("2d"),m=Math.min(im.naturalWidth,im.naturalHeight);
+    x.fillStyle="#fff";x.fillRect(0,0,192,192);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,192,192);URL.revokeObjectURL(u);
+    let q=.82,d=k.toDataURL("image/jpeg",q);while(d.length>24000&&q>.4){q-=.12;d=k.toDataURL("image/jpeg",q)}
+    d.length>26000?ko(new Error("big")):ok(d)}catch(e){ko(e)}};
+  im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};im.src=u})}
+function cuDrawPanel(){const h=$("cuPanel");h.textContent="";const P=document.createElement("div");P.className="cuP";h.appendChild(P);
+  const add=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;P.appendChild(e);return e};
+  if(cu.tab==="c"){add("h4","","Une couleur au choix");const r=add("div","cuPal");cuPalette(r,cu.color,v=>{cu.color=v;cuApply(()=>({t:"c",v}))})}
+  else if(cu.tab==="s"){add("h4","","Les couleurs de tes skins");let any=false;
+    SK.filter(k=>ownArr("c").includes(k.id)&&(k.c!==undefined||k.fx)).forEach(k=>{any=true;const row=add("div","cuSk");const b=document.createElement("b");b.textContent=k.n;row.appendChild(b);
+      (k.c!==undefined?[cuHex(k)]:k.fx).forEach(v=>{const s=document.createElement("button");s.className="cuSwb";s.style.background=v;s.setAttribute("aria-label",k.n+" "+v);s.onclick=()=>cuApply(()=>({t:"c",v:v.toLowerCase()}));row.appendChild(s)})});
+    if(!any)add("p","note","Tu n’as pas encore de skin avec des couleurs à reprendre.")}
+  else if(cu.tab==="e"){add("h4","","Un emoji sur chaque carré choisi");const g=add("div","cuEm");
+    PC_EMOJI.forEach(e=>{const b=document.createElement("button");b.textContent=e;b.setAttribute("aria-label","Emoji "+e);b.onclick=()=>cuApply(()=>({t:"e",v:e,bg:cu.bg}));g.appendChild(b)});
+    const row=add("div","cuPal"),inp=document.createElement("input");inp.type="text";inp.maxLength=12;inp.placeholder="Un autre emoji";inp.setAttribute("aria-label","Autre emoji");
+    const ok=document.createElement("button");ok.className="chip";ok.textContent="Utiliser";
+    ok.onclick=()=>{const v=inp.value.trim();if(!v||!/\p{Extended_Pictographic}/u.test(v)){toast("Entre un emoji.");return}cuApply(()=>({t:"e",v,bg:cu.bg}))};row.append(inp,ok);
+    add("h4","","Fond derrière l’emoji");const f=add("div","cuPal");cuPalette(f,cu.bg,v=>{cu.bg=v;toast("Fond choisi : touche un emoji.")})}
+  else{add("h4","","Tes photos (6 maximum)");const g=add("div","cuThs");
+    save.photos.forEach((u,i)=>{if(!u)return;const t=document.createElement("div");t.className="cuTh"+(i===cu.ph?" on":"");t.style.backgroundImage='url("'+u+'")';t.setAttribute("role","button");t.setAttribute("aria-label","Photo "+(i+1));
+      t.onclick=()=>{cu.ph=i;cuDrawPanel()};
+      const x=document.createElement("i");x.textContent="×";x.setAttribute("aria-label","Supprimer la photo");
+      x.onclick=e=>{e.stopPropagation();if(!confirm("Supprimer cette photo ? Les carrés qui l’utilisent reprendront leur couleur."))return;
+        save.photos[i]="";while(save.photos.length&&!save.photos[save.photos.length-1])save.photos.pop();PCI.delete(i);if(cu.ph===i)cu.ph=-1;
+        for(const n of Object.keys(save.pieces))for(const k of Object.keys(save.pieces[n]))if(save.pieces[n][k].t==="p"&&save.pieces[n][k].v===i)delete save.pieces[n][k];
+        cuCommit();cuDrawPanel()};
+      t.appendChild(x);g.appendChild(t)});
+    const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
+    inp.onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+      if(!/^image\//.test(f.type)){toast("Choisis une image.");return}
+      let i=save.photos.findIndex(x=>!x);if(i<0){if(save.photos.length>=6){toast("6 photos maximum : supprime-en une.");return}i=save.photos.length}
+      try{save.photos[i]=await pcPhotoData(f);PCI.delete(i);cu.ph=i;persist();cuDrawPanel()}catch(x){toast("Impossible d’utiliser cette image.")}};
+    const row=add("div","cuPal"),a=document.createElement("button");a.className="chip";a.textContent="Ajouter une photo";a.onclick=()=>inp.click();row.append(a,inp);
+    if(cu.ph>=0&&save.photos[cu.ph]){const r2=add("div","cuPal"),b1=document.createElement("button"),b2=document.createElement("button");
+      b1.className=b2.className="chip";b1.textContent="Sur les carrés choisis";b2.textContent="Étaler sur la face";
+      b1.onclick=()=>cuApply(()=>({t:"p",v:cu.ph}));
+      b2.onclick=()=>{const set=cuSetOf(cu.n);for(let r=0;r<cu.n;r++)for(let c=0;c<cu.n;c++)set[cuKey(cu.face,r,c)]={t:"p",v:cu.ph,tile:[r,c,cu.n]};cuCommit()};
+      r2.append(b1,b2);add("p","note","« Étaler » découpe la photo en mosaïque sur toute la face affichée.")}
+    else add("p","note","Ajoute une photo de ta galerie, puis touche-la pour l’utiliser.")}}
+function cuDraw(){cuDrawSizes();cuDrawNet();cuDrawFace();cuDrawTabs();cuDrawPanel();cuDrawOn()}
+function renderCustom(host){
+  host.textContent="";const w=document.createElement("div");w.className="cuEd";w.style.gridColumn="1/-1";
+  w.innerHTML='<p class="note">Touche des carrés pour les choisir, puis décore-les : couleur, couleur d’un de tes skins, emoji ou photo de ta galerie.</p><div class="cuRow" id="cuSizes"></div><div class="cuNet" id="cuNet"></div><div class="cuFaceT" id="cuFaceT"></div><div class="cuFace" id="cuFace"></div><div class="cuRow"><small id="cuCount"></small><button class="chip" id="cuAll">Toute la face</button><button class="chip" id="cuNone">Aucun</button></div><div class="cuRow" id="cuTabs"></div><div id="cuPanel"></div><div class="cuRow"><button class="chip" id="cuClear">Effacer la sélection</button><button class="chip" id="cuReset">Réinitialiser ce cube</button></div><div class="cuRow"><small>Ma personnalisation</small><button class="chip" id="cuOn"></button></div>';
+  host.appendChild(w);
+  $("cuAll").onclick=()=>{for(let r=0;r<cu.n;r++)for(let c=0;c<cu.n;c++)cu.sel.add(cuKey(cu.face,r,c));cuDrawFace()};
+  $("cuNone").onclick=()=>{cu.sel.clear();cuDrawFace()};
+  $("cuClear").onclick=()=>{if(!cu.sel.size){toast("Touche d’abord un ou plusieurs carrés.");return}const set=cuSetOf(cu.n);cu.sel.forEach(k=>delete set[k]);cuCommit()};
+  $("cuReset").onclick=()=>{if(!confirm("Remettre tous les carrés de ce cube "+cu.n+"×"+cu.n+" comme le skin ?"))return;delete save.pieces[cu.n];cu.sel.clear();cuCommit()};
+  $("cuOn").onclick=()=>{save.pcOn=save.pcOn===false;persist();cuDrawOn();cuDrawNet();cuDrawFace();if(builtN===cu.n)applySkin(save.skin)};
+  cuDraw();
+}
+
+/* ===== Page « Recommandations » ===== */
+const FB_KINDS=[["idee","Idée"],["bug","Bug"],["autre","Autre"]];let fbKind="idee",fbBusy=false;
+const fbCount=()=>{$("fbCount").textContent=$("fbText").value.length+" / 1000"};
+function renderFeedback(){const T=$("fbKinds");T.textContent="";
+  FB_KINDS.forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===fbKind?" on":"");b.textContent=n;b.onclick=()=>{fbKind=k;renderFeedback()};T.appendChild(b)});
+  $("fbNote").textContent=ONLINE?"":"L’envoi nécessite la connexion au serveur du jeu.";$("fbSend").disabled=!ONLINE||fbBusy;fbCount()}
+$("fbText").oninput=fbCount;
+$("fbSend").onclick=async()=>{const t=$("fbText").value.trim();
+  if(t.length<3){toast("Écris au moins quelques mots.");return}
+  if(Date.now()-(save.fbAt||0)<30000){toast("Patiente quelques secondes avant un autre envoi.");return}
+  fbBusy=true;renderFeedback();
+  try{await mkRpc("fb_send",{p_pid:save.pid,p_name:save.name||"",p_kind:fbKind,p_msg:t});save.fbAt=Date.now();persist();$("fbText").value="";toast("Merci ! Ta recommandation est envoyée.")}
+  catch(e){toast(/trop de messages/i.test(String(e.message))?"Trop de messages envoyés, réessaie plus tard.":"Envoi impossible pour le moment, réessaie plus tard.")}
+  fbBusy=false;renderFeedback()};
 function renderShop(){
   $("coinsShop").textContent=save.packs.n;
   const T=$("shopTabs");T.textContent="";
-  [["c","Cubes"],["b","Fonds"],["s","Boutique"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;shopPage=0;renderShop()};T.appendChild(b)});
+  [["c","Cubes"],["b","Fonds"],["p","Personnaliser"],["s","Boutique"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="chip"+(k===shopTab?" on":"");b.textContent=n;b.onclick=()=>{shopTab=k;shopPage=0;renderShop()};T.appendChild(b)});
   $("shopTools").textContent="";$("shopPager").textContent="";
+  if(shopTab==="p"){$("shopNote").textContent="";renderCustom($("skins"));return}
   if(shopTab==="s"){renderPaidShop();return}
   const arr=shopTab==="c"?SK:BGS,own=ownArr(shopTab),eqId=eqOf(shopTab);
   $("shopNote").textContent=`Tu possèdes ${new Set(own).size} skin${new Set(own).size>1?"s":""} sur ${arr.length}. Les nouveaux se trouvent dans les packs.`;
@@ -3871,7 +4054,7 @@ async function giftPoll(){
 setTimeout(giftPoll,1500);setInterval(giftPoll,60000);
 /* --- ouverture / boutons du menu --- */
 /* ============ Pages du menu : elles remplacent l'écran principal ============ */
-const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis et échanges"},account:{t:"Mon compte"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"},admin:{t:"Admin"}};
+const PAGES={modes:{t:"Mode de jeu"},prof:{t:"Profil"},gift:{t:"Cadeau du jour"},friends:{t:"Amis et échanges"},account:{t:"Mon compte"},packs:{t:"Packs"},market:{t:"Marché"},trophy:{t:"Trophées"},admin:{t:"Admin"},feedback:{t:"Recommandations"}};
 let curPage=null,pageFrom=null;
 const pageOpen=id=>curPage===id;
 function showPage(id,from){ // from : page où revient le bouton retour (null = retour au jeu)
@@ -3880,6 +4063,7 @@ function showPage(id,from){ // from : page où revient le bouton retour (null = 
   if(id==="modes")refreshMenu();
   if(id==="prof")renderProfile();
   if(id==="gift")renderGift();
+  if(id==="feedback")renderFeedback();
   if(id==="friends")renderFriends();
   if(id==="account")menuAccount();if(id==="admin")renderAdmin();
   if(id==="packs")renderPacks();if(id==="market")renderMarket();if(id==="trophy")renderTrophy();
@@ -3911,6 +4095,7 @@ $("markettab").onclick=()=>{if(blocked())return;if(curPage==="market"){$("pgBody
 $("modeBar").onclick=()=>showPage("modes",null);
 $("mPseudo").onclick=askName;
 $("pTroph").onclick=()=>showPage("trophy",null);
+$("cuBtn").onclick=()=>{if(blocked())return;popTo(false);closePages();shopTab="p";renderShop();openOv("shop");checkPaid()};
 $("pShop").onclick=()=>{closePages();renderShop();openOv("shop");checkPaid()};
 
 /* ============ Résultat ============ */
