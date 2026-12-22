@@ -277,6 +277,7 @@ body.playing .tabbar{opacity:.45}
 .avb{font-size:1.4rem;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;cursor:pointer}
 .avb.on{border-color:var(--ac2);box-shadow:0 0 0 2px var(--ac2)}
 .hero{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.hero .av,.mprofile .mav{font-weight:800;color:#fff;overflow:hidden}
 .hero .av{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--ac),#7c3aed);display:flex;align-items:center;justify-content:center;font-size:2rem;flex:none}
 .hero .inf{flex:1;min-width:0}.hero .inf b{display:block;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero small{color:var(--muted);font-size:.72rem}
 .trs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
@@ -524,7 +525,7 @@ i.face.mega::after{animation:hue 3s linear infinite}
 <div id="menuScrim" hidden></div>
 <div id="menuPop" role="dialog" aria-label="Menu" hidden>
 <div id="menuList">
-  <button class="mprofile" data-page="prof"><span class="mav" id="miAv">🧊</span><span class="mtx"><b id="miName">Invité</b><small id="miLvl">Niv. 1</small></span><i class="chev"></i></button>
+  <button class="mprofile" data-page="prof"><span class="mav" id="miAv">I</span><span class="mtx"><b id="miName">Invité</b><small id="miLvl">Niv. 1</small></span><i class="chev"></i></button>
 
   <div class="mgrp"><h3>Chaque jour</h3><div class="mbox">
     <button class="mr" data-page="gift" id="giftbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span class="lbl">Cadeau du jour</span><span class="val" id="miGift"></span><em class="nb" id="giftDot" hidden>1</em><i class="chev"></i></button>
@@ -561,9 +562,9 @@ i.face.mega::after{animation:hue 3s linear infinite}
     </section>
 
     <section class="pg" id="pg-prof" hidden>
-      <div class="hero"><div class="av" id="pAv">🧊</div><div class="inf"><b id="mName">Invité</b><small id="pTitle"></small><div class="xpb" style="margin:6px 0 3px"><i id="pFill"></i></div><small id="pXp"></small></div></div>
+      <div class="hero"><div class="av" id="pAv">I</div><div class="inf"><b id="mName">Invité</b><small id="pTitle"></small><div class="xpb" style="margin:6px 0 3px"><i id="pFill"></i></div><small id="pXp"></small></div></div>
       <div class="pbtns"><button class="ghost" id="mPseudo">Pseudo</button><button class="ghost" id="pTroph">Trophées</button><button class="ghost" id="pShop">Collection</button></div>
-      <h3 class="skh">Avatar</h3><div class="avs" id="avList"></div>
+      <h3 class="skh">Photo de profil</h3><div class="pbtns" style="grid-template-columns:1fr 1fr"><button class="ghost" id="avPick">Choisir une photo</button><button class="ghost" id="avDel" style="display:none">Retirer la photo</button></div><input type="file" id="avFile" accept="image/*" hidden>
       <h3 class="skh">Statistiques</h3><div class="grid3" id="pStats"></div>
       <h3 class="skh">Meilleurs scores</h3><div id="pBests"></div>
       <h3 class="skh">Collection</h3><div id="pColl"></div>
@@ -1142,7 +1143,7 @@ const RAR={p:{n:"Payant",col:"#f0abfc",w:0,v:0},k:{n:"Couronne",col:"#fde047",w:
 {const m={neon:"c",rose:"c",violet:"c",lime:"c",menthe:"c",or:"r",lave:"r",glace:"r",chrome:"r",aurore:"e",pulsar:"e",arc:"e",braise:"e",galaxie:"l",prisme:"l"};SK.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
 {const m={grid:"c",space:"r",rain:"c",aurora:"e",waves:"c",bubbles:"c",snow:"c",embers:"r",synth:"e"};BGS.forEach(k=>{k.r=k.r||m[k.id]||"c"})}
 const ITEMS=[...SK.filter(k=>!k.crown&&!k.paid).map(k=>({t:"c",id:k.id,r:k.r})),...BGS.map(k=>({t:"b",id:k.id,r:k.r}))];
-const PK_MS=600000,PK_MAX=10,AVS=["🧊","⚡","🔥","🌙","👾","🦊","🐉","🎯","💎","🚀","🌸","🧠"];
+const PK_MS=600000,PK_MAX=10;
 const info=(t,id)=>(t==="c"?SK:BGS).find(x=>x.id===id);
 const pk=n=>n+" pack"+(n>1?"s":"");
 const ownArr=t=>t==="c"?save.owned:save.bgOwned,eqOf=t=>t==="c"?save.skin:save.bg;
@@ -1257,7 +1258,7 @@ if(!save.bgOwned.includes("grid"))save.bgOwned.unshift("grid");
 if(!BGS.some(b=>b.id===save.bg&&save.bgOwned.includes(b.id)))save.bg="grid";
 save.packs=Object.assign({n:3,t:Date.now(),opened:0},save.packs&&typeof save.packs==="object"?save.packs:{});
 save.packs.n=Math.max(0,Math.floor(+save.packs.n||0));if(!(save.packs.t>0))save.packs.t=Date.now();
-save.gems=Math.max(0,Math.floor(+save.gems||0));save.av=Math.max(0,Math.min(AVS.length-1,Math.floor(+save.av||0)));
+save.gems=Math.max(0,Math.floor(+save.gems||0));delete save.av;if(typeof save.photo!=="string"||save.photo.length>60000||!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(save.photo))save.photo="";
 let frozen=false,cloudHook=null; // frozen : la page va se recharger, plus rien ne doit écraser la sauvegarde
 const persist=()=>{if(frozen)return;try{localStorage.setItem("cubefleche-save",JSON.stringify(save))}catch(e){}if(cloudHook)cloudHook()};
 persist();
@@ -1469,14 +1470,29 @@ function checkAch(){
   if(any){persist();updRet();hud()}
 }
 function kvRow(l,v){const d=document.createElement("div");d.className="lr";d.style.gridTemplateColumns="1fr auto";const a=document.createElement("span"),b=document.createElement("span");a.className="nm";a.textContent=l;b.className="sc";b.textContent=v;d.append(a,b);return d}
+function paintAv(el){ // photo de profil si elle existe, sinon l’initiale du pseudo
+  if(save.photo){el.textContent="";el.style.background='center/cover no-repeat url("'+save.photo+'")'}
+  else{el.style.background="";el.textContent=((save.name||"Invité").trim()[0]||"I").toUpperCase()}
+}
+function photoFromFile(f){ // recadre au carré et réduit à 128 px : léger, donc facile à synchroniser
+  return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{try{const k=document.createElement("canvas");k.width=k.height=128;const x=k.getContext("2d"),m=Math.min(im.naturalWidth,im.naturalHeight);
+      x.fillStyle="#fff";x.fillRect(0,0,128,128);x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,128,128);
+      URL.revokeObjectURL(u);ok(k.toDataURL("image/jpeg",.85))}catch(e){ko(e)}};
+    im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("img"))};im.src=u})
+}
 function renderProfile(){
   const li=lvlInfo(save.xp),S=save.stats,done=ACH.filter(a=>save.ach[a.id]).length;
-  $("pAv").textContent=AVS[save.av];$("mName").textContent=save.name||"Invité";$("mName").classList.toggle("gold",goldOn());
+  paintAv($("pAv"));$("mName").textContent=save.name||"Invité";$("mName").classList.toggle("gold",goldOn());
   $("pTitle").textContent="Niveau "+li.l+" · "+titleOf(li.l);
   $("pFill").style.width=Math.round(li.rem/li.need*100)+"%";
   $("pXp").textContent=`${li.rem} / ${li.need} XP · ${save.xp} XP au total`;
-  const av=$("avList");av.textContent="";
-  AVS.forEach((e,i)=>{const b=document.createElement("button");b.className="avb"+(i===save.av?" on":"");b.textContent=e;b.setAttribute("aria-label","Avatar "+(i+1));b.onclick=()=>{save.av=i;persist();renderProfile();refreshMenu()};av.appendChild(b)});
+  $("avDel").style.display=save.photo?"":"none";
+  $("avPick").onclick=()=>$("avFile").click();
+  $("avFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+    if(!/^image\//.test(f.type)){toast("Choisis une image.");return}
+    try{save.photo=await photoFromFile(f);persist();renderProfile();refreshMenu();toast("Photo de profil mise à jour")}catch(x){toast("Impossible de lire cette image.")}};
+  $("avDel").onclick=()=>{save.photo="";persist();renderProfile();refreshMenu()};
   $("pStats").innerHTML=[["Parties",S.games],["Record",S.bestScore],["Série max",S.bestStreak],["Cibles",S.moves],["Packs ouverts",S.packs],["Légendaires",S.legend],["Ventes",S.sales],["Éclats",save.gems],["Trophées",done+"/"+ACH.length]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
   const bs=$("pBests");bs.textContent="";
   [["chrono","Chrono"],["survie","Survie"],["subite","Mort subite"]].forEach(([k,n])=>bs.appendChild(kvRow(n,save.bests[k]||0)));
@@ -3235,7 +3251,7 @@ function refreshMenu(){
   });
   $("miMode").textContent=MODES[mode].n;
   const li=lvlInfo(save.xp),g=giftInfo();
-  $("miAv").textContent=AVS[save.av];$("miName").textContent=save.name||"Invité";$("miLvl").textContent="Niv. "+li.l+" · "+titleOf(li.l);
+  paintAv($("miAv"));$("miName").textContent=save.name||"Invité";$("miLvl").textContent="Niv. "+li.l+" · "+titleOf(li.l);
   $("miTroph").textContent=ACH.filter(a=>save.ach[a.id]).length+" / "+ACH.length;
   $("miGift").textContent=g.avail?"À récupérer":"Jour "+g.streak;
 }
