@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flèkub</title>
+<title>Flèkub – jeu de réflexes en 3D avec classement</title>
 <meta name="description" content="Cube 3×3 en 3D : fais glisser la rangée désignée par le repère ou la flèche. 4 niveaux, défi du jour, classement en ligne et skins animés.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -790,6 +790,20 @@ i.face.mega::after{animation:hue 3s linear infinite}
   </div>
 </div></div>
 
+<!-- Connexion obligatoire au démarrage -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT" hidden><div class="panel">
+  <h2 id="gT">Bienvenue !</h2>
+  <div class="btns"><button class="chip on" type="button" id="gTabNew">Créer un compte</button><button class="chip" type="button" id="gTabIn">Se connecter</button></div>
+  <form id="gForm" class="acf" novalidate>
+    <input id="gName" maxlength="16" autocomplete="nickname" placeholder="Pseudo (2 à 16 caractères)" aria-label="Pseudo">
+    <input id="gMail" type="email" autocomplete="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail">
+    <input id="gPw" type="password" placeholder="Mot de passe (6 caractères minimum)" aria-label="Mot de passe">
+    <div class="btns"><button class="main" type="submit" id="gOk">Créer mon compte</button></div>
+    <div class="btns"><button class="ghost" type="button" id="gForgot" hidden>Mot de passe oublié</button></div>
+  </form>
+  <div class="note" id="gNote" role="status"></div>
+</div></div>
+
 <!-- Pseudo -->
 <div class="ov" id="nameM" role="dialog" aria-modal="true" aria-label="Choisir un pseudo"><div class="panel">
   <div class="sh"><h2>Ton pseudo</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
@@ -805,7 +819,9 @@ i.face.mega::after{animation:hue 3s linear infinite}
 #tuBox{position:fixed;z-index:15;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;background:var(--card);color:var(--fg);border:2px solid var(--ac);border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #tuBox p{margin:0 0 8px;font-weight:700}#tuBox div{display:flex;justify-content:space-between;align-items:center}
 #tip{position:fixed;inset:0;z-index:30;background:rgba(5,8,20,.62);display:flex;align-items:center;justify-content:center;padding:16px}
-#tuBox[hidden],#tip[hidden]{display:none}
+#gate{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;overflow:auto;padding:16px}
+#gate .panel{margin:auto;width:100%;max-width:380px}#gForm{margin-top:12px}
+#tuBox[hidden],#tip[hidden],#gate[hidden],#gName[hidden],#gForgot[hidden]{display:none}
 </style>
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 
@@ -2280,6 +2296,7 @@ function getBest(m){
   if(MODES[m].daily){const d=save.dailyBest;return d&&d.day===dayKey()?d.score:0}
   return save.bests[m]||0;
 }
+const curMult=()=>LV[cur].tm+(N-3); // +1 par agrandissement du cube : ×7 en 4×4, ×8 en 5×5
 function multOf(s){return 1+.1*Math.min(s,10)+.05*Math.max(0,Math.min(s,50)-10)} // +0,1 par coup jusqu’à ×2 (série 10), puis +0,05 jusqu’à ×4 (série 50)
 function setLevelLook(c){
   curCol=c.c;
@@ -2296,7 +2313,7 @@ function hud(){
   else{$("best").textContent=best;$("best").style.color="";$("bestLbl").textContent="Record"}
   if(duel&&M.elo){$("coins").textContent=duel.oppScore;$("coinsLbl").textContent=duel.opp.name.slice(0,9)}else if(ghost&&M.elo&&playing){$("coins").textContent=ghostNow();$("coinsLbl").textContent=ghost.name.slice(0,9)}else{$("coins").textContent=save.packs.n+"/"+PK_MAX;$("coinsLbl").textContent="Packs"}
   $("modes").classList.toggle("lock",playing);document.body.classList.toggle("playing",playing);
-  const cb=$("combo");cb.textContent="×"+(playing?LV[cur].tm:1).toFixed(1);cb.classList.toggle("on",playing&&LV[cur].tm>1);
+  const cb=$("combo");cb.textContent="×"+(playing?curMult():1).toFixed(1);cb.classList.toggle("on",playing&&curMult()>1);
   $("go").classList.toggle("idle",!playing);
   $("whoName").textContent=save.name||"Invité";$("whoName").classList.toggle("gold",goldOn());
 }
@@ -2393,7 +2410,7 @@ function judge(ax,layer,dir){
   }
   if(ok){
     const sec=(performance.now()-tg.st0)/1000,bonus=Math.round(Math.max(0,25*(1-sec/3)));
-    const pts=Math.round((LV[cur].base+bonus)*LV[cur].tm*(1+.25*(N-3))*(s.t==="gold"?3:s.t==="bomb"?2:1)*(performance.now()<frenzyT?2:1)),g=0;
+    const pts=Math.round((LV[cur].base+bonus)*curMult()*(s.t==="gold"?3:s.t==="bomb"?2:1)*(performance.now()<frenzyT?2:1)),g=0;
     if(s.t==="time")left=Math.min(75,left+3);
     if(s.t==="ice")freezeT=performance.now()+3000;
     if(s.t==="frenzy")frenzyT=performance.now()+6000;
@@ -2850,7 +2867,7 @@ const MKMAX=99999;
 const okRow=m=>(m.kind==="c"||m.kind==="b")&&!!info(m.kind,m.item);
 const setGem=()=>{
   $("mkGem").textContent=save.gems.toLocaleString("fr-FR");
-  const n=mkSellable().reduce((a,x)=>a+x.n,0);
+  const n=mkSellable().reduce((a,x)=>a+mkDup(x),0);
   $("mkSub").textContent=n?n+" double"+(n>1?"s":"")+" prêt"+(n>1?"s":"")+" à vendre. Les éclats servent à acheter les skins qui te manquent.":"Ouvre des packs pour avoir des doubles à vendre. Les éclats servent à acheter les skins qui te manquent.";
 };
 const nowS=()=>Date.now()+mkSkew;
@@ -2942,6 +2959,7 @@ function renderMarket(){
 
 /* ---------- Vendre : sélection de plusieurs skins, vente rapide ou annonce ---------- */
 function mkSellable(){const it=[];[["c",SK],["b",BGS]].forEach(([t,arr])=>arr.forEach(k=>{const n=cnt(t,k.id)-keep(t,k.id);if(n>0&&!k.crown&&!k.paid)it.push({t,k,n})}));it.sort((a,b)=>RK.indexOf(b.k.r)-RK.indexOf(a.k.r));return it}
+const mkDup=x=>x.n-1+keep(x.t,x.k.id); // « doubles » : tout sauf un exemplaire de chaque
 function mkSellUI(L,F,N){
   const it=mkSellable(),avail={};it.forEach(x=>avail[keyOf(x.t,x.k.id)]=x.n);
   Object.keys(mkQ).forEach(k=>{if(!avail[k])delete mkQ[k];else mkQ[k]=Math.min(mkQ[k],avail[k]);if(mkQ[k]<1)delete mkQ[k]});
@@ -2954,7 +2972,8 @@ function mkSellUI(L,F,N){
   bar.querySelector(".mt span").textContent=keys.length>1?keys.length+" types":"";
   bar.querySelector("#mkQuick").textContent=total?`Vente rapide : +${gain} éclat${gain>1?"s":""}`:"Vente rapide";
   bar.querySelector("#mkQuick").disabled=!total;bar.querySelector("#mkOpenF").disabled=keys.length!==1;bar.querySelector("#mkClr").disabled=!total;
-  bar.querySelector("#mkAll").onclick=()=>{it.forEach(x=>mkQ[keyOf(x.t,x.k.id)]=x.n);renderMarket()};
+  bar.querySelector("#mkAll").disabled=!it.some(x=>mkDup(x)>0);
+  bar.querySelector("#mkAll").onclick=()=>{mkQ={};mkOpen=false;it.forEach(x=>{if(mkDup(x)>0)mkQ[keyOf(x.t,x.k.id)]=mkDup(x)});renderMarket()};
   bar.querySelector("#mkClr").onclick=()=>{mkQ={};mkOpen=false;renderMarket()};
   bar.querySelector("#mkQuick").onclick=()=>{
     let n=0,g=0;keys.forEach(k=>{const x=splitKey(k);for(let i=0;i<mkQ[k];i++){takeOne(x.t,x.id);n++;g+=RAR[info(x.t,x.id).r].v}});
@@ -3930,7 +3949,7 @@ async function api(path,opt,token){
   return j;
 }
 function setSession(j){
-  session=j?{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email}:null;
+  session=j?{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user.id,email:j.user.email,name:cleanName((j.user.user_metadata||{}).pseudo)}:null;
   if(session)lsSet(AUTH_KEY,JSON.stringify(session));else lsDel(AUTH_KEY);
 }
 async function getToken(){
@@ -3982,12 +4001,14 @@ async function enter(j){ // après connexion : charge le compte, ou y enregistre
   }
   if(owner&&owner!==session.uid){reloadWith(null,0);return} // la progression d’un autre compte n’est pas copiée
   rev=0;setSent("");lsSet(REV_KEY,"0");lsSet(OWNER_KEY,session.uid);
+  if(session.name){save.name=session.name;persist();hud()}
   await queue(push);admRefresh();
 }
 function acUI(){
   $("acReset").hidden=!recovering;
   $("acOut").hidden=!!session||recovering;$("acLogged").hidden=!session||recovering;
   $("acWho").textContent=session?session.email:"";
+  gateUI();
 }
 function menuAccount(){$("acNote").textContent=ONLINE?"":"Les comptes ont besoin de Supabase (voir config.js).";acUI()}
 let acBusy=false;
@@ -4048,6 +4069,51 @@ window.addEventListener("storage",e=>{if(e.key===AUTH_KEY){let s=null;try{s=JSON
   if((s&&s.uid)!==(session&&session.uid)){frozen=true;location.reload()}}});
 document.addEventListener("visibilitychange",sync);
 setInterval(()=>{if(!document.hidden)sync()},60000);
+
+/* ============ Écran d'accueil : compte obligatoire avant de jouer ============ */
+let gNew=true,gBusy=false,tutoPending=isNew;
+const gateOpen=()=>!$("gate").hidden;
+function gateUI(){
+  const on=ONLINE&&!session&&!recovering&&!playing;
+  if(on===gateOpen())return;
+  if(on){closeAll();closePages();$("gName").value=$("gName").value||save.name;$("tip").hidden=true}
+  $("gate").hidden=!on;
+  [...document.body.children].forEach(x=>{if(x.id!=="gate"&&x.id!=="toasts"&&x.tagName!=="SCRIPT")x.inert=on});
+}
+function gateMode(n){
+  gNew=n;$("gTabNew").classList.toggle("on",n);$("gTabIn").classList.toggle("on",!n);
+  $("gName").hidden=!n;$("gForgot").hidden=n;$("gNote").textContent="";
+  $("gOk").textContent=n?"Créer mon compte":"Se connecter";$("gPw").autocomplete=n?"new-password":"current-password";
+}
+function welcome(){ // une fois le joueur entré : pseudo manquant, puis tuto à la première visite
+  if(!ONLINE||gateOpen()||recovering)return;
+  if(session&&!save.name){if(session.name){save.name=session.name;persist();hud();plRegister()}else askName()}
+  if(tutoPending&&!playing&&!document.querySelector(".ov.open")){tutoPending=false;startTuto()}
+}
+async function gRun(fn){
+  if(gBusy)return;gBusy=true;$("gNote").textContent="Un instant…";
+  try{const msg=await fn();$("gNote").textContent=msg||""}
+  catch(e){$("gNote").textContent=e instanceof TypeError?"Pas de connexion au serveur.":e.message}
+  gBusy=false;acUI();welcome();
+}
+$("gTabNew").onclick=()=>gateMode(true);
+$("gTabIn").onclick=()=>gateMode(false);
+$("gForm").onsubmit=e=>{e.preventDefault();gRun(async()=>{
+  const pseudo=cleanName($("gName").value),email=$("gMail").value.trim(),password=$("gPw").value;
+  if(gNew&&pseudo.length<2)throw new Error("Choisis un pseudo d’au moins 2 caractères.");
+  if(!/^\S+@\S+\.\S+$/.test(email))throw new Error("Entre une adresse e-mail valide.");
+  if(password.length<6)throw new Error("Le mot de passe doit avoir au moins 6 caractères.");
+  const j=await api(gNew?"/auth/v1/signup"+back():"/auth/v1/token?grant_type=password",{body:JSON.stringify(gNew?{email,password,data:{pseudo}}:{email,password})});
+  $("gPw").value="";
+  if(j.access_token){try{await enter(j)}catch(x){setSession(null);throw x}return""}
+  gateMode(false);return"Vérifie ta boîte mail et clique sur le lien pour activer ton compte.";
+})};
+$("gForgot").onclick=()=>gRun(async()=>{
+  const email=$("gMail").value.trim();if(!email)throw new Error("Entre d’abord ton adresse e-mail.");
+  await api("/auth/v1/recover"+back(),{body:JSON.stringify({email})});
+  return"Si ce compte existe, un e-mail de réinitialisation vient d’être envoyé.";
+});
+addEventListener("keydown",e=>{if(gateOpen())e.stopPropagation()},true); // pas de raccourcis du jeu derrière l’écran
 
 /* ============ Admin : réservé au compte du propriétaire (vérifié par la base, voir admin.sql) ============ */
 lsDel("cubefleche-adm"); // ancien mot de passe admin
@@ -4273,7 +4339,7 @@ function tapCell(obj){ // toucher (sans glisser) la case de la flèche à jouer 
   const s=tg.steps[tg.i];if(!s||s.coin||s.tapped)return;
   if(Math.round(obj.position.x+OFF)!==s.cx||Math.round(obj.position.y+OFF)!==s.cy||Math.round(obj.position.z+OFF)!==N-1)return;
   s.tapped=true;
-  const L=LV[cur],tm=L.tm||1,b=Math.round(TAPB*tm*(1+.25*(N-3)));
+  const L=LV[cur],b=Math.round(TAPB*curMult());
   score+=b;punch=Math.max(punch,.5);burst(L.c,14);sfx.coin();fx(true,"+"+b);
   $("msg").textContent="Case touchée ! +"+b+" points (×"+String(tm).replace(".",",")+")";hud();
 }
@@ -4379,10 +4445,13 @@ function showTip(id){
 const hideTip=k=>{save.seen[k]=1;persist();$("tip").hidden=true};
 $("tipOk").onclick=()=>hideTip(tipId);$("tipOff").onclick=()=>hideTip("off");
 ["board","shop","mis"].forEach(id=>new MutationObserver(()=>{if($(id).classList.contains("open"))showTip(id)}).observe($(id),{attributes:true,attributeFilter:["class"]}));
-if(isNew&&!location.hash.includes("access_token"))startTuto();
-if(ONLINE)authBoot();
+if(!ONLINE){if(isNew)startTuto()} // sans serveur configuré : pas de compte possible
+else{
+  if(!location.hash.includes("access_token"))gateUI();
+  authBoot().catch(()=>{}).then(()=>{gateUI();welcome()});
+}
 setTimeout(checkPaid,1200);setInterval(checkPaid,60000);
-if(giftInfo().avail)setTimeout(()=>{if(!playing&&!curPage&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
+if(giftInfo().avail)setTimeout(()=>{if(!playing&&!curPage&&!gateOpen()&&!document.querySelector(".ov.open"))showPage("gift",null)},700);
 setTimeout(refreshCrowns,1500);setInterval(refreshCrowns,300000);
 requestAnimationFrame(loop);
 </script>
